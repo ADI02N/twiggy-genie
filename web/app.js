@@ -197,7 +197,17 @@ for(const id of ["profileMenu","moreMenu"]){
     syncMenuBackdrop();
   });
   $(id)?.addEventListener?.("click",e=>{if(e.target?.closest?.(".menu-item"))closeHeaderMenus()});
+  $(id)?.addEventListener?.("keydown",e=>{
+    if(!["ArrowDown","ArrowUp","Home","End"].includes(e.key)||!$(id).open)return;
+    const items=[...($(id).querySelectorAll?.(".menu-item")||[])].filter(el=>!el.disabled);
+    if(!items.length)return;
+    e.preventDefault();
+    const cur=items.indexOf(globalThis.document?.activeElement);
+    const next=e.key==="Home"?0:e.key==="End"?items.length-1:e.key==="ArrowDown"?(cur+1)%items.length:(cur-1+items.length)%items.length;
+    items[next]?.focus?.();
+  });
 }
+if($("closeMoreSheet"))$("closeMoreSheet").onclick=()=>closeHeaderMenus({restoreFocus:true});
 if($("menuBackdrop"))$("menuBackdrop").onclick=()=>closeHeaderMenus({restoreFocus:true});
 globalThis.document?.addEventListener?.("click",e=>{
   const pm=$("profileMenu"),mm=$("moreMenu");
