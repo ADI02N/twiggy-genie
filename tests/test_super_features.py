@@ -101,3 +101,22 @@ def test_veg_type_filter_never_overrides_saved_diet(env):
     nv_token = c.post("/api/eval/token", json={"city": "Bengaluru", "diet": "nonveg"}).json()["token"]
     nv_res = c.get("/api/discovery", params={"veg_type": "nonveg"}, headers={"Authorization": "Bearer " + nv_token}).json()
     assert nv_res["dishes"] and all(d["veg_type"] == "nonveg" for d in nv_res["dishes"])
+
+
+def test_city_mismatch_names_actual_other_cities_without_switching(env):
+    c, h, _, commerce = env
+    # Find a dish that exists in another city but not in Bengaluru.
+    sample = next(
+        d for d in commerce.dishes.values()
+        if commerce.restaurants[d["restaurant_id"]]["city"] != "Bengaluru"
+        and not any(
+            d["name"].lower() == x["name"].lower()
+            for x in commerce.dishes.values()
+            if commerce.restaurants[x["restaurant_id"]]["city"] == "Bengaluru"
+        )
+    )
+    other_city = commerce.restaurants[sample["restaurant_id"]]["city"]
+    res = c.get("/api/discovery", params={"query": sample["name"]}, headers=h).json()
+    assert res["empty_state"]["kind"] == "city_mismatch"
+    assert other_city in res["empty_state"]["summary"]
+    assert c.get("/api/profile", headers=h).json()["city"] == "Bengaluru"

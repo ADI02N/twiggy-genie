@@ -740,7 +740,9 @@ class Genie:
                 hits = await tools.call("search_restaurants", **{k:v for k,v in filters.items() if v is not None})
                 candidates = [d for r in hits for d in r["matching_dishes"]]
                 if candidates:
-                    prefix += f"Sorry, {intent.query} isn't available in your city with those constraints. Here's a {alternative} alternative for your approval. "
+                    other_cities=sorted({self.commerce.restaurants[d["restaurant_id"]]["city"] for d in self.commerce.dishes.values() if self.commerce.restaurants[d["restaurant_id"]]["is_open"] and self.commerce.restaurants[d["restaurant_id"]]["city"]!=profile.city and all(w in normalized(d["name"]) for w in normalized(intent.query).split())})
+                    city_note=f" (available in {', '.join(other_cities)}; your city stays {profile.city})" if other_cities else ""
+                    prefix += f"Sorry, {intent.query} isn't available in {profile.city} with those constraints{city_note}. Here's a {alternative} alternative for your approval. "
         if not candidates:
             state["clarifying"] = True
             return "I couldn't find a dish matching those constraints. Would you like to change the dish or budget? I won't relax your diet or allergen exclusions.", "clarify"

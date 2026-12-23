@@ -442,20 +442,23 @@ def empty_diagnosis(commerce,user,params,applied_filters,restaurant_id=None):
     else:
         closed_matches=0
         other_city_matches=0
+        other_cities=set()
         open_city_text_matches=0
         for r_obj in commerce.restaurants.values():
             if any(matches_text(raw_d,r_obj) for raw_d in commerce.by_restaurant[r_obj["id"]]):
                 if r_obj["city"]!=profile.city:
                     other_city_matches+=1
+                    other_cities.add(r_obj["city"])
                 elif not r_obj["is_open"]:
                     closed_matches+=1
                 else:
                     open_city_text_matches+=1
         scope_restaurants=[r for r in commerce.restaurants.values() if r["city"]==profile.city and r["is_open"]]
+        city_list=", ".join(sorted(other_cities))
         if closed_matches:
             reasons.append({"type":"closed_restaurant","label":f"{closed_matches} matching restaurant(s) in {profile.city} are currently closed.","count":closed_matches})
         if other_city_matches and open_city_text_matches==0:
-            reasons.append({"type":"city_mismatch","label":f"Matching food exists in {other_city_matches} restaurant(s) outside {profile.city}.","count":other_city_matches})
+            reasons.append({"type":"city_mismatch","label":f"Matching food exists in {city_list} ({other_city_matches} restaurant(s)), outside {profile.city}. Your city is never changed automatically.","count":other_city_matches})
 
     # Measure hard-rule blocks over dishes matching the text query/cuisine in open same-city restaurants.
     saved_diet_blocks=saved_allergen_blocks=req_diet_blocks=req_allergen_blocks=budget_blocks=eta_blocks=spice_blocks=text_dish_count=0
@@ -516,7 +519,7 @@ def empty_diagnosis(commerce,user,params,applied_filters,restaurant_id=None):
         reasons.insert(0,{"type":"no_match","label":"No matching dishes found in open restaurants in "+profile.city+".","count":0})
     elif any(r["type"]=="city_mismatch" for r in reasons) and text_dish_count==0:
         kind="city_mismatch"
-        summary=f"Matching food exists in another city, but not in open {profile.city} restaurants."
+        summary=f"Matching food exists in {city_list}, but not in open {profile.city} restaurants."
     elif any(r["type"]=="closed_restaurant" for r in reasons) and text_dish_count==0:
         kind="closed_restaurant"
         summary=f"Matching restaurants in {profile.city} are currently closed."
