@@ -825,3 +825,17 @@ test('Fast <= 25 min quick pill appends missing option before selecting value an
   assert.equal(fast().attributes['aria-pressed'],'false');
   assert.ok(!h.requests[1].url.includes('max_eta_minutes='));
 });
+
+test('shareable ?join=CODE link fills invite input after login without auto-joining',async()=>{
+  const store=new Map();
+  const h=harness({
+    location:{search:'?join=INVITE123456',origin:'http://127.0.0.1:8001',reload(){}},
+    sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+  });
+  assert.equal(store.get('twiggy_join_code'),'INVITE123456');
+  h.responses.push({body:{cart:cart(0),messages:[],choices:[],orders:[]}},{body:[]});
+  await h.context.TwiggyFeatures.restore();
+  assert.equal(h.elements.get('groupInvite').value,'INVITE123456');
+  assert.equal(h.elements.get('groupDialog').open,true);
+  assert.equal(store.has('twiggy_join_code'),false);
+});

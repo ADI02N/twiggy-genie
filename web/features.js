@@ -53,6 +53,16 @@ globalThis.TwiggyFeatures=(()=>{
       card.append(footer);list.append(card);
     }
   }
+  async function checkPendingJoin(){
+    let pending=globalThis.sessionStorage?.getItem?.("twiggy_join_code")||"";
+    if(!pending)return;
+    if(!h.hasToken()){h.showAccount("login");if(el("accountError"))el("accountError").textContent="Log in or start a demo in the host's city to join this group order.";return}
+    globalThis.sessionStorage?.removeItem?.("twiggy_join_code");
+    el("groupInvite").value=pending;
+    await groups();
+    el("groupError").textContent="Invitation code filled in. Choose Join group to add your dishes.";
+    el("joinGroup")?.focus?.();
+  }
   async function restore(){
     const data=await h.api("/api/session");
     h.renderConstraints(data.constraints||null);
@@ -62,6 +72,7 @@ globalThis.TwiggyFeatures=(()=>{
     h.renderCart(data.cart,data.cart_analysis||null);h.renderChoices(data);
     if(data.messages.length){el("messages").replaceChildren();for(const m of data.messages)h.bubble(m.role,m.content);h.renderChoices(data);h.scroll(true)}
     if(data.last_order_id)h.trackOrder(data.last_order_id,false);
+    await checkPendingJoin();
     return data;
   }
   async function resetChat(){
@@ -86,7 +97,22 @@ globalThis.TwiggyFeatures=(()=>{
   function renderGroup(){
     const g=activeGroup,root=el("groupDetails");root.replaceChildren();el("groupDishChoices").replaceChildren();if(!g)return;
     root.append(h.node("h3",g.name),h.node("p",`${g.city} · ${g.member_count} members · ${h.money(g.total)} of ${h.money(g.budget)} budget`));
-    if(g.invite_code&&!g.closed)root.append(h.node("p","Share this invitation code with people you want to join (expires after 24 hours):"),h.node("code",g.invite_code,"invite-code"));
+    if(g.invite_code&&!g.closed){
+      const origin=globalThis.location?.origin||"http://127.0.0.1:8000";
+      const shareUrl=origin+"/?join="+encodeURIComponent(g.invite_code);
+      root.append(h.node("p","Share this invitation link or code with friends (expires after 24 hours):"),h.node("code",g.invite_code,"invite-code"));
+      const linkRow=h.node("div",undefined,"group-item");
+      linkRow.append(h.node("code",shareUrl,"invite-code"));
+      const copyBtn=h.node("button","Copy invite link","quiet");copyBtn.type="button";
+      copyBtn.onclick=async()=>{
+        try{
+          if(!globalThis.navigator?.clipboard?.writeText)throw Error("no clipboard");
+          await globalThis.navigator.clipboard.writeText(shareUrl);
+          copyBtn.textContent="Link copied!";
+        }catch{el("groupError").textContent="Copy this link: "+shareUrl}
+      };
+      linkRow.append(copyBtn);root.append(linkRow);
+    }
     for(const item of g.items){
       const row=h.node("div",undefined,"group-item");row.append(h.node("p",`${item.member}${item.mine?" (you)":""}: ${item.quantity} × ${item.dish.name} · ${h.money(item.subtotal)}`));
       if(item.mine&&!g.closed)row.append(action("−","Decrease group quantity of "+item.dish.name,()=>groupItem(item.dish.id,item.quantity-1)),action("+","Increase group quantity of "+item.dish.name,()=>groupItem(item.dish.id,item.quantity+1),item.quantity>=99),action("Remove","Remove group dish "+item.dish.name,()=>groupItem(item.dish.id,0)));
@@ -185,6 +211,11 @@ globalThis.TwiggyFeatures=(()=>{
     el("clearChat").onclick=resetChat;el("clearChat").title="Reset request preferences and conversation; keep your cart and profile";
     el("clearCart").onclick=()=>h.editCart({mode:"clear"},"Clear cart");
     el("recommendButton").onclick=()=>h.send("recommend for now");voice();
+    const joinParam=new URLSearchParams(globalThis.location?.search||"").get("join");
+    if(joinParam){
+      globalThis.sessionStorage?.setItem?.("twiggy_join_code",joinParam.trim());
+      if(!h.hasToken()){h.showAccount("login");if(el("accountError"))el("accountError").textContent="Log in or start a demo in the host's city to join this group order."}
+    }
   }
   function onResult(result){lastReply=result.message||lastReply;choices=result.choices||[];review(result.preview);if(el("groupDialog").open)renderGroup()}
   function reset(){recognition?.abort();recognition=null;globalThis.speechSynthesis?.cancel();lastReply="";choices=[];activeGroup=null;evaluationCases=[];review(null);renderOrderAgain([]);el("historyDialog").close();el("groupDialog").close();el("dashboardDialog").close();for(const id of ["orderHistory","groupDetails","groupDishChoices","groupSelect","evaluationSummary","evaluationCases","evaluationDetail","activitySummary","toolMetrics","activityTurns"])el(id).replaceChildren()}
