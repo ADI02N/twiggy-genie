@@ -422,17 +422,21 @@ async function events(response,onEvent){
     while((idx=buffer.indexOf("\n\n"))>=0){const block=buffer.slice(0,idx);buffer=buffer.slice(idx+2);for(const line of block.split("\n"))if(line.startsWith("data: "))onEvent(JSON.parse(line.slice(6)));}
   }
 }
+const toolLabels={search_restaurants:"Searching local menus…",get_menu:"Checking restaurant menu…",add_to_cart:"Updating your cart safely…",view_cart:"Checking cart & food rules…",preview_order:"Preparing order preview…",place_order:"Confirming simulated order…",track_order:"Checking order status…",cancel_order:"Cancelling order…",interpret_food_request:"Understanding your request…",fallback_parser:"Parsing constraints locally…"};
 async function send(message){
   if(!token){showAccount("signup");return}if(busy||!message.trim())return;
   mayConfirm=false;setBusy(true);$("messageInput").value="";$("welcome")?.remove();bubble("user",message);
-  const trace=node("details",undefined,"trace");trace.append(node("summary","Using Twiggy MCP tools…"));$("messages").append(trace);
-  const responseText=bubble("assistant","");let calls=0,completed=false;scroll();
+  const trace=node("details",undefined,"trace");trace.append(node("summary","Thinking…"));$("messages").append(trace);
+  const responseText=bubble("assistant","");let calls=0,completed=false,gotDelta=false;
+  const thinking=node("span",undefined,"thinking-indicator"),dots=node("span",undefined,"thinking-dots"),statusLabel=node("span","Checking your preferences…");
+  dots.setAttribute("aria-hidden","true");dots.append(node("i"),node("i"),node("i"));thinking.append(dots,statusLabel);responseText.append(thinking);scroll();
   try{
     const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json",Accept:"text/event-stream",Authorization:"Bearer "+token},body:JSON.stringify({message})});
     await events(response,event=>{
       if(event.type==="tool"||event.type==="model"){
         calls++;traceEvent(trace,event);trace.firstChild.textContent=calls+" tool/model steps";
-      }else if(event.type==="delta"){responseText.textContent+=event.text}
+        if(!gotDelta)statusLabel.textContent=toolLabels[event.name]||"Working on your request…";
+      }else if(event.type==="delta"){if(!gotDelta){gotDelta=true;responseText.textContent=""}responseText.textContent+=event.text}
       else if(event.type==="error"){throw Error(event.message)}
       else if(event.type==="done"){
         completed=true;
