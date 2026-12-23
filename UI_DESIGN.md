@@ -1,5 +1,14 @@
 # Twiggy Genie interface redesign
 
+## Premium redesign, 46 dish images and Group Genie (`feat/premium-redesign`)
+
+- **Phase 1 audit** caught the Chromium mirrored `dialog::backdrop` artifact, 39/46 dish-type image mismatches (2,539 / 3,000 dishes), duplicate `All food`/`Street Food` circles, repeated home carousel dishes, thick OS scrollbars, inconsistent dialog typography/CTAs/Refresh buttons, tracking + empty-cart clutter, and mobile `Sort by` clipping.
+- **Phase 2 vendored MIT libs (`web/assets/vendor/`):** Open Props `v1.7.23`, Embla Carousel `v8.6.0`, AutoAnimate `v0.11.0`. Skipped full Lucide UMD (~97 kB gzip) and GSAP (non-MIT license).
+- **Phase 3 images:** Generated 8 uniform editorial 3×2 grids, sliced to **46 exact dish WebP files + 2 category tiles** (480×480, lazy-loaded, 1.6 MB total), verified via `dish_contact_sheet.png` and `web/assets/dish-contact-sheet.html`; documented in `web/assets/DISH_ASSETS.md`.
+- **Phase 4 polish (`web/premium.css`, `?v=premium-1`):** Clean scrim backdrop, Embla carousels with circular arrows, contextual skeletons, deduplicated home sections, strong primary Add CTA and balanced secondary actions in Dish details, inline Refresh buttons, terracotta `FAILED` badge in dashboard, tracking de-clutter, inline `Refresh order preview`, restored quick prompts on `New chat`, desktop floating pill hidden on home, and fixed mobile `Sort by`.
+- **Phase 5 Group Genie (`app/group_genie.py`):** Renders `.group-plan-card` in Genie with single-restaurant selection, per-person diet/allergen/spice reasons, hard budget check, and explicit `Add group plan to cart` action.
+- **Final browser verification (`http://127.0.0.1:8013`, Non-veg Bengaluru demo):** **Passed** at `1440×900` and `390×844` with **0 console errors, 0 warnings, and 69/69 HTTP 200/304**. Minor non-blocking notes: floating pill shows briefly behind the pre-login onboarding scrim, `"Illustrative serving"` hero caption sits close to the bottom divider line, and lazy-loaded `<img>` tags can optionally carry explicit layout dimensions in CSS.
+
 ## Context-aware Genie, helpful empty results and improved cart
 
 Added **Ask Genie about this dish** actions on dish cards/details and **Ask Genie about this restaurant** on restaurant pages, opening `#assistantDialog` with a clearable `#assistantContext` chip displaying revalidated facts, current cart context and stale/ineligible warnings. Added structured `#homeEmptyState` / `#menuEmptyState` cards explaining verified causes, optional-filter adjustments (preserving all hard rules), active-limit notes, eligible alternatives and Ask Genie actions while keeping HTTP error/Retry states separate. Upgraded the shared desktop/mobile cart with restaurant group headers/subtotals/ETAs, `#cartBudgetBar` (explicit hard budget vs. saved default preference), `#cartConflicts` with explicit atomic replacement actions, and the simulated longest-restaurant ETA note. Static assets bumped to `context-1`.

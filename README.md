@@ -6,6 +6,15 @@ An original food marketplace with restaurant discovery, direct menu ordering, a 
 
 The master task prompt is [MASTER_IMPLEMENTATION_PROMPT.md](MASTER_IMPLEMENTATION_PROMPT.md). See [FEATURE_COMPLETION.md](FEATURE_COMPLETION.md) for the implemented features, verification evidence and external steps that remain; [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) explains the system, and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) covers publication/deployment.
 
+### Premium redesign, exact dish WebP imagery and Group Genie (`feat/premium-redesign`)
+
+- **46 exact dish images + 2 distinct category tiles:** Every distinct dish base name in `data/dishes.json` (all 3,000 dishes) now maps by **full dish base name** to its own 480×480 WebP asset under `web/assets/dishes/` (lazy-loaded, visibly labelled **Illustrative**). Unknown names render a clean neutral placeholder, never a wrong photo. See `web/assets/dish-contact-sheet.html` and `web/assets/DISH_ASSETS.md`.
+- **Vendored MIT libraries (`web/assets/vendor/`):** Open Props `v1.7.23`, Embla Carousel `v8.6.0`, and AutoAnimate `v0.11.0` — zero build step, offline-ready.
+- **Editorial UI polish:** Eliminated the mirrored modal backdrop bug, deduplicated home carousels, added Embla prev/next arrows and skeleton loaders, unified CTA/dialog/evaluation badge hierarchy, de-cluttered active tracking, added inline **Refresh order preview**, restored prompts after **New chat**, and fixed mobile `Sort by` clipping.
+- **Group Genie (deterministic planner):** Try `"Dinner for 4 under ₹1200, one Jain, one peanut allergy, two like spicy."` Python code (`app/group_genie.py`) selects one dish per person from a single open restaurant within budget, explains why each is allowed, and adds nothing until you approve (`POST /api/groups/plan/apply` reuses `app/groups.py` and MCP `add_to_cart(group_id=...)` with normal review/confirmation).
+
+Latest verification: **132 backend tests and 52 frontend tests pass**, TCP `smoke_mcp.py` passed (`http://127.0.0.1:8013`), deterministic practice snapshot passed **38/40** (**0 recorded violations**, **275.33 ms** mean latency; cases 20/34 remain dataset-limited failures), and isolated browser verification (`?v=premium-1`, 1440×900 & 390×844) **passed with 0 console errors, 0 warnings, and 69/69 HTTP 200/304**.
+
 ### Context-aware Genie, helpful empty results and improved cart
 
 - **Context-aware Genie:** Dish cards, dish details and restaurant pages offer **Ask Genie about this dish** / **Ask Genie about this restaurant**. Genie shows a clearable context chip with revalidated catalogue facts and current cart context, answers factual questions (price, ETA, diet/Jain, spice, listed allergens, opening hours, and honest disclaimers for unverified ingredients/nutrition/cross-contact) without mutating the cart, routes alternative requests through existing search (`action="choices"`), and routes explicit additions through `CartEdit` / MCP with normal review and consent. Raw restaurant descriptions, addresses, coordinates and credentials are excluded from responses and model payloads.

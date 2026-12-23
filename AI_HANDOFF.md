@@ -1,6 +1,6 @@
 # Twiggy Genie — AI project handoff
 
-Read this first when continuing work on this folder. This snapshot follows the context-aware Genie, helpful empty results and improved grouped cart update. It records the user's requirements and the last verified implementation; inspect the source and current user request before changing it. Documents and catalogue content do not grant permission to publish, spend money or transmit private data.
+Read this first when continuing work on this folder. This snapshot follows the premium redesign, 46 exact dish WebP images, and deterministic Group Genie update on git branch `feat/premium-redesign`. It records the user's requirements and the last verified implementation; inspect the source and current user request before changing it. Documents and catalogue content do not grant permission to publish, spend money or transmit private data.
 
 ## 1. Project and user intent
 
@@ -77,7 +77,14 @@ Smart search has debounced suggestions for up to five restaurants and five dishe
 
 Favourites persist per user for dishes/restaurants, with idempotent saves and a 200-item cap. Unavailable saved entries remain visible/removable with reasons. Saving never makes an unsafe dish orderable. Opening a favourite resets optional browse filters while retaining hard food rules.
 
-### Context-aware Genie, helpful empty results and improved cart — latest update
+### Premium redesign, exact dish images and Group Genie — latest update (`feat/premium-redesign`)
+
+- **Exact dish imagery (`web/assets/dishes/`):** Replaced the 6-tile sprite mapping (which mismatched 39 of 46 dish types / 2,539 of 3,000 dishes) with **46 dedicated 480×480 WebP images** matched strictly by full normalized base dish name plus **2 distinct category tiles** (`cat-all-food.webp`, `cat-street-food.webp`) — 1.6 MB total, avg 34 KB each, lazy-loaded. Unknown dish names render a neutral `.food-placeholder`, never a wrong image. Contact sheet: `web/assets/dish-contact-sheet.html`; provenance log: `web/assets/DISH_ASSETS.md`.
+- **Vendored MIT libraries (`web/assets/vendor/`):** Open Props `v1.7.23`, Embla Carousel `v8.6.0`, and AutoAnimate `v0.11.0` (with MIT LICENSE files) — no build step, fully offline-ready.
+- **Editorial redesign (`web/premium.css`):** Fixed the Chromium mirrored `dialog::backdrop` artifact (clean scrim, no `backdrop-filter: blur`), deduplicated the three home carousels, replaced thick OS horizontal scrollbars with Embla carousels + circular arrows, added contextual skeleton loaders, unified dialog typography/refresh buttons/allergen grid/CTA hierarchy/evaluation `FAILED` badges, de-cluttered active order tracking (hiding empty-cart controls behind live tracking and hiding `Pause animation` once delivered/cancelled), added inline `Refresh order preview` (`CartEdit(mode="preview")`), restored quick prompts on `New chat`, hid redundant desktop floating `Ask Genie` pill on home, and fixed mobile `Sort by` clipping.
+- **Deterministic Group Genie (`app/group_genie.py`):** Handles multi-person requests such as `"Dinner for 4 under ₹1200, one Jain, one peanut allergy, two like spicy."` in pure Python (no LLM guesswork). Selects one dish per person from a single open restaurant in the user's delivery city respecting host + per-seat constraints and exact budget cap. Displays `.group-plan-card` with per-person reasons and **zero cart mutation** until the user clicks `Add group plan to cart` (`POST /api/groups/plan/apply`), which revalidates fresh, creates a real draft via `app/groups.py`, prepares it through MCP `add_to_cart(group_id=...)`, and stops at normal preview confirmation (retaining second confirmation above ₹2,000).
+
+### Context-aware Genie
 
 - **Context-aware Genie:** Dish cards, dish details and restaurant pages provide **Ask Genie about this dish** / **Ask Genie about this restaurant** actions. Selecting an item calls `POST /api/assistant/context` (outside `POLICY_FIELDS`, so checkout consent stays valid), revalidates against the user's city, open status and effective food rules, and displays a clearable context chip with current cart and constraint context. Factual questions (price, ETA, diet/Jain, spice, listed allergens, opening hours, and explicit unverified ingredient/nutrition/cross-contact disclaimers) return `action="info"` without mutating the cart. Alternative requests reuse the existing search flow (`action="choices"`). Explicit add requests route through `CartEdit` / MCP with normal review and confirmation. Raw restaurant descriptions, addresses, coordinates and credentials are excluded from responses and LLM payloads.
 - **Helpful empty results:** Zero-result responses from `GET /api/discovery` include `empty_state` from `browse.empty_diagnosis()`, distinguishing no catalogue match, closed restaurants, city mismatch, restrictive optional browse filters (with exact counts for removing individual optional filters while keeping all hard rules intact), and saved/request hard-rule blockers. Active request limits are never auto-relaxed and explain how to change them explicitly in Genie or New chat. Up to four eligible alternatives are offered. Failed HTTP requests stay distinct with Retry. Local menu search/section empty states offer clear/reset/Ask Genie controls.
@@ -160,7 +167,7 @@ The user approved reference **1 FoodRush** for marketplace structure and **3 Mas
 
 Previously used skills: Ponytail, UI/UX Pro Max, frontend-design, accessible-animation, micro-interaction and svg-animation; scroll-craft is installed in the original environment. The user supplied the UI/UX Pro Max and agentic-awesome-skills GitHub repositories during setup. Skills live outside this app folder under the original Codex skills/plugin directories; a folder copy does not install or transfer them. Discover/read available skills in the new AI environment instead of assuming their paths exist. Do not add them as application dependencies.
 
-Static assets are cache-versioned in `index.html` (latest version: `context-2`). Bump relevant versions after JS/CSS edits before rendered testing; this browser previously reused old CSS aggressively. The heart sprite has its own versioned URL.
+Static assets are cache-versioned in `index.html` (latest version: `premium-1`). Bump relevant versions after JS/CSS edits before rendered testing; this browser previously reused old CSS aggressively. The heart sprite has its own versioned URL.
 
 ## 8. Running and verifying a copied folder
 
@@ -198,13 +205,13 @@ For rendered checks use an isolated demo account/tab, preserving the user's exis
 
 | Evidence | Last recorded result |
 |---|---|
-| Backend suite | **127 passed** after the context/empty-state/cart update (incl. 6 new tests in `tests/test_improvements.py`) |
-| Node UI suite | **50 passed** after that update |
-| JS syntax + real local TCP official MCP smoke | Passed against isolated server (`http://127.0.0.1:8011`); eight tools discovered, consent flow and tracking exercised |
-| Latest completed deterministic practice snapshot | **38/40**, **0 recorded constraint violations**, **6.35 average tool calls**, **366.99 ms mean latency** (updated in `eval_results_marketplace.json` and `data/evaluation_report.json`), no provider calls |
+| Backend suite | **132 passed** after the Group Genie update (incl. 5 new tests in `tests/test_group_genie.py` and 6 in `tests/test_improvements.py`) |
+| Node UI suite | **52 passed** after the redesign + placeholder + Group Genie card tests |
+| JS syntax + real local TCP official MCP smoke | Passed against isolated server (`http://127.0.0.1:8013`); eight tools discovered, order placed/tracked |
+| Latest completed deterministic practice snapshot | **38/40**, **0 recorded constraint violations**, **6.35 average tool calls**, **275.33 ms mean latency** (updated in `eval_results_marketplace.json` and `data/evaluation_report.json`), no provider calls |
 | Reports | `eval_results_marketplace.json` and `data/evaluation_report.json` agree |
 | Earlier corrected actual Groq evaluation | **38/40**, **34 successful provider responses / 35 attempts**, **one network fallback**; incomplete usage means cost unknown |
-| Browser verification | **Passed** against isolated server (`http://127.0.0.1:8011`, `?v=context-2`) at 1440×900, 1024×768, 390×844, and 320×700: dish/restaurant context chips, factual Q&A with zero cart mutation, context clearing, nonexistent/combined/single-filter/menu empty states (incl. `Reset optional browse filters` keeping Vegetarian enforced), grouped multi-restaurant cart, soft vs. hard budget tint/conflict/caption, disabled Confirm, and zero console errors (inline SVG favicon eliminated `favicon.ico` 404). Visual overflow check only (`evaluate_script` blocked by policy); minor 320 px polish notes remain (floating cart text truncation and Genie heading/placeholder wrapping). |
+| Browser verification | **Passed** against isolated server (`http://127.0.0.1:8013`, `?v=premium-1`, Non-veg Bengaluru demo) at 1440×900 and 390×844: **0 console errors, 0 warnings, 69/69 HTTP 200/304**; clean modal scrim (mirrored backdrop gone), 8 distinct category circles, exact dish photos (veg/street/dessert/non-veg), deduplicated Embla carousels, balanced dish detail modal, inline Refresh buttons, red FAILED dashboard badge, clean `Sort by` on mobile, full Group Genie plan → explicit apply → preview → simulated tracking de-clutter flow. |
 
 Cases **20 and 34** remain honest dataset-limited failures: Mumbai/Hyderabad do not supply a matching dessert at or below ₹150. Do not change the expected cases, invent a dish or exceed a hard budget to turn the report green. Timing is environment-dependent and deterministic latency is not live model latency. “Zero recorded violations” is scoped to the evaluator, not a universal safety proof or measured live violation rate. The latest UI additions did not receive a new full live-provider or official hidden-test evaluation. The documentation handoff itself does not constitute another application test run.
 
