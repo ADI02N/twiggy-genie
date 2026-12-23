@@ -40,6 +40,7 @@ globalThis.TwiggyAddresses=(()=>{
     if(!h.hasToken()){h.showAccount("demo");return}
     const session=epoch;el("moreMenu").open=false;form();el("addressError").textContent=el("addressStatus").textContent="";
     if(!el("addressDialog").open)el("addressDialog").showModal();el("addressList").replaceChildren(h.node("p","Loading saved addresses…"));controls(true);
+    globalThis.TwiggyMaps?.openAddressMap();
     try{const result=await h.api("/api/addresses");if(session===epoch){entries=result.addresses;render()}}
     catch(error){if(session===epoch){el("addressList").replaceChildren();el("addressError").textContent=error.message}}
     finally{if(session===epoch)controls(false)}
@@ -47,6 +48,7 @@ globalThis.TwiggyAddresses=(()=>{
   function reset(){epoch++;entries=[];editing=null;working=false;el("addressDialog").close();el("addressList").replaceChildren();for(const key of fields)el("saved"+key).value="";el("addressError").textContent=el("addressStatus").textContent="";controls(false)}
   function init(hooks){
     h=hooks;el("addressesButton").onclick=el("deliveryButton").onclick=el("refreshAddresses").onclick=open;el("closeAddresses").onclick=()=>el("addressDialog").close();el("cancelAddressEdit").onclick=()=>form();
+    if(el("addressCoordsDetails"))el("addressCoordsDetails").addEventListener("toggle",()=>{if(el("addressCoordsDetails").open)globalThis.TwiggyMaps?.openAddressMap()});
     el("addressForm").onsubmit=event=>{
       event.preventDefault();const value={};for(const key of fields){const input=el("saved"+key).value.trim();value[key]=["lat","lng"].includes(key)?input===""?null:Number(input):input}
       if(!value.label||!value.address){el("addressError").textContent="Enter a label and delivery address.";return}

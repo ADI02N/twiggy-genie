@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const features=globalThis.TwiggyFeatures;
 const catalog=globalThis.TwiggyCatalog;
 const addresses=globalThis.TwiggyAddresses;
+const maps=globalThis.TwiggyMaps;
 let token = sessionStorage.getItem("twiggy_token"), profile = null, mode = "signup", busy = false;
 let currentOrder = null, trackingController, mayConfirm = false;
 let lastCart = {items:[]}, lastAnalysis = null, lastChoices = [], choiceReplaceId = null, selectedContext = null, contextVersion = 0;
@@ -110,7 +111,7 @@ async function askAbout(kind,item){
 function sessionExpired(){
   contextVersion++;
   $("mobileCartDialog").close();
-  $("assistantDialog").close();catalog?.reset();addresses?.reset();
+  $("assistantDialog").close();catalog?.reset();addresses?.reset();maps?.reset();
   sessionStorage.removeItem("twiggy_token");token=null;profile=null;mayConfirm=false;trackingController?.abort();currentOrder=null;
   features?.reset();renderContext(null);renderConstraints(null);$("messages").replaceChildren();renderChoices({choices:[]});renderCart({items:[],total:0,eta_minutes:0},null);
   $("tracking").hidden=true;$("tracking").dataset.stage="";$("tracking").dataset.motion="running";$("progress").replaceChildren();$("orderId").textContent="";$("trackingStatus").textContent="";$("trackingDescription").textContent="";
@@ -264,6 +265,21 @@ function renderCart(cart,analysis=null){
     $("cartItems").append(section);
   }
   if(selectedContext)renderContext(selectedContext);
+  const pairBox=$("cartPairings");
+  if(pairBox){
+    pairBox.replaceChildren();
+    const pairs=analysis?.pairings||[];
+    pairBox.hidden=!cart.items.length||!pairs.length;
+    if(!pairBox.hidden){
+      pairBox.append(node("h3","Complete your meal"));
+      for(const p of pairs){
+        const row=node("div",undefined,"cart-pairing-row"),info=node("div",undefined,"cart-pairing-info");
+        info.append(node("strong",p.name+" · "+money(p.price)),node("small",p.reason));
+        row.append(info,orderButton("+ Add","Add pairing "+p.name,()=>editCart({mode:"add",dish_id:p.id,quantity:1},"Add "+p.name),false,"cart-pairing-add"));
+        pairBox.append(row);
+      }
+    }
+  }
   if(analysis?.conflicts?.length)$("cartNote").textContent="Resolve the cart conflict above or adjust your limit in Genie before confirming.";
   else if(cart.items.length&&!mayConfirm)$("cartNote").textContent="Review your meal or ask Genie for a fresh preview before confirming.";
   else if(!cart.items.length)$("cartNote").textContent="Choose a dish to start. Review your meal before confirming.";
@@ -421,6 +437,7 @@ function renderTracking(order){
   $("trackingStatus").textContent=labels[0];$("trackingDescription").textContent=labels[1];$("progress").replaceChildren();
   const list=order.status==="CANCELLED"?["CANCELLED"]:stages,current=stages.indexOf(order.status);
   list.forEach((status,index)=>{const li=node("li",trackingLabels[status][0]);if(status===order.status){li.className="current";li.setAttribute("aria-current","step")}else if(index<current)li.className="complete";$("progress").append(li)});
+  if(order.order_id||currentOrder)maps?.updateTracking(order.order_id||currentOrder,order.status);
 }
 $("pauseMotion").onclick=()=>{const paused=$("tracking").dataset.motion!=="paused";$("tracking").dataset.motion=paused?"paused":"running";$("pauseMotion").setAttribute("aria-pressed",String(paused));$("pauseMotion").textContent=paused?"Resume animation":"Pause animation"};
 async function track(orderId,reveal=false){
@@ -446,6 +463,46 @@ features?.init({$,node,money,api,send,editCart,setBusy,orderButton,renderCart,re
   isBusy:()=>busy,hasToken:()=>Boolean(token),expirePreview:()=>{mayConfirm=false;$("confirm").disabled=true},
   trackOrder:(id,reveal=true)=>{currentOrder=id;return track(id,reveal)}});
 catalog?.init({$,node,money,api,editCart,orderButton,showAccount,askAbout,openAssistant,hasToken:()=>Boolean(token)});
+function renderGroupBuilderSeats(){
+  const box=$("gbSeats");if(!box)return;
+  const count=Math.max(2,Math.min(8,Number($("gbPeople")?.value)||4));
+  const defaults=["Jain","No peanut","Spicy","Spicy"];
+  const prev=[...box.querySelectorAll("select")].map(s=>s.value);
+  box.replaceChildren();
+  for(let i=0;i<count;i++){
+    const row=node("div",undefined,"gb-seat"),sel=node("select");
+    sel.setAttribute("aria-label","Preference for person "+(i+1));
+    for(const [label,val] of [["Flexible","flexible"],["Jain","jain"],["Vegetarian","veg"],["Eggetarian","eggetarian"],["Peanut allergy","peanut"],["Dairy allergy","dairy"],["Gluten allergy","gluten"],["Likes spicy","spicy"],["Prefers mild","mild"]]){
+      const opt=node("option",label);opt.value=val;sel.append(opt);
+    }
+    const defKey=({Jain:"jain","No peanut":"peanut",Spicy:"spicy"})[defaults[i]]||"flexible";
+    sel.value=prev[i]||defKey;
+    row.append(node("span","Person "+(i+1)),sel);
+    box.append(row);
+  }
+}
+function openGroupBuilder(){
+  if(!token){showAccount("demo");return}
+  renderGroupBuilderSeats();
+  if(!$("groupBuilderDialog").open)$("groupBuilderDialog").showModal();
+}
+if($("heroGroupButton"))$("heroGroupButton").onclick=openGroupBuilder;
+if($("closeGroupBuilder"))$("closeGroupBuilder").onclick=()=>$("groupBuilderDialog").close();
+if($("cancelGroupBuilder"))$("cancelGroupBuilder").onclick=()=>$("groupBuilderDialog").close();
+if($("gbPeople")){$("gbPeople").oninput=$("gbPeople").onchange=renderGroupBuilderSeats;$("gbPeople").addEventListener("wheel",e=>e.target.blur(),{passive:true})}
+if($("groupBuilderForm"))$("groupBuilderForm").onsubmit=e=>{
+  e.preventDefault();
+  const selects=[...$("gbSeats").querySelectorAll("select")];
+  const count=Math.max(2,Math.min(8,selects.length||Number($("gbPeople").value)||4));
+  const budget=Math.max(100,Number($("gbBudget").value)||1200);
+  const tallies={};
+  for(const sel of selects){if(sel.value!=="flexible")tallies[sel.value]=(tallies[sel.value]||0)+1}
+  const phrases={jain:"Jain",veg:"vegetarian",eggetarian:"eggetarian",peanut:"peanut allergy",dairy:"dairy allergy",gluten:"gluten allergy",spicy:"like spicy",mild:"mild"};
+  const parts=Object.entries(tallies).map(([k,n])=>n+" "+phrases[k]);
+  const prompt="Dinner for "+count+" under ₹"+budget+(parts.length?", "+parts.join(", "):"");
+  $("groupBuilderDialog").close();openAssistant();return send(prompt);
+};
+maps?.init({$,api,hasToken:()=>Boolean(token),profile:()=>profile||{}});
 addresses?.init({$,node,money,api,orderButton,showAccount,setBusy,refresh,isBusy:()=>busy,hasToken:()=>Boolean(token),profile:()=>profile||{},
   invalidate:()=>{mayConfirm=false;$("confirm").disabled=true;features?.review(null);renderChoices({choices:[]});catalog?.deliveryChanged(true)}});
 if(token){refresh().catch(()=>{sessionStorage.removeItem("twiggy_token");token=null;showAccount("signup")})}else showAccount("demo");

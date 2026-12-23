@@ -1,0 +1,75 @@
+"""Tests for cart pairings, real IST hours status, and owner-scoped simulated tracking map."""
+import pytest
+from starlette.testclient import TestClient
+
+from app import browse
+from app.main import create_app
+
+
+@pytest.fixture
+def env(tmp_path):
+    with TestClient(create_app(tmp_path / "super.db", use_llm=False)) as client:
+        token = client.post(
+            "/api/eval/token",
+            json={"city": "Bengaluru", "diet": "veg", "allergens": ["peanut"], "budget": 500},
+        ).json()["token"]
+        yield client, {"Authorization": "Bearer " + token}, token, client.app.state.commerce
+
+
+def test_order_map_is_owner_scoped_simulated_and_handles_coordinates(env):
+    c, h, token, _ = env
+    assert c.get("/api/orders/TG-NONE/map").status_code == 401
+    # Place one simulated order
+    p = c.post("/api/chat", headers=h, json={"message": "dosa under 500 within 40 minutes"}).json()
+    assert p["action"] == "preview"
+    placed = c.post("/api/chat", headers=h, json={"message": "yes"}).json()
+    oid = placed["order_id"]
+
+    # Another user must NOT read this order's map (404)
+    other = c.post("/api/eval/token", json={"city": "Bengaluru"}).json()["token"]
+    assert c.get(f"/api/orders/{oid}/map", headers={"Authorization": "Bearer " + other}).status_code == 404
+
+    res = c.get(f"/api/orders/{oid}/map", headers=h)
+    assert res.status_code == 200 and res.headers["cache-control"] == "no-store"
+    data = res.json()
+    assert data["simulated"] is True and data["delivery"]["approximate"] is True
+    assert data["restaurants"] and "lat" in data["restaurants"][0] and "lng" in data["restaurants"][0]
+
+    # Setting explicit coordinates switches approximate to False
+    prof = c.get("/api/profile", headers=h).json()
+    c.put("/api/profile", headers=h, json={**prof, "lat": 12.95, "lng": 77.62})
+    exact = c.get(f"/api/orders/{oid}/map", headers=h).json()
+    assert exact["delivery"]["approximate"] is False
+    assert exact["delivery"]["lat"] == 12.95 and exact["delivery"]["lng"] == 77.62
+
+
+def test_cart_pairings_stay_same_restaurant_and_respect_hard_rules(env):
+    c, h, token, commerce = env
+    uid = commerce.auth(token)
+    r = next(r for r in commerce.restaurants.values() if r["city"] == "Bengaluru" and r["is_open"])
+    d = next(d for d in commerce.by_restaurant[r["id"]] if not commerce.unsafe(d, commerce.profile(uid)))
+    commerce.change_cart(uid, d["id"], 1, "add")
+
+    summary = c.get("/api/cart/summary", headers=h).json()["cart_analysis"]
+    pairings = summary["pairings"]
+    assert len(pairings) <= 3
+    for p in pairings:
+        assert p["restaurant_id"] == r["id"]
+        assert p["id"] != d["id"]
+        assert p["veg_type"] == "veg" and "peanut" not in p["allergens"]
+
+    # Hard budget equal to current item total leaves 0 remaining -> no pairings offered.
+    st = commerce.chat_state(uid)
+    st["max_total"] = summary["total"]
+    commerce.chat_state(uid, st)
+    assert c.get("/api/cart/summary", headers=h).json()["cart_analysis"]["pairings"] == []
+
+
+def test_hours_status_computes_honest_ist_schedule(env):
+    c, h, _, commerce = env
+    assert browse.hours_status("10:00-23:00")
+    assert browse.hours_status("invalid") == ""
+    assert browse.hours_status(None) == ""
+    r = next(r for r in commerce.restaurants.values() if r["city"] == "Bengaluru" and r["is_open"])
+    data = c.get("/api/discovery", params={"restaurant_id": r["id"]}, headers=h).json()
+    assert "hours_status" in data["restaurant"] and data["restaurant"]["hours_status"]

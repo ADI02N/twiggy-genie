@@ -222,8 +222,60 @@ def cart_analysis(commerce,uid,cart=None):
         "hard_budget":hard_budget,
         "default_budget":default_budget,
         "conflicts":conflicts,
+        "pairings":_cart_pairings(commerce,profile,policy,cart,conflicts),
         "valid":len(conflicts)==0,
     }
+
+
+def _cart_pairings(commerce,profile,policy,cart,conflicts):
+    """Up to 3 deterministic same-restaurant complementary additions within remaining hard rules."""
+    if not cart["items"] or conflicts:
+        return []
+    in_cart={i["dish"]["id"] for i in cart["items"]}
+    cart_rids=list(dict.fromkeys(i["dish"]["restaurant_id"] for i in cart["items"]))
+    max_total=policy.get("max_total")
+    remaining=(max_total-cart["total"]) if max_total is not None else None
+    if remaining is not None and remaining<=0:
+        return []
+    def family(name):
+        n=name.lower()
+        if any(w in n for w in ("jamun","rasmalai","custard","brownie","chikki")):return "dessert"
+        if any(w in n for w in ("roti","paratha","bhature","naan")):return "bread"
+        if any(w in n for w in ("rice","biryani","khichdi")):return "rice"
+        if any(w in n for w in ("salad","chaat","sprouts")):return "side"
+        return "main"
+    have_families={family(i["dish"]["name"]) for i in cart["items"]}
+    candidates=[]
+    for rid in cart_rids:
+        r=commerce.restaurants.get(rid)
+        if not r or not r["is_open"] or r["city"]!=profile.city:
+            continue
+        for raw in commerce.by_restaurant[rid]:
+            if raw["id"] in in_cart:
+                continue
+            if commerce.unsafe(raw,profile,policy["excluded"],policy["diet"]):
+                continue
+            d=commerce.dish(raw,profile)
+            if remaining is not None and d.price>remaining:
+                continue
+            if policy.get("max_eta") is not None and d.eta_minutes>policy["max_eta"]:
+                continue
+            if policy.get("min_spice") is not None and d.spice_level<policy["min_spice"]:
+                continue
+            if policy.get("max_spice") is not None and d.spice_level>policy["max_spice"]:
+                continue
+            fam=family(d.name)
+            candidates.append((0 if fam not in have_families else 1,-d.rating,d.price,d.id,d.model_dump(),fam))
+    candidates.sort(key=lambda x:(x[0],x[1],x[2],x[3]))
+    out=[]
+    for _,_,_,_,d,fam in candidates[:3]:
+        out.append({
+            "id":d["id"],"name":d["name"],"restaurant_id":d["restaurant_id"],
+            "restaurant_name":d["restaurant_name"],"price":d["price"],"eta_minutes":d["eta_minutes"],
+            "rating":d["rating"],"veg_type":d["veg_type"],"jain_friendly":d["jain_friendly"],
+            "allergens":d["allergens"],"reason":"Same restaurant · "+fam.title()+" pairing under your rules.",
+        })
+    return out
 
 
 def number(value,default=0):

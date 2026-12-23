@@ -1,0 +1,383 @@
+/* Swiggy/Zomato-level UX layer: inline card steppers, quick filter pills, Group Genie builder, FSSAI badges, Leaflet maps & View Transitions. */
+
+/* Fix minor notes: hide floating Genie pill during onboarding & give hero caption breathing room */
+body:has(#accountDialog[open]) .floating-assistant {
+  display: none !important;
+}
+.hero-image-note {
+  bottom: 16px;
+}
+
+/* Native View Transitions (honors reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 210ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* 1-tap quick filter pills above results */
+.quick-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  margin: 4px 0 6px;
+  scrollbar-width: none;
+}
+.quick-pills::-webkit-scrollbar {
+  display: none;
+}
+.quick-pill {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #d9cfc6;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.quick-pill:hover {
+  border-color: var(--orange);
+  background: #fff6f2;
+}
+.quick-pill[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+/* Inline quantity stepper directly on dish cards & menu rows */
+.card-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  overflow: hidden;
+  min-height: 40px;
+}
+.card-stepper button {
+  width: 36px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 0;
+}
+.card-stepper button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+.card-stepper output {
+  min-width: 24px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* FSSAI-style veg / egg / non-veg square-dot badge + chili spice dots */
+.fssai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.fssai-box {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #28553e;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.fssai-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #28553e;
+}
+.fssai-badge.egg-diet .fssai-box {
+  border-color: #9b6b00;
+}
+.fssai-badge.egg-diet .fssai-dot {
+  background: #9b6b00;
+}
+.fssai-badge.nonveg-diet .fssai-box {
+  border-color: #a02619;
+}
+.fssai-badge.nonveg-diet .fssai-dot {
+  background: #a02619;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  width: 6px;
+  height: 6px;
+}
+.spice-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.spice-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e7ddd4;
+}
+.spice-dot.on {
+  background: #c84323;
+}
+
+/* Sticky restaurant menu search & section jump bar */
+.menu-tools {
+  position: sticky;
+  top: 74px;
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  margin: 16px 0;
+}
+.hours-live-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f0f6ec;
+  color: var(--green);
+}
+
+/* Hero Group Genie launcher button */
+.group-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1px solid #e4c0b3;
+  border-radius: 8px;
+  background: #fff5f0;
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.group-cta:hover {
+  background: #fce7de;
+}
+.search-shortcut-hint {
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid #ddd3c9;
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Group Genie visual builder dialog */
+.group-builder-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-width: calc(100vw - 20px);
+}
+.group-builder-dialog .feature-content {
+  padding: 22px;
+}
+.gb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+.gb-grid label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.gb-grid input,
+.gb-seat select {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+  border: 1px solid #d7d0c7;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.gb-seats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+.gb-seat {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#groupBuilderForm .address-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#groupBuilderForm .address-actions .primary {
+  width: auto;
+  margin: 0;
+  min-height: 44px;
+  padding: 10px 18px;
+}
+
+/* "Complete your meal" cart pairings */
+.cart-pairings {
+  margin: 14px 0 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f9f6f2;
+  border: 1px solid #eae2d9;
+}
+.cart-pairings h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.cart-pairing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #ede5dc;
+}
+.cart-pairing-row:first-of-type {
+  border-top: 0;
+  padding-top: 2px;
+}
+.cart-pairing-info {
+  min-width: 0;
+  flex: 1;
+}
+.cart-pairing-info strong {
+  display: block;
+  font-size: 12px;
+  color: var(--ink);
+}
+.cart-pairing-info small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cart-pairing-add {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid #a9c3a2;
+  background: #fff;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+}
+.cart-pairing-add:hover:not(:disabled) {
+  background: var(--green);
+  color: #fff;
+}
+
+/* Leaflet map containers & custom markers */
+.map-box {
+  width: 100%;
+  height: 190px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin: 10px 0 6px;
+  z-index: 1;
+  background: #f1ede7;
+}
+.tracking-map-box {
+  height: 165px;
+}
+.map-note {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.tg-map-pin {
+  background: transparent;
+  border: 0;
+}
+.tg-map-pin span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.tg-pin-rest span {
+  background: var(--green);
+}
+.tg-pin-dest span {
+  background: var(--orange);
+}
+.tg-pin-rider span {
+  background: #35231f;
+  width: 22px;
+  height: 22px;
+  margin: 3px;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .search-shortcut-hint {
+    display: none;
+  }
+  .menu-tools {
+    top: 0;
+  }
+}
+@media (max-width: 600px) {
+  .quick-pill {
+    min-height: 42px;
+  }
+  .card-stepper,
+  .card-stepper button {
+    min-height: 44px;
+  }
+  .card-stepper button {
+    width: 40px;
+  }
+  .gb-grid {
+    grid-template-columns: 1fr;
+  }
+  .gb-seat {
+    grid-template-columns: 74px 1fr;
+  }
+}

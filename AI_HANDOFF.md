@@ -167,7 +167,7 @@ The user approved reference **1 FoodRush** for marketplace structure and **3 Mas
 
 Previously used skills: Ponytail, UI/UX Pro Max, frontend-design, accessible-animation, micro-interaction and svg-animation; scroll-craft is installed in the original environment. The user supplied the UI/UX Pro Max and agentic-awesome-skills GitHub repositories during setup. Skills live outside this app folder under the original Codex skills/plugin directories; a folder copy does not install or transfer them. Discover/read available skills in the new AI environment instead of assuming their paths exist. Do not add them as application dependencies.
 
-Static assets are cache-versioned in `index.html` (latest version: `premium-1`). Bump relevant versions after JS/CSS edits before rendered testing; this browser previously reused old CSS aggressively. The heart sprite has its own versioned URL.
+Static assets are cache-versioned in `index.html` (latest version: `super-2`). Bump relevant versions after JS/CSS edits before rendered testing; this browser previously reused old CSS aggressively. The heart sprite has its own versioned URL.
 
 ## 8. Running and verifying a copied folder
 
@@ -205,13 +205,13 @@ For rendered checks use an isolated demo account/tab, preserving the user's exis
 
 | Evidence | Last recorded result |
 |---|---|
-| Backend suite | **132 passed** after the Group Genie update (incl. 5 new tests in `tests/test_group_genie.py` and 6 in `tests/test_improvements.py`) |
-| Node UI suite | **52 passed** after the redesign + placeholder + Group Genie card tests |
-| JS syntax + real local TCP official MCP smoke | Passed against isolated server (`http://127.0.0.1:8013`); eight tools discovered, order placed/tracked |
+| Backend suite | **135 passed** after the Swiggy/Zomato UX upgrades (incl. 3 new tests in `tests/test_super_features.py`, 5 in `tests/test_group_genie.py`, 6 in `tests/test_improvements.py`) |
+| Node UI suite | **55 passed** after inline stepper, quick pill, and cart pairing tests |
+| JS syntax + real local TCP official MCP smoke | Passed against isolated server (`http://127.0.0.1:8014`); eight tools discovered, order placed/tracked |
 | Latest completed deterministic practice snapshot | **38/40**, **0 recorded constraint violations**, **6.35 average tool calls**, **275.33 ms mean latency** (updated in `eval_results_marketplace.json` and `data/evaluation_report.json`), no provider calls |
 | Reports | `eval_results_marketplace.json` and `data/evaluation_report.json` agree |
 | Earlier corrected actual Groq evaluation | **38/40**, **34 successful provider responses / 35 attempts**, **one network fallback**; incomplete usage means cost unknown |
-| Browser verification | **Passed** against isolated server (`http://127.0.0.1:8013`, `?v=premium-1`, Non-veg Bengaluru demo) at 1440×900 and 390×844: **0 console errors, 0 warnings, 69/69 HTTP 200/304**; clean modal scrim (mirrored backdrop gone), 8 distinct category circles, exact dish photos (veg/street/dessert/non-veg), deduplicated Embla carousels, balanced dish detail modal, inline Refresh buttons, red FAILED dashboard badge, clean `Sort by` on mobile, full Group Genie plan → explicit apply → preview → simulated tracking de-clutter flow. |
+| Browser verification | First pass (`?v=super-1`, `http://127.0.0.1:8014`, Non-veg Bengaluru demo, `1440×900` & `390×844`) **passed with 0 console errors, 0 warnings, and 0 Leaflet/OSM errors**: onboarding scrim fix, hero `"Plan for a group"` & `⌘K`, `"Illustrative serving"` margin, 1-tap quick pills, FSSAI badges + spice dots, inline `− 1 +` card steppers, `"Complete your meal"` pairings, real IST hours pill, Leaflet address pin-drop & simulated tracking mini-map. Two fixes applied in `?v=super-2` (Embla `parentElement` check preventing duplicate arrows; Group Genie builder wheel guard + seat-count lock + side-by-side buttons) — follow-up browser re-check was halted by browser-subagent quota (`429 RESOURCE_EXHAUSTED`) and awaits quick manual confirmation. |
 
 Cases **20 and 34** remain honest dataset-limited failures: Mumbai/Hyderabad do not supply a matching dessert at or below ₹150. Do not change the expected cases, invent a dish or exceed a hard budget to turn the report green. Timing is environment-dependent and deterministic latency is not live model latency. “Zero recorded violations” is scoped to the evaluator, not a universal safety proof or measured live violation rate. The latest UI additions did not receive a new full live-provider or official hidden-test evaluation. The documentation handoff itself does not constitute another application test run.
 

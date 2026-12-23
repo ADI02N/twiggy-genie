@@ -6,6 +6,15 @@ An original food marketplace with restaurant discovery, direct menu ordering, a 
 
 The master task prompt is [MASTER_IMPLEMENTATION_PROMPT.md](MASTER_IMPLEMENTATION_PROMPT.md). See [FEATURE_COMPLETION.md](FEATURE_COMPLETION.md) for the implemented features, verification evidence and external steps that remain; [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) explains the system, and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) covers publication/deployment.
 
+### Swiggy/Zomato UX upgrades, Leaflet maps & cart pairings (`?v=super-2`)
+
+- **Faster browsing & ordering:** Inline `− 1 +` quantity steppers directly on dish cards & menu rows (routed through `CartEdit` / MCP), 7 one-tap quick filter pills (`Pure Veg`, `Jain`, `Fast ≤ 25 min`, `Under ₹150`, `4.5+ Rated`, `Spicy 4+`, `No Peanuts`), FSSAI-style square-dot diet badges + 5-dot chili spice meter, sticky menu search/section bar, `⌘K` / `/` search shortcut, and native View Transitions.
+- **Visual Group Genie builder:** **Plan for a group** pill in the hero opens a 2–8 person preference builder that feeds into deterministic `app/group_genie.py` with zero automatic cart mutation.
+- **Interactive Leaflet + OpenStreetMap maps (`web/maps.js`):** Vendored Leaflet `v1.9.4` (BSD-2) locally with address pin-dropping (populates optional `lat/lng`) and an owner-scoped simulated tracking mini-map (`GET /api/orders/{order_id}/map`, honestly labelled straight-line path, not live GPS).
+- **Smart ordering:** Same-restaurant **Complete your meal** cart pairings (`cart_analysis().pairings`) within remaining hard rules and real IST schedule status (`hours_status`). Fixed the onboarding floating-pill leak and hero caption margin.
+
+Latest verification: **135 backend tests and 55 frontend tests pass**, TCP `smoke_mcp.py` passed (`http://127.0.0.1:8014`), and the `?v=super-1` browser pass passed with **0 console errors, 0 warnings, and 0 Leaflet/OSM errors** (follow-up re-check of two `?v=super-2` fixes was halted by a browser-subagent `429` quota limit).
+
 ### Premium redesign, exact dish WebP imagery and Group Genie (`feat/premium-redesign`)
 
 - **46 exact dish images + 2 distinct category tiles:** Every distinct dish base name in `data/dishes.json` (all 3,000 dishes) now maps by **full dish base name** to its own 480×480 WebP asset under `web/assets/dishes/` (lazy-loaded, visibly labelled **Illustrative**). Unknown names render a clean neutral placeholder, never a wrong photo. See `web/assets/dish-contact-sheet.html` and `web/assets/DISH_ASSETS.md`.

@@ -41,6 +41,7 @@ function harness(overrides={}) {
     sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},location:{reload(){}},TextDecoder,AbortController,URLSearchParams,
     fetch:async(url,options={})=>{requests.push({url,...options});const r=responses.shift();if(r instanceof Error)throw r;if(!r)throw Error('Unexpected request: '+url);return {ok:r.ok!==false,status:r.status||200,json:async()=>r.body}},...overrides,
   });
+  vm.runInContext(readFileSync(path.join(__dirname,'../web/maps.js'),'utf8'),context);
   vm.runInContext(readFileSync(path.join(__dirname,'../web/addresses.js'),'utf8'),context);
   vm.runInContext(readFileSync(path.join(__dirname,'../web/features.js'),'utf8'),context);
   vm.runInContext(readFileSync(path.join(__dirname,'../web/catalog.js'),'utf8'),context);
@@ -689,4 +690,38 @@ test('Group Genie plan card renders seats/reasons literally and applies only on 
   await card.querySelectorAll('button').find(b=>b.textContent==='Add group plan to cart').onclick();
   assert.equal(h.requests[0].url,'/api/groups/plan/apply');
   assert.equal(h.requests[0].method,'POST');
+});
+
+test('inline card stepper edits quantity directly through shared cart controller',async()=>{
+  const h=harness();
+  h.responses.push({body:discovery([restaurant],[dish])});
+  await h.context.TwiggyCatalog.load();
+  h.context.TwiggyCatalog.updateCart(cart(2));
+  const plus=h.elements.get('catalogDishes').querySelectorAll('button').find(b=>b.attributes['aria-label']==='Increase quantity of Masala dosa');
+  assert.ok(plus);
+  h.responses.push({body:result(3)},{body:discovery([restaurant],[dish])});
+  await plus.onclick();
+  assert.deepEqual(JSON.parse(h.requests[1].body),{dish_id:'D1',quantity:3,mode:'set'});
+});
+
+test('quick filter pills toggle active state and filter discovery safely',async()=>{
+  const h=harness();
+  const veg=h.elements.get('quickPills').querySelectorAll('button').find(b=>b.textContent==='Pure Veg');
+  assert.ok(veg);assert.equal(veg.attributes['aria-pressed'],'false');
+  h.responses.push({body:discovery()});
+  await veg.onclick();
+  assert.ok(h.requests[0].url.includes('diet=veg'));
+  assert.equal(h.elements.get('quickPills').querySelectorAll('button').find(b=>b.textContent==='Pure Veg').attributes['aria-pressed'],'true');
+});
+
+test('cart pairings render and add through shared MCP-backed cart controller',async()=>{
+  const h=harness();
+  const analysis={valid:true,total:150,eta_minutes:22,groups:[{restaurant_id:'R1',restaurant_name:'Test Kitchen',subtotal:150,eta_minutes:22,is_open:true,items:['D1']}],
+    pairings:[{id:'P9',name:'Gulab Jamun',price:90,reason:'Same restaurant · Dessert pairing under your rules.'}]};
+  h.context.renderCart(cart(1),analysis);
+  const box=h.elements.get('cartPairings');
+  assert.equal(box.hidden,false);assert.ok(box.textContent.includes('Gulab Jamun'));
+  h.responses.push({body:result(2)},{body:discovery()});
+  await box.querySelectorAll('button')[0].onclick();
+  assert.deepEqual(JSON.parse(h.requests[0].body),{mode:'add',dish_id:'P9',quantity:1});
 });

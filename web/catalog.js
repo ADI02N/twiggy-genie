@@ -68,7 +68,7 @@ globalThis.TwiggyCatalog=(()=>{
     finally{if(session===epoch){favouriteBusy=false;document.querySelectorAll(".favourite-button").forEach(button=>button.disabled=false)}}
   }
   async function openRestaurant(id,dishId=null){
-    const session=epoch;hideSearch();selected={id};menuGroup="All dishes";el("menuQuery").value="";route(id);await load();if(session!==epoch)return;showResults();
+    const session=epoch;hideSearch();selected={id};menuGroup="All dishes";el("menuQuery").value="";route(id);await withTransition(()=>load());if(session!==epoch)return;showResults();
     const dish=data?.dishes.find(d=>d.id===dishId);if(dish)showDish(dish);
   }
   function askDishButton(d,compact=false){
@@ -221,6 +221,31 @@ globalThis.TwiggyCatalog=(()=>{
   const categories=[["All food","","cat-all-food"],["Biryani","Biryani","veg-dum-biryani"],["South Indian","South Indian","masala-dosa"],["North Indian","North Indian","paneer-butter-masala"],["Chinese","Chinese","veg-hakka-noodles"],["Healthy","Healthy","quinoa-salad"],["Desserts","Desserts","gulab-jamun"],["Street Food","Street Food","cat-street-food"]];
   let advanced={diet:"",min_spice:"",max_spice:"",allergens:[]};
   const filterFields=[["customPrice","catalogPrice","max_price",0,100000],["customEta","catalogEta","max_eta_minutes",1,1440],["customRating","catalogRating","min_rating",0,5]];
+  function withTransition(fn){
+    if(typeof document?.startViewTransition==="function"&&globalThis.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches){
+      return document.startViewTransition(fn);
+    }
+    return fn();
+  }
+  const quickPillDefs=[
+    {id:"veg",label:"Pure Veg",isOn:()=>advanced.diet==="veg",toggle:()=>{advanced.diet=advanced.diet==="veg"?"":"veg"}},
+    {id:"jain",label:"Jain",isOn:()=>advanced.diet==="jain",toggle:()=>{advanced.diet=advanced.diet==="jain"?"":"jain"}},
+    {id:"fast",label:"Fast ≤ 25 min",isOn:()=>el("catalogEta").value==="25",toggle:()=>{el("catalogEta").value=el("catalogEta").value==="25"?"":"25";if(el("catalogEta").value==="25"&&![...el("catalogEta").querySelectorAll("option")].some(o=>o.value==="25")){const opt=h.node("option","Within 25 min");opt.value="25";opt.dataset.custom="true";el("catalogEta").append(opt);el("catalogEta").value="25"}}},
+    {id:"cheap",label:"Under ₹150",isOn:()=>el("catalogPrice").value==="150",toggle:()=>{el("catalogPrice").value=el("catalogPrice").value==="150"?"":"150"}},
+    {id:"top",label:"4.5+ Rated",isOn:()=>el("catalogRating").value==="4.5",toggle:()=>{el("catalogRating").value=el("catalogRating").value==="4.5"?"":"4.5"}},
+    {id:"spicy",label:"Spicy 4+",isOn:()=>advanced.min_spice==="4",toggle:()=>{advanced.min_spice=advanced.min_spice==="4"?"":"4"}},
+    {id:"peanut",label:"No Peanuts",isOn:()=>advanced.allergens.includes("peanut"),toggle:()=>{advanced.allergens=advanced.allergens.includes("peanut")?advanced.allergens.filter(a=>a!=="peanut"):[...advanced.allergens,"peanut"]}},
+  ];
+  function renderQuickPills(){
+    const root=el("quickPills");if(!root)return;
+    root.replaceChildren();
+    for(const def of quickPillDefs){
+      const btn=h.node("button",def.label,"quick-pill");btn.type="button";
+      btn.setAttribute("aria-pressed",String(def.isOn()));
+      btn.onclick=()=>{def.toggle();filterLabels();renderQuickPills();return load()};
+      root.append(btn);
+    }
+  }
   function filterLabels(){
     const labels=[];
     if(el("catalogPrice").value)labels.push("Dish ≤ "+h.money(el("catalogPrice").value));
@@ -231,6 +256,7 @@ globalThis.TwiggyCatalog=(()=>{
     for(const a of advanced.allergens)labels.push("Exclude "+a.replaceAll("_"," "));
     el("filterTags").replaceChildren(...labels.map(label=>h.node("span",label,"filter-tag")));
     el("filterCount").textContent=labels.length?"Customize filters · "+labels.length:"Customize filters";
+    renderQuickPills();
   }
   function openFilters(){
     for(const [custom,quick] of filterFields)el(custom).value=el(quick).value||"";
@@ -289,8 +315,9 @@ globalThis.TwiggyCatalog=(()=>{
   }
   function mountCarousel(root,label){
     if(typeof globalThis.EmblaCarousel!=="function"||!root||!root.children?.length)return;
-    const parent=root.parent;
-    if(parent?.className?.includes("embla"))return;
+    const parent=root.parentElement||root.parentNode||root.parent;
+    if(root.dataset?.carouselMounted==="true"||parent?.className?.includes("embla"))return;
+    root.dataset.carouselMounted="true";
     const wrap=h.node("div",undefined,"carousel-wrap"),viewport=h.node("div",undefined,"embla");
     root.className=(root.className||"")+" embla__container";
     const prev=h.node("button","‹","carousel-nav prev"),next=h.node("button","›","carousel-nav next");
@@ -343,14 +370,31 @@ globalThis.TwiggyCatalog=(()=>{
     root.replaceChildren();
     for(const d of sorted(dishes)){
       const card=h.node("article",undefined,"market-dish"),body=h.node("div",undefined,"market-dish-body"),meta=h.node("div",undefined,"market-dish-meta");
-      meta.append(h.node("span",d.veg_type==="veg"?"Vegetarian":d.veg_type==="egg"?"Contains egg":"Non-vegetarian","dish-diet "+(d.veg_type==="veg"?"":d.veg_type+"-diet")),h.node("span","★ "+d.rating.toFixed(1),"dish-rating"));
+      const dietBadge=h.node("span",undefined,"fssai-badge "+(d.veg_type==="veg"?"":d.veg_type+"-diet"));
+      const fbox=h.node("span",undefined,"fssai-box");fbox.setAttribute("aria-hidden","true");fbox.append(h.node("span",undefined,"fssai-dot"));
+      dietBadge.append(fbox,h.node("span",d.veg_type==="veg"?"Vegetarian":d.veg_type==="egg"?"Contains egg":"Non-vegetarian"));
+      meta.append(dietBadge,h.node("span","★ "+d.rating.toFixed(1),"dish-rating"));
       const heading=h.node("h3"),detail=h.node("button",d.name,"dish-detail-link");detail.type="button";detail.setAttribute("aria-label","View details: "+d.name);detail.onclick=()=>showDish(d);heading.append(detail);
       body.append(meta,heading,h.node("p",d.restaurant_name,"market-restaurant-name"));
       const facts=h.node("div",undefined,"market-dish-facts");facts.append(h.node("strong",h.money(d.price)),h.node("span",d.eta_minutes+" min ETA"));
-      body.append(facts,h.node("p","Spice "+d.spice_level+" / 5"+(d.jain_friendly?" · Jain-friendly":""),"dish-spice"),h.node("p",d.allergens.length?"Contains: "+d.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens","allergen-detail"));
+      const spiceP=h.node("p","Spice "+d.spice_level+" / 5"+(d.jain_friendly?" · Jain-friendly":""),"dish-spice");
+      const meter=h.node("span",undefined,"spice-meter");meter.setAttribute("aria-hidden","true");
+      for(let s=1;s<=5;s++)meter.append(h.node("span",undefined,"spice-dot"+(s<=d.spice_level?" on":"")));
+      spiceP.append(meter);
+      body.append(facts,spiceP,h.node("p",d.allergens.length?"Contains: "+d.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens","allergen-detail"));
       const quantity=cart.items.find(i=>i.dish.id===d.id)?.quantity||0;
-      const action=h.orderButton(quantity?"Add another":"Add to cart","Add "+d.name+" to cart",()=>h.editCart({mode:"add",dish_id:d.id,quantity:1},"Add "+d.name),quantity>=99,"market-add");
-      const footer=h.node("div",undefined,"market-dish-footer");footer.append(h.node("span",quantity?quantity+" in your cart":"Per portion"),action);body.append(footer);
+      const footer=h.node("div",undefined,"market-dish-footer");
+      footer.append(h.node("span",quantity?quantity+" in your cart":"Per portion"));
+      if(quantity>0){
+        const stepper=h.node("div",undefined,"card-stepper");
+        const minus=h.orderButton("−","Decrease quantity of "+d.name,()=>h.editCart({dish_id:d.id,quantity:quantity-1,mode:"set"},"Decrease "+d.name));
+        const out=h.node("output",String(quantity));out.setAttribute("aria-label","Quantity of "+d.name);
+        const plus=h.orderButton("+","Increase quantity of "+d.name,()=>h.editCart({dish_id:d.id,quantity:quantity+1,mode:"set"},"Increase "+d.name),quantity>=99);
+        stepper.append(minus,out,plus);footer.append(stepper);
+      }else{
+        footer.append(h.orderButton("Add to cart","Add "+d.name+" to cart",()=>h.editCart({mode:"add",dish_id:d.id,quantity:1},"Add "+d.name),false,"market-add"));
+      }
+      body.append(footer);
       const reasons=data.recommendation_reasons?.[d.id];
       if(reasons?.length){const why=h.node("details",undefined,"market-why"),list=h.node("ul");why.append(h.node("summary","Why this dish?"));for(const reason of reasons)list.append(h.node("li",reason));why.append(list);body.append(why)}
       const cardTools=h.node("div",undefined,"card-tools");cardTools.append(comparisonToggle(d),askDishButton(d,true));body.append(cardTools);card.append(art(d.cuisine,"food-photo",d.name),body,heart("dish",d));root.append(card);
@@ -397,6 +441,7 @@ globalThis.TwiggyCatalog=(()=>{
       el("restaurantBanner").replaceChildren(art(r.cuisine,"food-photo",data.dishes[0]?.name||""));el("restaurantSave").replaceChildren(heart("restaurant",r));
       el("restaurantOpen").textContent=r.is_open===true?"Open for orders":r.is_open===false?"Closed for orders":"Availability checked at checkout";el("restaurantOpen").dataset.open=String(r.is_open);
       el("restaurantHours").textContent=r.open_hours?"Listed opening hours: "+r.open_hours+" (IST)":"Opening hours not listed";
+      if(r.hours_status){el("restaurantHours").append(h.node("span",r.hours_status,"hours-live-pill"))}
       el("menuPermalink").href="/?restaurant="+encodeURIComponent(r.id);el("restaurantFacts").replaceChildren();
       const rAsk=el("restaurantAskGenie");if(rAsk){rAsk.disabled=false;rAsk.onclick=()=>h.askAbout?.("restaurant",r)}
       if(data.dishes.length){const prices=data.dishes.map(d=>d.price),etas=data.dishes.map(d=>d.eta_minutes);el("restaurantFacts").append(h.node("span","Eligible dishes from "+h.money(Math.min(...prices))),h.node("span","Menu ETAs "+Math.min(...etas)+"–"+Math.max(...etas)+" min"))}
@@ -464,7 +509,13 @@ globalThis.TwiggyCatalog=(()=>{
     for(const id of ["catalogQuery","catalogPrice","catalogEta","catalogRating"])el(id).value="";
   }
   function init(hooks){
-    h=hooks;renderCategories();
+    h=hooks;renderCategories();renderQuickPills();
+    globalThis.addEventListener?.("keydown",event=>{
+      const tag=(event.target?.tagName||"").toLowerCase();
+      if((event.key==="/"&&!["input","textarea","select"].includes(tag))||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k")){
+        const input=el("catalogQuery");if(input){event.preventDefault();input.focus()}
+      }
+    });
     el("openComparison").onclick=el("retryComparison").onclick=openComparison;el("clearComparison").onclick=clearComparison;el("closeComparison").onclick=()=>{compareVersion++;el("comparisonDialog").close()};el("comparisonDialog").addEventListener("cancel",()=>compareVersion++);
     const initial=new URLSearchParams(globalThis.location?.search||"").get("restaurant");if(initial)selected={id:initial};
     globalThis.addEventListener?.("popstate",()=>{const id=new URLSearchParams(globalThis.location?.search||"").get("restaurant");selected=id?{id}:null;el("menuQuery").value="";menuGroup="All dishes";hideSearch();if(h.hasToken())load().then(showResults)});

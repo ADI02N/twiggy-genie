@@ -93,6 +93,7 @@ def routes(commerce,get_genie,get_locks):
             dishes.sort(key=lambda d:(-d["rating"],d["eta_minutes"],d["price"],d["id"]))
             raw=commerce.restaurants[restaurant_id]
             restaurant={k:raw[k] for k in ("id","name","city","cuisine","rating","is_open","open_hours","price_band")}
+            restaurant["hours_status"]=browse.hours_status(raw.get("open_hours")) if raw["is_open"] else "Closed for orders"
             if not raw["is_open"]:dishes=[]
         else:
             restaurants=[r.model_dump() for r in commerce.search(user,**filters)]
@@ -115,6 +116,28 @@ def routes(commerce,get_genie,get_locks):
             raw=data.context.model_dump() if data.context is not None else None
             view=browse.set_context(commerce,user,raw)
         return JSONResponse({"context":view,"cart_analysis":insights.cart_analysis(commerce,user)},headers={"Cache-Control":"no-store"})
+
+    async def order_map(request):
+        from .commerce import CENTERS
+        user=auth(request)
+        oid=request.path_params["order_id"]
+        order=commerce.track(user,oid)
+        profile=commerce.profile(user)
+        seen={}
+        for item in order.cart.items:
+            rid=item.dish.restaurant_id
+            raw_r=commerce.restaurants.get(rid)
+            if raw_r and rid not in seen:
+                seen[rid]={"id":rid,"name":raw_r["name"],"lat":raw_r["lat"],"lng":raw_r["lng"]}
+        approximate=profile.lat is None or profile.lng is None
+        dlat,dlng=(profile.lat,profile.lng) if not approximate else CENTERS[profile.city]
+        return JSONResponse({
+            "order_id":order.order_id,
+            "status":order.status,
+            "simulated":True,
+            "restaurants":list(seen.values()),
+            "delivery":{"lat":dlat,"lng":dlng,"approximate":approximate,"city":profile.city},
+        },headers={"Cache-Control":"no-store"})
 
     async def cart_summary(request):
         user=auth(request)
@@ -198,7 +221,7 @@ def routes(commerce,get_genie,get_locks):
             result["group_id"]=draft["id"]
             return JSONResponse(result,headers={"Cache-Control":"no-store"})
 
-    return [Route("/api/discovery",discovery),Route("/api/assistant/context",assistant_context,methods=["POST"]),Route("/api/cart/summary",cart_summary),Route("/api/compare",comparison),Route("/api/addresses",addresses,methods=["GET","POST"]),Route("/api/addresses/{address_id}/select",addresses,methods=["POST"]),Route("/api/addresses/{address_id}",addresses,methods=["PUT","DELETE"]),Route("/api/search/suggestions",suggestions),Route("/api/search/recent",recents,methods=["GET","POST","DELETE"]),Route("/api/favourites",favourites,methods=["GET","PUT"]),Route("/api/dashboard",dashboard),Route("/api/session",session,methods=["GET","DELETE"]),Route("/api/auth/logout",logout,methods=["POST"]),
+    return [Route("/api/discovery",discovery),Route("/api/orders/{order_id}/map",order_map),Route("/api/assistant/context",assistant_context,methods=["POST"]),Route("/api/cart/summary",cart_summary),Route("/api/compare",comparison),Route("/api/addresses",addresses,methods=["GET","POST"]),Route("/api/addresses/{address_id}/select",addresses,methods=["POST"]),Route("/api/addresses/{address_id}",addresses,methods=["PUT","DELETE"]),Route("/api/search/suggestions",suggestions),Route("/api/search/recent",recents,methods=["GET","POST","DELETE"]),Route("/api/favourites",favourites,methods=["GET","PUT"]),Route("/api/dashboard",dashboard),Route("/api/session",session,methods=["GET","DELETE"]),Route("/api/auth/logout",logout,methods=["POST"]),
         Route("/api/orders",history),Route("/api/groups",group_list,methods=["GET","POST"]),
         Route("/api/groups/plan/apply",group_plan_apply,methods=["POST"]),
         Route("/api/groups/join",group_join,methods=["POST"]),

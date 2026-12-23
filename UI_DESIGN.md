@@ -1,5 +1,11 @@
 # Twiggy Genie interface redesign
 
+## Swiggy/Zomato UX upgrades & Leaflet maps (`?v=super-2`)
+
+Added `web/super.css` and `web/maps.js` with vendored **Leaflet 1.9.4** (BSD-2): inline `− 1 +` card steppers, 7 one-tap quick filter pills, visual Group Genie builder (`#groupBuilderDialog`), FSSAI-style square-dot diet badges + 5-dot spice meter, sticky menu bar, `⌘K`/`/` search shortcut, View Transitions, same-restaurant cart pairings, real IST hours pill, address pin-picker map, and simulated straight-line tracking mini-map. Fixed onboarding floating-pill visibility and hero `"Illustrative serving"` margin.
+
+Browser verification (`?v=super-1`, `http://127.0.0.1:8014`, Non-veg Bengaluru demo, `1440×900` & `390×844`) passed with **0 console errors, 0 warnings, and 0 Leaflet/OSM errors** ([recording_7.mp4](file:///C:/Users/ADITYA/.gemini/antigravity/brain/1773ce92-8da2-4fdf-839d-9b58784001a5/recording_7.mp4)). Fixed two items caught in that pass (`?v=super-2`): `mountCarousel` now checks `root.parentElement || root.parentNode` to prevent duplicate Embla arrows on re-render, and `#groupBuilderForm` locks seat count to visible rows with a `wheel` blur guard + side-by-side buttons. The tiny `?v=super-2` browser re-check hit a subagent quota `429` and remains pending manual confirmation.
+
 ## Premium redesign, 46 dish images and Group Genie (`feat/premium-redesign`)
 
 - **Phase 1 audit** caught the Chromium mirrored `dialog::backdrop` artifact, 39/46 dish-type image mismatches (2,539 / 3,000 dishes), duplicate `All food`/`Street Food` circles, repeated home carousel dishes, thick OS scrollbars, inconsistent dialog typography/CTAs/Refresh buttons, tracking + empty-cart clutter, and mobile `Sort by` clipping.

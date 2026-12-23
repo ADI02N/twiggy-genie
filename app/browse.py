@@ -1,4 +1,5 @@
 """Owned discovery preferences; ordering remains in the commerce/MCP controller."""
+import datetime
 import time
 import uuid
 from typing import Literal
@@ -117,6 +118,30 @@ def addresses(commerce,user):
 
 def address_entry(commerce,user,address_id):
     return next((row for row in addresses(commerce,user) if row["id"]==address_id),None)
+
+
+def hours_status(open_hours: str | None) -> str:
+    """Compute an honest open/closing message from listed IST hours (no fabricated live status)."""
+    if not open_hours or "-" not in open_hours:
+        return ""
+    try:
+        start_s, end_s = [p.strip() for p in open_hours.split("-", 1)]
+        sh, sm = map(int, start_s.split(":"))
+        eh, em = map(int, end_s.split(":"))
+        ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+        now = datetime.datetime.now(ist)
+        cur = now.hour * 60 + now.minute
+        start_m, end_m = sh * 60 + sm, eh * 60 + em
+        if start_m <= cur < end_m:
+            left = end_m - cur
+            if left < 60:
+                return f"Closes in {left} min (IST schedule)"
+            return f"Open now · closes in {left // 60}h {left % 60}m (IST schedule)"
+        if cur < start_m:
+            return f"Opens at {start_s} IST (schedule)"
+        return f"Past listed hours ({end_s} IST)"
+    except (ValueError, TypeError):
+        return ""
 
 
 def write_address(commerce,user,value=None,address_id=None,delete=False):
