@@ -1,0 +1,10 @@
+.deps
+.git
+.venv
+.env
+__pycache__
+*.sqlite3*
+.pytest_cache
+eval_results.json
+eval_results_llm*.json
+dist

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="360" viewBox="0 0 460 360" fill="none">
+  <title>Illustration of rice, curry and flatbread</title>
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#9c6b47" flood-opacity=".16"/></filter>
+    <pattern id="rice" width="25" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="25" height="23" fill="#f4d795"/><path d="m5 4 6 2m5 8 5-1m-18 6 5 1" stroke="#fff3ce" stroke-width="3.5" stroke-linecap="round"/><path d="m17 3 4 2m-10 8 4 1" stroke="#dca84d" stroke-width="2" stroke-linecap="round"/></pattern>
+    <clipPath id="rice-clip"><path d="M247 63c66 3 109 55 108 116-1 63-40 106-95 113-12-34-30-56-50-78-19-22-31-57-25-84 5-28 23-50 62-67Z"/></clipPath>
+    <g id="herb"><path d="M0 18 4 0" stroke="#37634a" stroke-width="2" stroke-linecap="round"/><path d="M3 10C-8 8-9 0-4 0 1-1 5 7 3 10ZM4 8C4-2 11-7 14-3 17 2 8 9 4 8Z" fill="#528653"/></g>
+  </defs>
+  <g transform="rotate(-11 245 180)">
+    <ellipse cx="244" cy="188" rx="156" ry="154" fill="#e7c3a2" opacity=".22"/>
+    <circle cx="244" cy="177" r="151" fill="#fffefa" filter="url(#shadow)"/>
+    <circle cx="244" cy="177" r="134" stroke="#e8e8d9" stroke-width="2"/>
+    <circle cx="244" cy="177" r="123" fill="#f6f1dd"/>
+    <path d="M247 63c66 3 109 55 108 116-1 63-40 106-95 113-12-34-30-56-50-78-19-22-31-57-25-84 5-28 23-50 62-67Z" fill="url(#rice)"/>
+    <g clip-path="url(#rice-clip)" stroke="#b7762c" stroke-width="3" stroke-linecap="round"><path d="m258 100 7 3m45 24 5-2m-76 39 4 6m71 44 6 2m-47 38 7-2m-19-46 5 1m45-27 5-2"/></g>
+    <use href="#herb" transform="translate(275 96) rotate(35)"/><use href="#herb" transform="translate(306 226) rotate(-42)"/>
+    <circle cx="185" cy="169" r="76" fill="#e1dfca" opacity=".75"/>
+    <circle cx="183" cy="164" r="76" fill="#fcfcf4" filter="url(#shadow)"/>
+    <circle cx="183" cy="164" r="65" fill="#b84a20"/>
+    <circle cx="183" cy="164" r="59" fill="#d7732d"/>
+    <path d="M141 145c17-27 66-31 88 4m-90 30c24 27 62 26 87 3" stroke="#e39a43" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#efb751" stroke="#bd6227" stroke-width="2"><rect x="147" y="139" width="24" height="20" rx="5" transform="rotate(-14 159 149)"/><rect x="185" y="131" width="24" height="21" rx="5" transform="rotate(20 197 141)"/><rect x="175" y="165" width="25" height="23" rx="5" transform="rotate(-13 187 176)"/><rect x="207" y="164" width="18" height="20" rx="4" transform="rotate(17 216 174)"/><rect x="148" y="179" width="20" height="19" rx="4" transform="rotate(19 158 188)"/></g>
+    <path d="M158 132c23-4 22 19 42 17m-46 25c20-15 38 13 54 8" stroke="#ffe0a2" stroke-width="3" stroke-linecap="round"/>
+    <use href="#herb" transform="translate(180 153) rotate(-30)"/><use href="#herb" transform="translate(215 192) rotate(25) scale(.7)"/>
+    <path d="M218 268c12-33 42-53 78-42 13 6 30 41 30 56-35 23-80 16-108-14Z" fill="#dcb778" filter="url(#shadow)"/>
+    <path d="M220 263c15-34 38-52 74-42 13 6 29 41 30 56-35 22-77 14-104-14Z" fill="#f5d99d" stroke="#d5aa66" stroke-width="2"/>
+    <path d="m245 251 10-3m15 23 13-2m-37 5 7 1m35-32 6 7m11 15 5 3" stroke="#be8850" stroke-width="5" stroke-linecap="round"/>
+    <use href="#herb" transform="translate(277 250) rotate(20) scale(.7)"/>
+    <path d="m319 66-5 29a30 30 0 0 0 31-17Z" fill="#699353"/><path d="m319 66-1 24a24 24 0 0 0 23-13Z" fill="#e5eea1"/><path d="m319 66 10 17m-10-17 0 19" stroke="#f9f7bf" stroke-width="2"/>
+  </g>
+  <g transform="rotate(12 405 194)" stroke="#7e8c7d" stroke-linecap="round"><path d="M407 84v57m-10-57v36q0 20 10 20t10-20V84m-10 56v139" stroke-width="5"/><path d="M407 146v132" stroke="#a6afa0" stroke-width="2"/></g>
+  <use href="#herb" transform="translate(69 259) rotate(65) scale(1.5)"/><use href="#herb" transform="translate(82 279) rotate(-10) scale(1.2)"/>
+  <g transform="translate(91 65) rotate(-30)"><path d="M0 0C-2 23 8 41 34 48 18 33 20 12 9 4Z" fill="#b4432b"/><path d="M5 4C4-3 8-8 14-9" stroke="#4b7043" stroke-width="4" stroke-linecap="round"/></g>
+</svg>

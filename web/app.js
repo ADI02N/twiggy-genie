@@ -1,0 +1,414 @@
+const $ = id => document.getElementById(id);
+const features=globalThis.TwiggyFeatures;
+const catalog=globalThis.TwiggyCatalog;
+const addresses=globalThis.TwiggyAddresses;
+let token = sessionStorage.getItem("twiggy_token"), profile = null, mode = "signup", busy = false;
+let currentOrder = null, trackingController, mayConfirm = false;
+let lastCart = {items:[]}, lastAnalysis = null, lastChoices = [], choiceReplaceId = null, selectedContext = null, contextVersion = 0;
+const allergenNames = ["peanut","tree_nut","dairy","gluten","soy","egg","shellfish"];
+const mobileLayout=globalThis.matchMedia?.("(max-width: 900px)");
+function openAssistant(){
+  if(!token){showAccount("demo");return}
+  if(!$("assistantDialog").open)$("assistantDialog").showModal();
+  $("messageInput").focus({preventScroll:true});
+}
+$("askGenie").onclick=$("floatingAssistant").onclick=openAssistant;
+$("closeAssistant").onclick=()=>$("assistantDialog").close();
+$("assistantReview").onclick=()=>{ $("assistantDialog").close();if(mobileLayout?.matches)openMobileCart();else{$("cartPanel").focus({preventScroll:true});$("cartPanel").scrollIntoView?.({block:"nearest"})} };
+function openMobileCart(){
+  const dialog=$("mobileCartDialog");
+  if(!mobileLayout?.matches||dialog.open)return;
+  $("assistantDialog").close();
+  dialog.append($("cartPanel"));dialog.showModal();
+}
+$("openMobileCart").onclick=openMobileCart;
+$("closeMobileCart").onclick=()=>$("mobileCartDialog").close();
+$("mobileCartDialog").addEventListener("close",()=>$("workspace").append($("cartPanel")));
+mobileLayout?.addEventListener("change",event=>{if(!event.matches)$("mobileCartDialog").close()});
+for (const name of allergenNames) {
+  const label = document.createElement("label"), input = document.createElement("input");
+  input.type = "checkbox"; input.value = name; label.append(input, name.replace("_"," ")); $("allergens").append(label);
+}
+function node(tag, text, cls) { const n = document.createElement(tag); if(text!==undefined) n.textContent=text; if(cls)n.className=cls; return n; }
+const money = n => "₹"+Number(n).toLocaleString("en-IN");
+const allergenText = d => d.allergens.length?"Contains: "+d.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens";
+const dietText = d => ({veg:"Vegetarian",egg:"Contains egg",nonveg:"Non-vegetarian"})[d.veg_type]||d.veg_type;
+function orderButton(text,label,handler,unavailable=false,cls=""){
+  const button=node("button",text,cls);button.type="button";button.setAttribute("aria-label",label);
+  button.title=label;button.dataset.orderControl="true";button.dataset.unavailable=String(unavailable);
+  button.disabled=busy||unavailable;button.onclick=handler;return button;
+}
+function setBusy(value){
+  busy=value;$("send").disabled=value;
+  $("messages").setAttribute("aria-busy",String(value));
+  for(const id of ["profileButton","editProfile"])$(id).disabled=value;
+  document.querySelectorAll("[data-order-control]").forEach(button=>button.disabled=value||button.dataset.unavailable==="true");
+  $("confirm").disabled=value||!mayConfirm||!lastCart.items.length;
+}
+async function api(path, data, method="GET") {
+  const requestToken=token;
+  const r=await fetch(path,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
+  const result=await r.json();if(requestToken!==token)throw Error("Your session changed. Please retry in the current account."); if(!r.ok){if(r.status===401&&token)sessionExpired();const error=Error(result.message||"Request failed");error.status=r.status;throw error}return result;
+}
+function renderContext(ctx){
+  selectedContext=ctx||null;
+  const bar=$("assistantContext");if(!bar)return;
+  bar.replaceChildren();bar.hidden=!selectedContext;
+  if(!selectedContext){$("messageInput").placeholder="Try “something spicy under ₹300, in 30 minutes”";return}
+  const info=node("div",undefined,"context-chip-info");
+  const title=node("div",undefined,"context-chip-title");
+  title.append(node("span",selectedContext.kind==="dish"?"Dish context":"Restaurant context","context-kind"),node("strong",selectedContext.name));
+  const facts=[];
+  if(selectedContext.kind==="dish"){
+    if(selectedContext.restaurant_name)facts.push(selectedContext.restaurant_name);
+    if(selectedContext.price!=null)facts.push(money(selectedContext.price));
+    if(selectedContext.eta_minutes!=null)facts.push(selectedContext.eta_minutes+" min ETA");
+    if(selectedContext.spice_level!=null)facts.push("Spice "+selectedContext.spice_level+"/5");
+    if(Array.isArray(selectedContext.allergens))facts.push(selectedContext.allergens.length?"Allergens: "+selectedContext.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens");
+  }else{
+    if(selectedContext.cuisine)facts.push(selectedContext.cuisine);
+    if(selectedContext.city)facts.push(selectedContext.city);
+    if(selectedContext.rating!=null)facts.push("★ "+selectedContext.rating.toFixed(1));
+    if(selectedContext.open_hours)facts.push("Hours: "+selectedContext.open_hours+" IST");
+    if(selectedContext.eligible_count!=null)facts.push(selectedContext.eligible_count+" eligible dish"+(selectedContext.eligible_count===1?"":"es"));
+  }
+  const cartCount=lastCart.items.reduce((a,i)=>a+i.quantity,0);
+  if(cartCount)facts.push("Cart: "+cartCount+" item"+(cartCount===1?"":"s")+" ("+money(lastCart.total||0)+")");
+  info.append(title);
+  if(facts.length)info.append(node("small",facts.join(" · ")));
+  if(!selectedContext.eligible&&selectedContext.reason)info.append(node("p",selectedContext.reason,"context-warning"));
+  const clear=node("button","Clear context","link");clear.type="button";clear.setAttribute("aria-label","Clear Genie context");
+  clear.onclick=clearAssistantContext;
+  bar.append(info,clear);
+  $("messageInput").placeholder=selectedContext.kind==="dish"?"Ask about price, ETA, spice, allergens, or alternatives…":"Ask about hours, eligible dishes, or alternatives…";
+}
+async function clearAssistantContext(){
+  if(!token){renderContext(null);return}
+  const ticket=++contextVersion;
+  try{
+    const result=await api("/api/assistant/context",{context:null},"POST");
+    if(ticket===contextVersion)renderContext(result.context);
+  }catch(e){if(ticket===contextVersion)$("agentNotice").hidden=false,$("agentNotice").textContent=e.message}
+}
+async function askAbout(kind,item){
+  if(!token){showAccount("demo");return}
+  const ticket=++contextVersion;
+  // Open immediately with whitelisted label; server revalidates authoritative facts.
+  renderContext({kind,id:item.id,name:item.name,eligible:true});
+  openAssistant();
+  try{
+    const result=await api("/api/assistant/context",{context:{kind,id:item.id}},"POST");
+    if(ticket!==contextVersion)return;
+    renderContext(result.context);
+    if(result.cart_analysis)renderCart(lastCart,result.cart_analysis);
+  }catch(e){
+    if(ticket!==contextVersion)return;
+    renderContext(null);
+    $("agentNotice").hidden=false;$("agentNotice").textContent="Could not load context: "+e.message;
+  }
+}
+function sessionExpired(){
+  contextVersion++;
+  $("mobileCartDialog").close();
+  $("assistantDialog").close();catalog?.reset();addresses?.reset();
+  sessionStorage.removeItem("twiggy_token");token=null;profile=null;mayConfirm=false;trackingController?.abort();currentOrder=null;
+  features?.reset();renderContext(null);renderConstraints(null);$("messages").replaceChildren();renderChoices({choices:[]});renderCart({items:[],total:0,eta_minutes:0},null);
+  $("tracking").hidden=true;$("tracking").dataset.stage="";$("tracking").dataset.motion="running";$("progress").replaceChildren();$("orderId").textContent="";$("trackingStatus").textContent="";$("trackingDescription").textContent="";
+  $("pauseMotion").textContent="Pause animation";$("pauseMotion").setAttribute("aria-pressed","false");
+  $("location").textContent="Choose delivery city";$("dietPill").textContent="Select your diet";$("allergyPill").textContent="Allergens";$("budgetPill").textContent="Budget";
+  showAccount("login");$("accountError").textContent="Your session expired. Log in again to restore your account.";
+}
+function setMode(value) {
+  mode=value; $("dialogTitle").textContent=value==="edit"?"Your food preferences":value==="login"?"Welcome back.":"Let's get your order right.";
+  $("accountTabs").hidden=value==="edit"; $("credentials").hidden=["demo","edit"].includes(value); $("profileFields").hidden=value==="login";
+  for(const id of ["credentials","profileFields"]) {
+    $(id).querySelectorAll("input,select").forEach(input=>input.disabled=$(id).hidden);
+  }
+  $("email").required=$("password").required=!["demo","edit"].includes(value);
+  $("accountSubmit").textContent=({signup:"Create account →",login:"Log in →",demo:"Start demo →",edit:"Save preferences →"})[value];
+  for(const v of ["signup","login","demo"]) $(v+"Tab").classList.toggle("selected",value===v);
+  $("closeDialog").hidden=!token; $("accountError").textContent="";
+}
+function fillProfile(p){
+  for(const field of ["city","diet","address","budget","lat","lng"]) $(field).value=p[field]??"";
+  $("allergens").querySelectorAll("input").forEach(x=>x.checked=p.allergens.includes(x.value));
+}
+function readProfile(){
+  return {city:$("city").value,diet:$("diet").value,address:$("address").value,budget:Number($("budget").value),
+          allergens:[...$("allergens").querySelectorAll("input:checked")].map(x=>x.value),
+          lat:$("lat").value===""?null:Number($("lat").value),lng:$("lng").value===""?null:Number($("lng").value)};
+}
+async function refresh(){
+  profile=await api("/api/profile");
+  $("location").textContent=profile.city;
+  $("dietPill").textContent=({veg:"Vegetarian",nonveg:"Non-vegetarian",jain:"Jain",eggetarian:"Eggetarian"})[profile.diet];
+  $("allergyPill").textContent=profile.allergens.length?"Avoid: "+profile.allergens.join(", ").replaceAll("_"," "):"No saved allergens";
+  $("budgetPill").textContent="Budget: "+money(profile.budget);
+  renderCart(await api("/api/cart"));
+  try{renderInterpreter(await api("/api/agent/status"))}catch{ $("agentMode").textContent="Interpreter status unavailable"; }
+  if(features){features.review(null);await features.restore()}
+  if(catalog)await catalog.load();
+}
+function renderInterpreter(info){
+  if(!info)return;
+  const provider=info.provider==="groq"?"Groq":info.provider;
+  $("agentMode").textContent=info.mode==="llm"?provider+" used":info.mode==="fallback"?"Offline fallback":
+    info.configured?provider+" configured":"Offline interpreter";
+  $("agentNotice").hidden=info.mode!=="fallback";
+  $("agentNotice").textContent=info.mode==="fallback"?
+    (info.reason==="http_429"?provider+" is rate limited; using offline mode for this request.":
+     info.reason==="http_401"?provider+" authentication failed; using offline mode for this request.":
+     info.reason==="missing_api_key"?"Using offline mode. A language model has not been configured.":
+     provider+" could not interpret this request; using offline mode."):"";
+}
+function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();}
+for(const v of ["signup","login","demo"]) $(v+"Tab").onclick=()=>setMode(v);
+$("closeDialog").onclick=()=>$("accountDialog").close();
+$("accountDialog").addEventListener("cancel",e=>{if(!token)e.preventDefault()});
+$("profileButton").onclick=$("editProfile").onclick=()=>showAccount(token?"edit":"signup");
+$("signOut").onclick=async()=>{try{await api("/api/auth/logout",{},"POST");features?.reset();sessionStorage.removeItem("twiggy_token");location.reload()}catch(e){if(e.status===401){sessionStorage.removeItem("twiggy_token");location.reload()}else bubble("assistant","Sign out did not complete. Check your connection and try again.")}};
+$("accountForm").onsubmit=async e=>{
+  e.preventDefault(); $("accountError").textContent=""; $("accountSubmit").disabled=true;
+  try {
+    if(mode==="edit"){await api("/api/profile",readProfile(),"PUT");mayConfirm=false;catalog?.deliveryChanged(true);renderChoices({choices:[]});}
+    else {
+      const result= mode==="demo"?await api("/api/eval/token",readProfile(),"POST"):
+        await api("/api/auth/"+mode,{email:$("email").value,password:$("password").value,profile:readProfile()},"POST");
+      token=result.token;sessionStorage.setItem("twiggy_token",token);
+      $("password").value="";
+    }
+    await refresh();$("accountDialog").close();
+  }catch(e){$("accountError").textContent=e.message}
+  finally{$("accountSubmit").disabled=false;}
+};
+function renderCart(cart,analysis=null){
+  lastCart=cart;lastAnalysis=analysis;
+  catalog?.updateCart(cart,analysis);
+  const count=cart.items.reduce((a,i)=>a+i.quantity,0);
+  $("cartItems").replaceChildren();$("cartCount").textContent=count;
+  $("mobileCartSummary").textContent="Your meal · "+count+(count===1?" item":" items");
+  $("mobileCartTotal").textContent=money(cart.total);
+  $("total").textContent=money(cart.total);$("eta").textContent=cart.items.length?cart.eta_minutes+" min":"—";
+  const etaNote=$("cartEtaNote");
+  if(etaNote){etaNote.hidden=!cart.items.length;etaNote.textContent=analysis?.eta_note||"Longest restaurant estimate (simulated, straight-line travel)."}
+  const budgetBar=$("cartBudgetBar");
+  if(budgetBar){
+    budgetBar.replaceChildren();
+    const hasHard=Boolean(analysis?.hard_budget),hasDef=Boolean(analysis?.default_budget);
+    budgetBar.hidden=!cart.items.length||(!hasHard&&!hasDef);
+    budgetBar.classList.toggle("is-over",Boolean(hasHard&&analysis.hard_budget.over));
+    if(!budgetBar.hidden){
+      if(hasHard){
+        const h=analysis.hard_budget;
+        const line=node("p",h.over?"Over hard budget ("+money(h.limit)+") by "+money(h.overage):"Hard budget "+money(h.limit)+": "+money(h.remaining)+" remaining","budget-hard"+(h.over?" is-over":""));
+        budgetBar.append(line);
+      }
+      if(hasDef){
+        const d=analysis.default_budget;
+        budgetBar.append(node("p","Saved default budget "+money(d.limit)+" (preference): "+(d.over?money(d.overage)+" above preference":money(d.remaining)+" under preference"),"budget-default"));
+      }
+    }
+  }
+  const conflictBox=$("cartConflicts");
+  if(conflictBox){
+    conflictBox.replaceChildren();
+    const conflicts=analysis?.conflicts||[];
+    conflictBox.hidden=!conflicts.length;
+    for(const conflict of conflicts){
+      const card=node("div",undefined,"cart-conflict-item");
+      card.append(node("p",conflict.message,"cart-conflict-msg"));
+      for(const rep of conflict.replacements||[]){
+        const label=(conflict.type==="budget"?"Swap "+rep.replace_dish_name+" → ":"Replace with ")+rep.name+" ("+money(rep.price)+", cart "+money(rep.proposed_total)+")";
+        card.append(orderButton(label,"Replace "+rep.replace_dish_name+" with "+rep.name,()=>editCart({mode:"replace",dish_id:rep.id,replace_dish_id:rep.replace_dish_id,quantity:rep.quantity},"Replace "+rep.replace_dish_name+" with "+rep.name),false,"cart-replace-btn"));
+      }
+      conflictBox.append(card);
+    }
+  }
+  if(!cart.items.length){const empty=node("div",undefined,"empty"),icon=node("div",undefined,"empty-icon");icon.setAttribute("aria-hidden","true");empty.append(icon,node("h3","Your cart is empty"),node("p","Find a dish you love. We’ll keep it here for you."));$("cartItems").append(empty)}
+  const byRestaurant=new Map();
+  if(analysis?.groups?.length){
+    for(const g of analysis.groups){
+      const groupItems=g.items.map(id=>cart.items.find(i=>i.dish.id===id)).filter(Boolean);
+      if(groupItems.length)byRestaurant.set(g.restaurant_id,{name:g.restaurant_name,subtotal:g.subtotal,eta_minutes:g.eta_minutes,is_open:g.is_open,items:groupItems});
+    }
+  }
+  for(const item of cart.items){
+    const rid=item.dish.restaurant_id||item.dish.restaurant_name;
+    if(!byRestaurant.has(rid))byRestaurant.set(rid,{name:item.dish.restaurant_name,subtotal:0,eta_minutes:0,is_open:true,items:[]});
+    if(!analysis?.groups?.length){
+      const g=byRestaurant.get(rid);g.subtotal+=item.subtotal;g.eta_minutes=Math.max(g.eta_minutes,item.dish.eta_minutes);g.items.push(item);
+    }
+  }
+  for(const group of byRestaurant.values()){
+    const section=node("section",undefined,"cart-restaurant-group");
+    const header=node("div",undefined,"cart-group-header");
+    header.append(node("h3",group.name),node("small",money(group.subtotal)+" · Est. "+group.eta_minutes+" min"));
+    section.append(header);
+    for(const item of group.items){
+      const d=item.dish, row=node("div",undefined,"item"), details=node("div",undefined,"cart-item-body"), meta=node("div",undefined,"item-meta");
+      details.append(node("h3",d.name),node("small",d.restaurant_name+" · "+d.eta_minutes+" min"),
+        node("p",money(d.price)+" each · ★ "+d.rating.toFixed(1)+" · "+dietText(d),"cart-dish-meta"),
+        node("p",allergenText(d),"allergen-detail"));
+      const controls=node("div",undefined,"qty-controls");
+      controls.append(
+        orderButton("−","Decrease quantity of "+d.name,()=>editCart({dish_id:d.id,quantity:item.quantity-1,mode:"set"},"Decrease "+d.name)),
+        node("output",String(item.quantity),"quantity-value"),
+        orderButton("+","Increase quantity of "+d.name,()=>editCart({dish_id:d.id,quantity:item.quantity+1,mode:"set"},"Increase "+d.name),item.quantity>=99));
+      controls.querySelector("output").setAttribute("aria-label","Quantity of "+d.name);
+      meta.append(controls,node("strong",money(item.subtotal)));details.append(meta);
+      details.append(orderButton("Remove","Remove "+d.name,()=>editCart({dish_id:d.id,mode:"remove"},"Remove "+d.name),false,"remove-item"));
+      const marker=node("span","●","item-icon "+(d.veg_type==="veg"?"":d.veg_type+"-diet"));marker.setAttribute("aria-hidden","true");
+      row.append(marker,details);section.append(row);
+    }
+    $("cartItems").append(section);
+  }
+  if(selectedContext)renderContext(selectedContext);
+  if(analysis?.conflicts?.length)$("cartNote").textContent="Resolve the cart conflict above or adjust your limit in Genie before confirming.";
+  else if(cart.items.length&&!mayConfirm)$("cartNote").textContent="Review your meal or ask Genie for a fresh preview before confirming.";
+  else if(!cart.items.length)$("cartNote").textContent="Choose a dish to start. Review your meal before confirming.";
+  $("confirm").disabled=!mayConfirm||busy||!cart.items.length||(analysis?analysis.valid===false:false);
+}
+function renderChoices(result){
+  $("dishChoices")?.remove();lastChoices=result.choices||[];choiceReplaceId=result.choice_replace_id||null;
+  if(!lastChoices.length)return;
+  const section=node("section",undefined,"dish-choices");section.id="dishChoices";section.setAttribute("aria-label","Matching dish choices");
+  section.append(node("h2",choiceReplaceId?"Compare your options":"Choose your dish"),
+    node("p",choiceReplaceId?"Choosing another dish replaces the suggestion in your cart.":"Choose a dish to add it. You will review the cart before confirming.","choices-caption"));
+  const grid=node("div",undefined,"dish-grid");
+  for(const d of lastChoices){
+    const selected=d.id===choiceReplaceId,card=node("article",undefined,"dish-card"+(selected?" selected-dish":""));
+    const top=node("div",undefined,"dish-topline"),diet=node("div",undefined,"dish-diet "+(d.veg_type==="veg"?"":d.veg_type+"-diet")),marker=node("span","●","diet-marker");
+    marker.setAttribute("aria-hidden","true");diet.append(marker,node("span",dietText(d)+(d.jain_friendly?" · Jain-friendly":"")));
+    top.append(diet,node("span","★ "+d.rating.toFixed(1)+" / 5","dish-rating"));
+    card.append(top,node("h3",d.name),node("p",d.restaurant_name,"dish-restaurant"));
+    const facts=node("div",undefined,"dish-facts");
+    facts.append(node("strong",money(d.price)),node("span",d.eta_minutes+" min ETA"));
+    card.append(facts,node("p","Spice: "+d.spice_level+" / 5","dish-spice"),node("p",allergenText(d),"allergen-detail"),
+      orderButton(selected?"In your cart":choiceReplaceId?"Choose instead":"Add to cart",(selected?"In cart: ":choiceReplaceId?"Choose instead: ":"Add to cart: ")+d.name,
+        ()=>editCart({dish_id:d.id,mode:"choose"},"Choose "+d.name),selected,"choose-dish"));
+    const reasons=result.recommendation_reasons?.[d.id];
+    if(reasons?.length){
+      const why=node("details",undefined,"dish-why"),list=node("ul");
+      why.append(node("summary","Why this dish?"));for(const reason of reasons)list.append(node("li",reason));
+      why.append(list,node("p","Based on catalogue labels and your current request. Kitchen cross-contact is not verified."));card.append(why);
+    }
+    grid.append(card);
+  }
+  section.append(grid,node("p","Allergen details are from the dataset. Kitchen cross-contact is not verified.","choices-footnote"));
+  $("messages").append(section);
+}
+function renderConstraints(snapshot){
+  catalog?.updateConstraints(snapshot);
+  $("constraintChips").replaceChildren();
+  if(!snapshot){$("constraintSummary").textContent="Current request: sign in to see your food rules";$("constraintNote").textContent="";$("activeConstraints").open=false;return}
+  const p=snapshot.current,labels=[({veg:"Vegetarian",nonveg:"Non-vegetarian",jain:"Jain",eggetarian:"Eggetarian"})[p.diet]];
+  if(p.excluded?.length)labels.push("Avoid: "+p.excluded.map(a=>a.replaceAll("_"," ")).join(", "));
+  if(p.max_total!=null)labels.push("Cart ≤ "+money(p.max_total));
+  if(p.max_eta!=null)labels.push("ETA ≤ "+p.max_eta+" min");
+  if(p.min_spice!=null||p.max_spice!=null)labels.push("Spice "+(p.min_spice??0)+"–"+(p.max_spice??5)+" / 5");
+  $("constraintSummary").textContent="Current request: "+labels.filter(Boolean).join(" · ");
+  for(const label of labels.filter(Boolean))$("constraintChips").append(node("span",label,"constraint-chip"));
+  $("constraintNote").textContent="Saved default budget: "+money(snapshot.saved.budget)+" (preference). "+(p.max_total!=null?"Your current cart limit is enforced separately.":"No explicit request budget is set.");
+}
+function applyResult(result){
+  features?.onResult(result);
+  renderConstraints(result.constraints||null);
+  if("context" in result)renderContext(result.context);
+  renderInterpreter(result.interpreter);
+  mayConfirm=["preview","extra_confirmation"].includes(result.action);renderCart(result.cart,result.cart_analysis||null);renderChoices(result);
+  $("confirm").firstChild.textContent=result.action==="extra_confirmation"?"Confirm again ":"Confirm order ";
+  $("cartNote").textContent=result.action==="blocked"||result.action==="refuse"||result.action==="clarify"?result.message:
+    result.action==="placed"?"Your simulated order is placed. Follow its progress above.":result.action==="info"?"Answered from catalogue details. Nothing was added or ordered.":"Review the updated cart. Your order is placed only after you confirm.";
+  if(result.order_id&&result.order_id!==currentOrder){currentOrder=result.order_id;track(currentOrder,true)}
+  catalog?.onResult(result);
+}
+function traceEvent(trace,event){
+  const row=node("div",undefined,"trace-row");row.append(node("code",event.name),node("small",(event.success?"✓ ":"✗ ")+event.duration_ms+" ms"));trace.append(row);
+  const args=Object.fromEntries(Object.entries(event.arguments||{}).filter(([key])=>!/token|password|authorization|confirmation_id|api_key/i.test(key)));
+  if(Object.keys(args).length||event.reason){const info=node("details",undefined,"trace-arguments");info.append(node("summary","Details"),node("pre",JSON.stringify(event.reason?{...args,fallback:event.reason}:args,null,2).replace(/gsk_[A-Za-z0-9_-]+/g,"[redacted]")));trace.append(info)}
+  if(event.summary)trace.append(node("small",event.summary,"trace-result"));
+}
+async function editCart(edit,label){
+  if(busy)return;if(!token){showAccount("signup");return}
+  mayConfirm=false;setBusy(true);$("welcome")?.remove();bubble("user",label);
+  const trace=node("details",undefined,"trace");trace.append(node("summary","Updating your cart…"));$("messages").append(trace);
+  const responseText=bubble("assistant","");
+  try{
+    const result=await api("/api/cart/edit",edit,"POST");
+    for(const event of result.events||[])traceEvent(trace,event);
+    trace.firstChild.textContent=(result.events||[]).length+" tool/model steps";
+    responseText.textContent=result.message;applyResult(result);
+  }catch(e){
+    mayConfirm=false;responseText.textContent=e.message;$("cartNote").textContent="Check your cart before requesting a fresh preview.";
+    // Re-read after a dropped response rather than retrying a mutation.
+    try{renderCart(await api("/api/cart"))}catch{}
+  }finally{setBusy(false);scroll(true)}
+}
+function bubble(role,text){const el=node("div",undefined,"bubble "+role);el.append(node("span",role==="user"?"You":"Genie","label"),node("div",text));$("messages").append(el);return el.lastChild}
+function scroll(choicesFirst=false){
+  const messages=$("messages"),choices=choicesFirst&&$("dishChoices");
+  if(choices)messages.scrollTop+=choices.getBoundingClientRect().top-messages.getBoundingClientRect().top-16;
+  else messages.scrollTop=messages.scrollHeight;
+}
+async function events(response,onEvent){
+  if(!response.ok){if(response.status===401)sessionExpired();throw Error((await response.json()).message||"Request failed")}
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
+  for(;;){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let idx;
+    while((idx=buffer.indexOf("\n\n"))>=0){const block=buffer.slice(0,idx);buffer=buffer.slice(idx+2);for(const line of block.split("\n"))if(line.startsWith("data: "))onEvent(JSON.parse(line.slice(6)));}
+  }
+}
+async function send(message){
+  if(!token){showAccount("signup");return}if(busy||!message.trim())return;
+  mayConfirm=false;setBusy(true);$("messageInput").value="";$("welcome")?.remove();bubble("user",message);
+  const trace=node("details",undefined,"trace");trace.append(node("summary","Using Twiggy MCP tools…"));$("messages").append(trace);
+  const responseText=bubble("assistant","");let calls=0,completed=false;scroll();
+  try{
+    const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json",Accept:"text/event-stream",Authorization:"Bearer "+token},body:JSON.stringify({message})});
+    await events(response,event=>{
+      if(event.type==="tool"||event.type==="model"){
+        calls++;traceEvent(trace,event);trace.firstChild.textContent=calls+" tool/model steps";
+      }else if(event.type==="delta"){responseText.textContent+=event.text}
+      else if(event.type==="error"){throw Error(event.message)}
+      else if(event.type==="done"){
+        completed=true;
+        const r=event.result;responseText.textContent=r.message;applyResult(r);
+      }scroll(event.type==="done");
+    });
+    if(!completed)throw Error("Connection interrupted. Check your cart and request a fresh preview before confirming.");
+  }catch(e){responseText.textContent=e.message;mayConfirm=false}
+  finally{setBusy(false);if(!mobileLayout?.matches)$("messageInput").focus({preventScroll:true});scroll(completed);}
+}
+const stages=["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
+const trackingLabels={PLACED:["Order placed","Your order is in. Waiting for the restaurant to accept."],ACCEPTED:["Order accepted","The restaurant has accepted your order."],PREPARING:["Preparing your meal","Your food is being prepared."],OUT_FOR_DELIVERY:["Out for delivery","Your rider is on the way."],DELIVERED:["Delivered","Your order has arrived. Enjoy your meal."],CANCELLED:["Order cancelled","This order will not be delivered."]};
+function renderTracking(order){
+  const labels=trackingLabels[order.status];
+  if(!labels){$("tracking").dataset.stage="";$("trackingStatus").textContent="Status unavailable";$("trackingDescription").textContent="Try tracking this order again.";$("progress").replaceChildren();return}
+  if($("tracking").dataset.stage!==order.status)$("tracking").dataset.stage=order.status;
+  $("trackingStatus").textContent=labels[0];$("trackingDescription").textContent=labels[1];$("progress").replaceChildren();
+  const list=order.status==="CANCELLED"?["CANCELLED"]:stages,current=stages.indexOf(order.status);
+  list.forEach((status,index)=>{const li=node("li",trackingLabels[status][0]);if(status===order.status){li.className="current";li.setAttribute("aria-current","step")}else if(index<current)li.className="complete";$("progress").append(li)});
+}
+$("pauseMotion").onclick=()=>{const paused=$("tracking").dataset.motion!=="paused";$("tracking").dataset.motion=paused?"paused":"running";$("pauseMotion").setAttribute("aria-pressed",String(paused));$("pauseMotion").textContent=paused?"Resume animation":"Pause animation"};
+async function track(orderId,reveal=false){
+  if(reveal)openMobileCart();
+  trackingController?.abort();const controller=new AbortController();trackingController=controller;$("tracking").hidden=false;$("orderId").textContent=orderId;
+  $("tracking").dataset.stage="";$("trackingStatus").textContent="Connecting to your order…";$("trackingDescription").textContent="";$("progress").replaceChildren();
+  try {
+    const response=await fetch("/api/orders/"+encodeURIComponent(orderId)+"/events",{headers:{Authorization:"Bearer "+token},signal:controller.signal});
+    await events(response,order=>{
+      if(!controller.signal.aborted)renderTracking(order);
+    });
+  }catch(e){if(!controller.signal.aborted){$("tracking").dataset.stage="";$("trackingStatus").textContent="Tracking unavailable";$("trackingDescription").textContent="Ask Genie for status or try tracking again.";$("progress").replaceChildren()}}
+}
+$("chatForm").onsubmit=e=>{e.preventDefault();send($("messageInput").value)};
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(e.target.value)}});
+document.querySelectorAll("[data-prompt]").forEach(el=>el.onclick=()=>send(el.dataset.prompt));
+$("confirm").onclick=()=>send("yes");$("trackingNav").onclick=()=>{if(currentOrder)return track(currentOrder,true);openAssistant();return send("track order")};
+$("clearChat").onclick=()=>{if(!busy){$("messages").replaceChildren();bubble("assistant","What would you like to eat? Your current cart is saved.")}};
+features?.init({$,node,money,api,send,editCart,setBusy,orderButton,renderCart,renderChoices,renderConstraints,renderContext,bubble,scroll,showAccount,
+  isBusy:()=>busy,hasToken:()=>Boolean(token),expirePreview:()=>{mayConfirm=false;$("confirm").disabled=true},
+  trackOrder:(id,reveal=true)=>{currentOrder=id;return track(id,reveal)}});
+catalog?.init({$,node,money,api,editCart,orderButton,showAccount,askAbout,openAssistant,hasToken:()=>Boolean(token)});
+addresses?.init({$,node,money,api,orderButton,showAccount,setBusy,refresh,isBusy:()=>busy,hasToken:()=>Boolean(token),profile:()=>profile||{},
+  invalidate:()=>{mayConfirm=false;$("confirm").disabled=true;features?.review(null);renderChoices({choices:[]});catalog?.deliveryChanged(true)}});
+if(token){refresh().catch(()=>{sessionStorage.removeItem("twiggy_token");token=null;showAccount("signup")})}else showAccount("demo");
