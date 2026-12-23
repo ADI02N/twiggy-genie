@@ -26,9 +26,22 @@ def create_mcp(commerce: Commerce):
                 return None
 
     hosts = ["localhost:*", "127.0.0.1:*", "testserver"]
-    if os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL"):
-        from urllib.parse import urlparse
-        hosts += [urlparse(public).netloc]
+    origins = [public, "http://localhost:*", "http://127.0.0.1:*"]
+    from urllib.parse import urlparse
+    for env_val in (os.getenv("PUBLIC_URL"), os.getenv("RENDER_EXTERNAL_URL"), os.getenv("RENDER_EXTERNAL_HOSTNAME")):
+        if not env_val:
+            continue
+        raw = env_val.strip().rstrip("/")
+        parsed = urlparse(raw if "://" in raw else f"https://{raw}")
+        if parsed.netloc and parsed.netloc not in hosts:
+            hosts.append(parsed.netloc)
+        if parsed.hostname:
+            for candidate in (parsed.hostname, f"{parsed.hostname}:*"):
+                if candidate not in hosts:
+                    hosts.append(candidate)
+            origin = f"https://{parsed.netloc or parsed.hostname}"
+            if origin not in origins:
+                origins.append(origin)
     mcp = FastMCP("Twiggy Commerce", instructions=(
         "Search and inspect menus before adding items. Profile safety is enforced by the server. "
         "Always show preview_order to the user and wait for affirmative consent before calling place_order. "
@@ -37,7 +50,7 @@ def create_mcp(commerce: Commerce):
                                                     required_scopes=["order"], validate_token_resource=False),
         stateless_http=True, json_response=True, streamable_http_path="/mcp",
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts,
-                                                      allowed_origins=[public, "http://localhost:*", "http://127.0.0.1:*"]))
+                                                      allowed_origins=origins))
 
     def uid():
         token = get_access_token()
