@@ -484,7 +484,7 @@ globalThis.TwiggyCatalog=(()=>{
       el("menuHeading").textContent=r.name;el("menuSubtitle").textContent=r.cuisine+" · "+r.city+" · ★ "+r.rating.toFixed(1);
       if(el("breadcrumbCity"))el("breadcrumbCity").textContent=r.city;
       if(el("breadcrumbRestaurant"))el("breadcrumbRestaurant").textContent=r.name;
-      el("restaurantBanner").replaceChildren(art(r.cuisine,"food-photo",data.dishes[0]?.name||""));el("restaurantSave").replaceChildren(heart("restaurant",r));
+      el("restaurantBanner").replaceChildren(data.dishes[0]?.name?art(r.cuisine,"food-photo",data.dishes[0].name):art("","food-photo","",null));el("restaurantSave").replaceChildren(heart("restaurant",r));
       el("restaurantOpen").textContent=r.is_open===true?"Open for orders":r.is_open===false?"Closed for orders":"Availability checked at checkout";el("restaurantOpen").dataset.open=String(r.is_open);
       el("restaurantHours").textContent=r.open_hours?"Listed opening hours: "+r.open_hours+" (IST)":"Opening hours not listed";
       if(r.hours_status){el("restaurantHours").append(h.node("span",r.hours_status,"hours-live-pill"))}
@@ -505,7 +505,7 @@ globalThis.TwiggyCatalog=(()=>{
         facts.append(h.node("span","★ "+r.rating.toFixed(1)),h.node("span","From "+r.eta_minutes+" min"));
         body.append(h.node("h3",r.name),facts,h.node("p",r.cuisine),h.node("p","Eligible dishes from "+h.money(r.min_price)),h.node("span","View menu","view-menu-label"));
         const leadDish=r.matching_dishes?.[0]?.name||"";
-        button.append(art(r.cuisine,"food-photo",leadDish),body);button.onclick=()=>openRestaurant(r.id);card.append(button,heart("restaurant",r));el("catalogRestaurants").append(card);
+        button.append(leadDish?art(r.cuisine,"food-photo",leadDish):art("","food-photo","",null),body);button.onclick=()=>openRestaurant(r.id);card.append(button,heart("restaurant",r));el("catalogRestaurants").append(card);
       }
       el("catalogStatus").textContent=data.restaurants.length?"":"No matches for these filters and food rules. Try another search, reset browse filters, or ask Genie for alternatives.";
     }
