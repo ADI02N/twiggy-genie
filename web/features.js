@@ -38,11 +38,27 @@ globalThis.TwiggyFeatures=(()=>{
     if(h.isBusy())return;h.setBusy(true);
     try{await h.api("/api/orders/"+encodeURIComponent(id),null,"DELETE");h.trackOrder(id,false);await history()}catch(e){message(e.message)}finally{h.setBusy(false)}
   }
+  function renderOrderAgain(orders){
+    const section=el("orderAgainSection"),list=el("orderAgainList");
+    if(!section||!list)return;
+    const recent=(orders||[]).filter(o=>o.status!=="CANCELLED").slice(0,4);
+    list.replaceChildren();section.hidden=!recent.length;
+    for(const order of recent){
+      const card=h.node("article",undefined,"order-again-card");
+      const first=order.cart.items[0]?.dish;
+      const itemsText=order.cart.items.map(i=>`${i.quantity} × ${i.dish.name}`).join(", ");
+      card.append(h.node("strong",first?first.restaurant_name:order.order_id),h.node("small",itemsText));
+      const footer=h.node("div",undefined,"order-again-footer");
+      footer.append(h.node("strong",h.money(order.cart.total)),action("Reorder","Reorder "+order.order_id,()=>h.editCart({mode:"reorder",order_id:order.order_id},"Reorder "+order.order_id)));
+      card.append(footer);list.append(card);
+    }
+  }
   async function restore(){
     const data=await h.api("/api/session");
     h.renderConstraints(data.constraints||null);
     h.renderContext?.(data.context||null);
     choices=data.choices||[];
+    renderOrderAgain(data.orders||[]);
     h.renderCart(data.cart,data.cart_analysis||null);h.renderChoices(data);
     if(data.messages.length){el("messages").replaceChildren();for(const m of data.messages)h.bubble(m.role,m.content);h.renderChoices(data);h.scroll(true)}
     if(data.last_order_id)h.trackOrder(data.last_order_id,false);
@@ -171,6 +187,6 @@ globalThis.TwiggyFeatures=(()=>{
     el("recommendButton").onclick=()=>h.send("recommend for now");voice();
   }
   function onResult(result){lastReply=result.message||lastReply;choices=result.choices||[];review(result.preview);if(el("groupDialog").open)renderGroup()}
-  function reset(){recognition?.abort();recognition=null;globalThis.speechSynthesis?.cancel();lastReply="";choices=[];activeGroup=null;evaluationCases=[];review(null);el("historyDialog").close();el("groupDialog").close();el("dashboardDialog").close();for(const id of ["orderHistory","groupDetails","groupDishChoices","groupSelect","evaluationSummary","evaluationCases","evaluationDetail","activitySummary","toolMetrics","activityTurns"])el(id).replaceChildren()}
+  function reset(){recognition?.abort();recognition=null;globalThis.speechSynthesis?.cancel();lastReply="";choices=[];activeGroup=null;evaluationCases=[];review(null);renderOrderAgain([]);el("historyDialog").close();el("groupDialog").close();el("dashboardDialog").close();for(const id of ["orderHistory","groupDetails","groupDishChoices","groupSelect","evaluationSummary","evaluationCases","evaluationDetail","activitySummary","toolMetrics","activityTurns"])el(id).replaceChildren()}
   return {init,restore,onResult,review,history,groups,reset};
 })();

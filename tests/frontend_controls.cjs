@@ -725,3 +725,47 @@ test('cart pairings render and add through shared MCP-backed cart controller',as
   await box.querySelectorAll('button')[0].onclick();
   assert.deepEqual(JSON.parse(h.requests[0].body),{mode:'add',dish_id:'P9',quantity:1});
 });
+
+test('Order again row renders non-cancelled orders and reorders via shared controller',async()=>{
+  const h=harness();
+  const orders=[
+    {order_id:'TG-DONE',status:'DELIVERED',created_at:2,cart:cart(1),address:'Demo'},
+    {order_id:'TG-CANC',status:'CANCELLED',created_at:1,cart:cart(1),address:'Demo'},
+  ];
+  h.responses.push({body:{cart:cart(0),messages:[],choices:[],orders}});
+  await h.context.TwiggyFeatures.restore();
+  const section=h.elements.get('orderAgainSection'),list=h.elements.get('orderAgainList');
+  assert.equal(section.hidden,false);
+  assert.ok(list.textContent.includes('Test Kitchen'));
+  assert.ok(!list.textContent.includes('TG-CANC'));
+  h.responses.push({body:result(1)});
+  await list.querySelectorAll('button')[0].onclick();
+  assert.deepEqual(JSON.parse(h.requests.at(-1).body),{mode:'reorder',order_id:'TG-DONE'});
+});
+
+test('dish detail shows ETA breakdown and variant switcher pills',async()=>{
+  const h=harness();
+  const reg={...dish,id:'V1',name:'Dabeli (Regular)',restaurant_id:'R1',price:90,prep_minutes:10,eta_minutes:22};
+  const lg={...dish,id:'V2',name:'Dabeli (Large)',restaurant_id:'R1',price:130,prep_minutes:12,eta_minutes:24};
+  h.responses.push({body:discovery([restaurant],[reg,lg])});
+  await h.context.TwiggyCatalog.load();
+  h.elements.get('catalogDishes').querySelectorAll('button').find(b=>b.attributes['aria-label']==='View details: Dabeli (Regular)').onclick();
+  assert.ok(h.elements.get('detailBody').textContent.includes('Prep 10 min + Travel 12 min'));
+  const lgPill=h.elements.get('detailBody').querySelectorAll('button').find(b=>b.textContent.includes('Large'));
+  assert.ok(lgPill);
+  lgPill.onclick();
+  assert.equal(h.elements.get('detailName').textContent,'Dabeli (Large)');
+  assert.ok(h.elements.get('detailBody').textContent.includes('Prep 12 min + Travel 12 min'));
+});
+
+test('Group Genie split-bill copy button reveals plain-text summary when clipboard is unavailable',async()=>{
+  const h=harness();
+  const plan={possible:true,headcount:2,budget:600,total:420,eta_minutes:24,restaurant_name:'Spice House',
+    assignments:[{seat:1,label:'Jain',name:'Jeera Rice',price:180,allergens:[],reasons:['Jain']},{seat:2,label:'Spicy',name:'Masala Dosa',price:240,allergens:[],reasons:['Spicy']}]};
+  h.context.applyResult({action:'group_plan',message:'Plan ready.',cart:cart(0),choices:[],group_plan:plan});
+  const card=h.elements.get('groupPlanCard');
+  const copyBtn=card.querySelectorAll('button').find(b=>b.textContent==='Copy split summary');
+  assert.ok(copyBtn);
+  await copyBtn.onclick();
+  assert.ok(card.textContent.includes('Person 1 (Jain): Jeera Rice — ₹180'));
+});

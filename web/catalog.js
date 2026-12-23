@@ -133,7 +133,33 @@ globalThis.TwiggyCatalog=(()=>{
     el("dishDialog").dataset.dish=d.id;el("detailName").textContent=d.name;el("dishError").textContent="";
     el("detailImage").replaceChildren(art(d.cuisine,"food-photo",d.name));const body=el("detailBody");body.replaceChildren();
     const details=h.node("div",undefined,"detail-facts");details.append(h.node("strong",h.money(d.price)),h.node("span","★ "+d.rating.toFixed(1)+" · "+d.eta_minutes+" min ETA"));
-    body.append(h.node("p",d.restaurant_name,"detail-restaurant"),details,h.node("p",({veg:"Vegetarian",egg:"Contains egg",nonveg:"Non-vegetarian"})[d.veg_type]+(d.jain_friendly?" · Jain-friendly":"")),h.node("p","Spice "+d.spice_level+" / 5"),h.node("p",d.allergens.length?"Contains: "+d.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens"));
+    body.append(h.node("p",d.restaurant_name,"detail-restaurant"),details);
+    if(d.prep_minutes!=null){
+      const travel=Math.max(0,d.eta_minutes-d.prep_minutes);
+      body.append(h.node("p","ETA breakdown: Prep "+d.prep_minutes+" min + Travel "+travel+" min (simulated 25 km/h straight-line).","eta-breakdown"));
+    }
+    const baseName=String(d.name||"").split(" (")[0].trim().toLowerCase();
+    const pool=[...(data?.dishes||[]),...(data?.sections||[]).flatMap(s=>s.dishes)];
+    const variants=[];const seenIds=new Set();
+    for(const item of pool){
+      if(seenIds.has(item.id))continue;
+      if(item.restaurant_id===d.restaurant_id&&String(item.name||"").split(" (")[0].trim().toLowerCase()===baseName){
+        seenIds.add(item.id);variants.push(item);
+      }
+    }
+    if(variants.length>1){
+      variants.sort((a,b)=>a.price-b.price);
+      const wrap=h.node("div",undefined,"variant-pills");wrap.setAttribute("role","group");wrap.setAttribute("aria-label","Choose portion variant");
+      for(const v of variants){
+        const match=String(v.name).match(/\(([^)]+)\)/);
+        const label=(match?match[1]:"Regular")+" · "+h.money(v.price);
+        const pill=h.node("button",label,"variant-pill");pill.type="button";
+        pill.setAttribute("aria-pressed",String(v.id===d.id));
+        pill.onclick=()=>showDish(v);wrap.append(pill);
+      }
+      body.append(wrap);
+    }
+    body.append(h.node("p",({veg:"Vegetarian",egg:"Contains egg",nonveg:"Non-vegetarian"})[d.veg_type]+(d.jain_friendly?" · Jain-friendly":"")),h.node("p","Spice "+d.spice_level+" / 5"),h.node("p",d.allergens.length?"Contains: "+d.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens"));
     const reasons=data?.recommendation_reasons?.[d.id];if(reasons?.length){const list=h.node("ul");for(const reason of reasons)list.append(h.node("li",reason));body.append(list)}
     const actions=h.node("div",undefined,"detail-actions");actions.append(h.orderButton("Add to cart","Add "+d.name+" from details",()=>{el("dishDialog").close();return h.editCart({mode:"add",dish_id:d.id,quantity:1},"Add "+d.name)},false,"market-add"),heart("dish",d));
     const secondary=h.node("div",undefined,"detail-secondary-actions");secondary.append(comparisonToggle(d),askDishButton(d,false));

@@ -381,3 +381,85 @@ body:has(#accountDialog[open]) .floating-assistant {
     grid-template-columns: 74px 1fr;
   }
 }
+
+/* Swiggy/Zomato additions: offline banner, Order again row, variant switcher, ETA breakdown, split-bill summary */
+.offline-banner {
+  background: #5b271f;
+  color: #fff;
+  text-align: center;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.order-again-section {
+  margin: 8px 0 24px;
+}
+.order-again-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.order-again-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffcf9;
+  box-shadow: var(--shadow-soft);
+}
+.order-again-card strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.order-again-card small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.order-again-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.variant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.variant-pill {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #d7cfc6;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.variant-pill[aria-pressed="true"] {
+  border-color: var(--green);
+  background: #f0f6ec;
+  color: var(--green);
+}
+.eta-breakdown {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0 8px;
+}
+.split-summary-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px dashed #c8d7be;
+  font-size: 11px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+

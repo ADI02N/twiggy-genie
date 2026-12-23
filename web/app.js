@@ -355,8 +355,18 @@ function renderGroupPlan(plan){
     finally{setBusy(false);scroll(true)}
   },false,"primary");
   const dismiss=node("button","Dismiss plan","quiet");dismiss.type="button";dismiss.onclick=()=>card.remove();
-  actions.append(apply,dismiss);
-  card.append(list,node("small","Selected deterministically from one open restaurant. Nothing is added until you approve. Kitchen cross-contact is not verified."),actions);
+  const splitText="Twiggy Genie Group Split — "+plan.restaurant_name+"\n"+plan.assignments.map(s=>"Person "+s.seat+" ("+s.label+"): "+s.name+" — "+money(s.price)).join("\n")+"\nTotal: "+money(plan.total)+" (simulated demo, no real payment)";
+  const copyBtn=node("button","Copy split summary","quiet");copyBtn.type="button";
+  const splitNote=node("div",undefined,"split-summary-box");splitNote.hidden=true;
+  copyBtn.onclick=async()=>{
+    try{
+      if(!globalThis.navigator?.clipboard?.writeText)throw Error("no clipboard");
+      await globalThis.navigator.clipboard.writeText(splitText);
+      copyBtn.textContent="Copied!";splitNote.hidden=false;splitNote.textContent="Split summary copied to clipboard (demo — no real payments).";
+    }catch{splitNote.hidden=false;splitNote.textContent=splitText}
+  };
+  actions.append(apply,copyBtn,dismiss);
+  card.append(list,node("small","Selected deterministically from one open restaurant. Nothing is added until you approve. Kitchen cross-contact is not verified."),actions,splitNote);
   $("messages").append(card);
 }
 function applyResult(result){
@@ -506,6 +516,14 @@ maps?.init({$,api,hasToken:()=>Boolean(token),profile:()=>profile||{}});
 addresses?.init({$,node,money,api,orderButton,showAccount,setBusy,refresh,isBusy:()=>busy,hasToken:()=>Boolean(token),profile:()=>profile||{},
   invalidate:()=>{mayConfirm=false;$("confirm").disabled=true;features?.review(null);renderChoices({choices:[]});catalog?.deliveryChanged(true)}});
 if(token){refresh().catch(()=>{sessionStorage.removeItem("twiggy_token");token=null;showAccount("signup")})}else showAccount("demo");
+// Honest offline banner & minimal shell PWA registration (never fakes offline orders).
+function syncOnlineBanner(){if($("offlineBanner"))$("offlineBanner").hidden=globalThis.navigator?.onLine!==false}
+globalThis.addEventListener?.("online",syncOnlineBanner);
+globalThis.addEventListener?.("offline",syncOnlineBanner);
+syncOnlineBanner();
+if(globalThis.navigator?.serviceWorker?.register){
+  globalThis.navigator.serviceWorker.register("/static/sw.js").catch(()=>{});
+}
 // Progressive AutoAnimate enhancement (only in browsers with native dynamic import & reduced-motion respected).
 if(globalThis.document&&globalThis.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches){
   import("/static/assets/vendor/auto-animate.js").then(mod=>{

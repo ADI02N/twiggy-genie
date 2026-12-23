@@ -1,0 +1,17 @@
+{
+  "name": "Twiggy Genie — Food, your way",
+  "short_name": "Twiggy Genie",
+  "description": "Simulated Indian food marketplace with safe multi-turn ordering and Group Genie.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b93825",
+  "icons": [
+    {
+      "src": "/static/assets/indian-thali-hero.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
