@@ -178,9 +178,14 @@ for(const v of ["signup","login","demo"]) $(v+"Tab").onclick=()=>setMode(v);
 $("closeDialog").onclick=()=>$("accountDialog").close();
 $("accountDialog").addEventListener("cancel",e=>{if(!token)e.preventDefault()});
 $("profileButton").onclick=$("editProfile").onclick=()=>{closeHeaderMenus();showAccount(token?"edit":"signup")};
-function closeHeaderMenus(){
-  for(const id of ["profileMenu","moreMenu"])if($(id))$(id).open=false;
+function closeHeaderMenus({restoreFocus=false}={}){
+  let trigger=null;
+  for(const id of ["profileMenu","moreMenu"]){
+    const el=$(id);
+    if(el?.open){if(restoreFocus&&!trigger)trigger=el.querySelector?.("summary");el.open=false}
+  }
   if($("menuBackdrop"))$("menuBackdrop").hidden=true;
+  if(trigger)trigger.focus?.();
 }
 function syncMenuBackdrop(){
   const anyOpen=Boolean($("profileMenu")?.open||$("moreMenu")?.open);
@@ -191,15 +196,16 @@ for(const id of ["profileMenu","moreMenu"]){
     if($(id).open){const other=id==="profileMenu"?"moreMenu":"profileMenu";if($(other))$(other).open=false}
     syncMenuBackdrop();
   });
+  $(id)?.addEventListener?.("click",e=>{if(e.target?.closest?.(".menu-item"))closeHeaderMenus()});
 }
-if($("menuBackdrop"))$("menuBackdrop").onclick=closeHeaderMenus;
+if($("menuBackdrop"))$("menuBackdrop").onclick=()=>closeHeaderMenus({restoreFocus:true});
 globalThis.document?.addEventListener?.("click",e=>{
   const pm=$("profileMenu"),mm=$("moreMenu");
   if(pm?.open&&!pm.contains(e.target))pm.open=false;
   if(mm?.open&&!mm.contains(e.target))mm.open=false;
   syncMenuBackdrop();
 });
-globalThis.addEventListener?.("keydown",e=>{if(e.key==="Escape")closeHeaderMenus()});
+globalThis.addEventListener?.("keydown",e=>{if(e.key==="Escape")closeHeaderMenus({restoreFocus:true})});
 for(const [alias,target] of [["profileOrdersBtn","historyButton"],["profileFavsBtn","favouritesButton"],["profileAddrBtn","addressesButton"]]){
   if($(alias))$(alias).onclick=()=>{closeHeaderMenus();$(target)?.onclick?.()};
 }

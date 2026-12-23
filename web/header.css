@@ -35,6 +35,9 @@
   background: #9f2d1d;
   transform: translateY(-1px);
 }
+.profile-avatar-btn:active {
+  transform: scale(0.96);
+}
 .profile-avatar-btn:focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 2px;
@@ -211,6 +214,11 @@
   .menu-item {
     min-height: 46px;
     font-size: 14px;
+  }
+  .top-actions .menu-item .icon {
+    display: block;
+    width: 18px;
+    height: 18px;
   }
   .more-trigger {
     min-height: 38px;
