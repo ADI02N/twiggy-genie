@@ -256,7 +256,7 @@ globalThis.TwiggyCatalog=(()=>{
   const quickPillDefs=[
     {id:"veg",label:"Pure Veg",isOn:()=>advanced.diet==="veg",toggle:()=>{advanced.diet=advanced.diet==="veg"?"":"veg"}},
     {id:"jain",label:"Jain",isOn:()=>advanced.diet==="jain",toggle:()=>{advanced.diet=advanced.diet==="jain"?"":"jain"}},
-    {id:"fast",label:"Fast ≤ 25 min",isOn:()=>el("catalogEta").value==="25",toggle:()=>{el("catalogEta").value=el("catalogEta").value==="25"?"":"25";if(el("catalogEta").value==="25"&&![...el("catalogEta").querySelectorAll("option")].some(o=>o.value==="25")){const opt=h.node("option","Within 25 min");opt.value="25";opt.dataset.custom="true";el("catalogEta").append(opt);el("catalogEta").value="25"}}},
+    {id:"fast",label:"Fast ≤ 25 min",isOn:()=>el("catalogEta").value==="25",toggle:()=>{const sel=el("catalogEta");if(sel.value==="25"){sel.value="";return}if(![...sel.querySelectorAll("option")].some(o=>o.value==="25")){const opt=h.node("option","Within 25 min");opt.value="25";opt.dataset.custom="true";sel.append(opt)}sel.value="25"}},
     {id:"cheap",label:"Under ₹150",isOn:()=>el("catalogPrice").value==="150",toggle:()=>{el("catalogPrice").value=el("catalogPrice").value==="150"?"":"150"}},
     {id:"top",label:"4.5+ Rated",isOn:()=>el("catalogRating").value==="4.5",toggle:()=>{el("catalogRating").value=el("catalogRating").value==="4.5"?"":"4.5"}},
     {id:"spicy",label:"Spicy 4+",isOn:()=>advanced.min_spice==="4",toggle:()=>{advanced.min_spice=advanced.min_spice==="4"?"":"4"}},

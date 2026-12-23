@@ -801,3 +801,27 @@ test('budget_fix button renders in cart conflicts and routes minimal reduction t
   await fixBtn.onclick();
   assert.deepEqual(JSON.parse(h.requests[0].body),{dish_id:'D1',quantity:1,mode:'set'});
 });
+
+test('Fast <= 25 min quick pill appends missing option before selecting value and toggles off cleanly',async()=>{
+  const h=harness();
+  const sel=h.elements.get('catalogEta');
+  // Emulate real browser <select>: assigning a value with no matching <option> resets to ''.
+  let current='';
+  Object.defineProperty(sel,'value',{
+    get(){return current},
+    set(v){current=v===''||sel.querySelectorAll('option').some(o=>o.value===v)?v:''},
+  });
+  const opt=v=>{const o=h.context.document.createElement('option');o.value=v;o.textContent=v||'Any time';sel.append(o)};
+  opt('');opt('20');opt('30');opt('45');
+  const fast=()=>h.elements.get('quickPills').querySelectorAll('button').find(b=>b.textContent==='Fast ≤ 25 min');
+  h.responses.push({body:discovery()});
+  await fast().onclick();
+  assert.equal(sel.value,'25');
+  assert.equal(fast().attributes['aria-pressed'],'true');
+  assert.ok(h.requests[0].url.includes('max_eta_minutes=25'));
+  h.responses.push({body:discovery()});
+  await fast().onclick();
+  assert.equal(sel.value,'');
+  assert.equal(fast().attributes['aria-pressed'],'false');
+  assert.ok(!h.requests[1].url.includes('max_eta_minutes='));
+});
