@@ -839,3 +839,23 @@ test('shareable ?join=CODE link fills invite input after login without auto-join
   assert.equal(h.elements.get('groupDialog').open,true);
   assert.equal(store.has('twiggy_join_code'),false);
 });
+
+test('GPS Use my location runs only on click, asks before switching, and handles denied permission',async()=>{
+  let called=0,mode='allow';
+  const h=harness({navigator:{geolocation:{getCurrentPosition(ok,fail){called++;if(mode==='allow')ok({coords:{latitude:18.52,longitude:73.86}});else fail({code:1})}}}});
+  vm.runInContext("profile={city:'Bengaluru',diet:'veg',allergens:[],budget:500,address:''};mayConfirm=true",h.context);
+  assert.equal(called,0);
+  h.elements.get('useLocationBtn').onclick();
+  assert.equal(called,1);
+  assert.ok(h.elements.get('gpsStatus').textContent.includes('Pune'));
+  assert.equal(h.requests.length,0);
+  // Explicit confirmation updates profile and invalidates old consent.
+  h.responses.push({body:{}},{body:{city:'Pune',diet:'veg',allergens:[],budget:500,address:''}},{body:cart(0)},{body:{configured:false}},{body:{cart:cart(0),messages:[],choices:[]}},{body:discovery()});
+  await h.elements.get('gpsConfirmBox').querySelectorAll('button').find(b=>b.textContent==='Switch to Pune').onclick();
+  assert.equal(h.requests[0].url,'/api/profile');
+  assert.equal(JSON.parse(h.requests[0].body).city,'Pune');
+  assert.equal(h.elements.get('confirm').disabled,true);
+  // Denied permission falls back honestly to manual choice.
+  mode='deny';h.elements.get('useLocationBtn').onclick();
+  assert.ok(h.elements.get('gpsStatus').textContent.includes('denied'));
+});
