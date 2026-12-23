@@ -195,7 +195,30 @@ globalThis.TwiggyCatalog=(()=>{
     }catch(error){if(ticket===suggestionVersion&&session===epoch)el("searchStatus").textContent="Suggestions unavailable. You can still search. "+error.message}
   }
   async function submitSearch(){const term=(el("catalogQuery").value||"").trim(),session=epoch;hideSearch();selected=null;route(null);await load();if(session!==epoch)return;showResults();if(data)await rememberSearch(term,session)}
-  const categories=[["All food","",0],["Biryani","Biryani",0],["South Indian","South Indian",1],["North Indian","North Indian",2],["Chinese","Chinese",3],["Healthy","Healthy",4],["Desserts","Desserts",5],["Street Food","Street Food",1]];
+  const dishImages={
+    "aloo paratha":"aloo-paratha","bhel puri":"bhel-puri","butter chicken":"butter-chicken",
+    "chettinad chicken":"chettinad-chicken","chicken kathi roll":"chicken-kathi-roll","chilli paneer":"chilli-paneer",
+    "chocolate brownie":"chocolate-brownie","chole bhature":"chole-bhature","crab masala":"crab-masala",
+    "dabeli":"dabeli","dal makhani":"dal-makhani","egg biryani":"egg-biryani",
+    "egg fried rice":"egg-fried-rice","fish fry":"fish-fry","fruit custard":"fruit-custard",
+    "grilled chicken bowl":"grilled-chicken-bowl","gulab jamun":"gulab-jamun","hyderabadi chicken biryani":"hyderabadi-chicken-biryani",
+    "idli sambar":"idli-sambar","jeera rice":"jeera-rice","kadai paneer":"kadai-paneer",
+    "kung pao chicken":"kung-pao-chicken","lemon rice":"lemon-rice","masala dosa":"masala-dosa",
+    "medu vada":"medu-vada","millet khichdi":"millet-khichdi","mutton biryani":"mutton-biryani",
+    "mysore masala dosa":"mysore-masala-dosa","paneer biryani":"paneer-biryani","paneer butter masala":"paneer-butter-masala",
+    "paneer tikka salad":"paneer-tikka-salad","pani puri":"pani-puri","pav bhaji":"pav-bhaji",
+    "peanut chikki":"peanut-chikki","prawn curry":"prawn-curry","quinoa salad":"quinoa-salad",
+    "rasmalai":"rasmalai","rava upma":"rava-upma","rogan josh":"rogan-josh",
+    "schezwan fried rice":"schezwan-fried-rice","sprouts chaat":"sprouts-chaat","vada pav":"vada-pav",
+    "veg dum biryani":"veg-dum-biryani","veg hakka noodles":"veg-hakka-noodles","veg manchurian":"veg-manchurian",
+    "veg thali":"veg-thali"
+  };
+  const cuisineImages={
+    "Biryani":"veg-dum-biryani","South Indian":"masala-dosa","North Indian":"paneer-butter-masala",
+    "Chinese":"veg-hakka-noodles","Healthy":"quinoa-salad","Desserts":"gulab-jamun",
+    "Street Food":"cat-street-food","Seafood":"prawn-curry"
+  };
+  const categories=[["All food","","cat-all-food"],["Biryani","Biryani","veg-dum-biryani"],["South Indian","South Indian","masala-dosa"],["North Indian","North Indian","paneer-butter-masala"],["Chinese","Chinese","veg-hakka-noodles"],["Healthy","Healthy","quinoa-salad"],["Desserts","Desserts","gulab-jamun"],["Street Food","Street Food","cat-street-food"]];
   let advanced={diet:"",min_spice:"",max_spice:"",allergens:[]};
   const filterFields=[["customPrice","catalogPrice","max_price",0,100000],["customEta","catalogEta","max_eta_minutes",1,1440],["customRating","catalogRating","min_rating",0,5]];
   function filterLabels(){
@@ -241,18 +264,34 @@ globalThis.TwiggyCatalog=(()=>{
     advanced={diet:el("customDiet").value||"",min_spice:low,max_spice:high,allergens:[...el("filterAllergens").querySelectorAll("input:checked")].map(input=>input.value)};
     filterLabels();el("filterDialog").close();await load();
   }
-  function foodIndex(cuisine,name){return (name?({Desserts:5,Breads:2,"Rice & biryani":0,Noodles:3,Curries:2,"Snacks & breakfast":1})[menuFamily(name)]:undefined)??({Biryani:0,"South Indian":1,"North Indian":2,Chinese:3,Healthy:4,Desserts:5,"Street Food":1,Seafood:0})[cuisine]??2}
-  function art(cuisine,cls="food-photo",name=""){
-    const photo=h.node("div",undefined,cls),tile=h.node("div",undefined,"food-tile food-"+foodIndex(cuisine,name));
-    tile.setAttribute("aria-hidden","true");photo.append(tile);
-    if(cls==="food-photo")photo.append(h.node("span","Illustrative","illustrative-badge"));
+  function dishSlug(name){
+    if(!name)return null;
+    const base=String(name).split(" (")[0].trim().toLowerCase().replace(/\s+/g," ");
+    return dishImages[base]||null;
+  }
+  function makeImage(slug,altText){
+    const img=h.node("img");img.setAttribute("src","/static/assets/dishes/"+slug+".webp");
+    img.setAttribute("alt",altText||"Illustrative dish");img.setAttribute("loading","lazy");
+    img.setAttribute("decoding","async");img.setAttribute("width","480");img.setAttribute("height","480");
+    img.className="dish-img";return img;
+  }
+  function placeholderArt(){
+    const box=h.node("div",undefined,"food-placeholder");box.setAttribute("aria-hidden","true");
+    box.append(h.node("span","Illustrative preview unavailable"));return box;
+  }
+  function art(cuisine,cls="food-photo",name="",fallbackSlug=null){
+    const photo=h.node("div",undefined,cls);
+    const slug=name?dishSlug(name):(fallbackSlug||cuisineImages[cuisine]||null);
+    if(slug)photo.append(makeImage(slug,name||cuisine||"Illustrative dish"));
+    else photo.append(placeholderArt());
+    if(cls==="food-photo"&&slug)photo.append(h.node("span","Illustrative","illustrative-badge"));
     return photo;
   }
   function renderCategories(){
     el("catalogCategories").replaceChildren();
-    for(const [label,value,index] of categories){
+    for(const [label,value,slug] of categories){
       const button=h.node("button",undefined,"category-button"),image=h.node("span",undefined,"category-art");
-      image.append(h.node("span",undefined,"food-tile food-"+index));image.setAttribute("aria-hidden","true");
+      image.append(makeImage(slug,label));image.setAttribute("aria-hidden","true");
       button.type="button";button.setAttribute("aria-pressed",String(category===value));button.append(image,h.node("span",label));
       button.onclick=async()=>{category=value;selected=null;el("catalogQuery").value="";renderCategories();await load();showResults()};
       el("catalogCategories").append(button);
@@ -327,7 +366,7 @@ globalThis.TwiggyCatalog=(()=>{
     if(selected){
       const r=data.restaurant||selected;
       el("menuHeading").textContent=r.name;el("menuSubtitle").textContent=r.cuisine+" · "+r.city+" · ★ "+r.rating.toFixed(1);
-      el("restaurantBanner").replaceChildren(art(r.cuisine));el("restaurantSave").replaceChildren(heart("restaurant",r));
+      el("restaurantBanner").replaceChildren(art(r.cuisine,"food-photo",data.dishes[0]?.name||""));el("restaurantSave").replaceChildren(heart("restaurant",r));
       el("restaurantOpen").textContent=r.is_open===true?"Open for orders":r.is_open===false?"Closed for orders":"Availability checked at checkout";el("restaurantOpen").dataset.open=String(r.is_open);
       el("restaurantHours").textContent=r.open_hours?"Listed opening hours: "+r.open_hours+" (IST)":"Opening hours not listed";
       el("menuPermalink").href="/?restaurant="+encodeURIComponent(r.id);el("restaurantFacts").replaceChildren();
@@ -346,7 +385,8 @@ globalThis.TwiggyCatalog=(()=>{
         const body=h.node("div",undefined,"restaurant-card-body"),facts=h.node("div",undefined,"restaurant-card-facts");
         facts.append(h.node("span","★ "+r.rating.toFixed(1)),h.node("span","From "+r.eta_minutes+" min"));
         body.append(h.node("h3",r.name),facts,h.node("p",r.cuisine),h.node("p","Eligible dishes from "+h.money(r.min_price)),h.node("span","View menu","view-menu-label"));
-        button.append(art(r.cuisine),body);button.onclick=()=>openRestaurant(r.id);card.append(button,heart("restaurant",r));el("catalogRestaurants").append(card);
+        const leadDish=r.matching_dishes?.[0]?.name||"";
+        button.append(art(r.cuisine,"food-photo",leadDish),body);button.onclick=()=>openRestaurant(r.id);card.append(button,heart("restaurant",r));el("catalogRestaurants").append(card);
       }
       el("catalogStatus").textContent=data.restaurants.length?"":"No matches for these filters and food rules. Try another search, reset browse filters, or ask Genie for alternatives.";
     }

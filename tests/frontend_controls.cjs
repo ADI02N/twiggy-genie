@@ -136,8 +136,18 @@ test('restaurant deep links show facts, local menu groups/search and dish detail
   h.elements.get('menuQuery').value='';h.elements.get('menuQuery').oninput();
   h.elements.get('menuDishes').querySelectorAll('button').find(b=>b.attributes['aria-label']==='View details: Jeera Rice').onclick();
   assert.equal(h.elements.get('dishDialog').open,true);assert.ok(h.elements.get('detailBody').textContent.includes('dairy, tree nut'));
-  assert.ok(h.elements.get('detailImage').querySelectorAll('div').some(node=>node.className==='food-tile food-0'));
+  assert.ok(h.elements.get('detailImage').querySelectorAll('img').some(node=>node.attributes.src==='/static/assets/dishes/jeera-rice.webp'&&node.attributes.loading==='lazy'));
   assert.equal(h.requests.length,1);
+});
+
+test('unknown dish names render neutral placeholder instead of a mismatched dish photo',async()=>{
+  const h=harness();
+  const mystery={...dish,id:'MYST',name:'Mystery Chef Creation (Large)'};
+  h.responses.push({body:discovery([restaurant],[mystery])});
+  await h.context.TwiggyCatalog.load();
+  const img=h.elements.get('catalogDishes').querySelectorAll('img');
+  assert.equal(img.length,0);
+  assert.ok(h.elements.get('catalogDishes').querySelectorAll('.food-placeholder').length===1);
 });
 
 test('favourites save explicitly, show unavailable items and remove without changing the cart',async()=>{

@@ -11,7 +11,7 @@ ROOT_FILES={"run.py","test_runner.py","evaluate.py","smoke_mcp.py","check_llm.py
     "FEATURE_COMPLETION.md","INTERVIEW_GUIDE.md","SUBMISSION_CHECKLIST.md","UI_RESEARCH.md","UI_DESIGN.md","SCORECARD_REVIEW.md",".env.example",".gitignore",".dockerignore",
     "eval_results.json","eval_results_audit.json","eval_results_features.json","eval_results_marketplace.json","eval_results_llm.json","eval_results_llm_paced.json"}
 FOLDERS={"app","web","data","tests",".github"}
-SUFFIXES={".py",".js",".cjs",".css",".html",".json",".md",".yml",".yaml",".svg",".png",".ttf",".txt"}
+SUFFIXES={".py",".js",".cjs",".css",".html",".json",".md",".yml",".yaml",".svg",".png",".webp",".ttf",".txt"}
 
 
 def build():
