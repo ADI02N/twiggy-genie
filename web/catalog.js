@@ -287,6 +287,33 @@ globalThis.TwiggyCatalog=(()=>{
     if(cls==="food-photo"&&slug)photo.append(h.node("span","Illustrative","illustrative-badge"));
     return photo;
   }
+  function mountCarousel(root,label){
+    if(typeof globalThis.EmblaCarousel!=="function"||!root||!root.children?.length)return;
+    const parent=root.parent;
+    if(parent?.className?.includes("embla"))return;
+    const wrap=h.node("div",undefined,"carousel-wrap"),viewport=h.node("div",undefined,"embla");
+    root.className=(root.className||"")+" embla__container";
+    const prev=h.node("button","‹","carousel-nav prev"),next=h.node("button","›","carousel-nav next");
+    prev.type=next.type="button";prev.setAttribute("aria-label","Scroll "+label+" left");next.setAttribute("aria-label","Scroll "+label+" right");
+    // Swap DOM cleanly only in real browsers where insertBefore exists.
+    if(typeof root.parentNode?.insertBefore==="function"){
+      root.parentNode.insertBefore(wrap,root);viewport.append(root);wrap.append(prev,viewport,next);
+      const embla=globalThis.EmblaCarousel(viewport,{align:"start",containScroll:"trimSnaps",dragFree:true});
+      const sync=()=>{prev.disabled=!embla.canScrollPrev();next.disabled=!embla.canScrollNext()};
+      prev.onclick=()=>embla.scrollPrev();next.onclick=()=>embla.scrollNext();
+      embla.on("select",sync);embla.on("reInit",sync);sync();
+    }
+  }
+  function renderSkeletons(target,count=6){
+    if(!target)return;
+    const grid=h.node("div",undefined,"skeleton-grid");grid.setAttribute("aria-hidden","true");
+    for(let i=0;i<count;i++){
+      const card=h.node("div",undefined,"skeleton-card");
+      card.append(h.node("div",undefined,"skeleton-block sk-img"),h.node("div",undefined,"skeleton-block sk-line"),h.node("div",undefined,"skeleton-block sk-line short"),h.node("div",undefined,"skeleton-block sk-line tiny"));
+      grid.append(card);
+    }
+    target.replaceChildren(grid);
+  }
   function renderCategories(){
     el("catalogCategories").replaceChildren();
     for(const [label,value,slug] of categories){
@@ -296,6 +323,7 @@ globalThis.TwiggyCatalog=(()=>{
       button.onclick=async()=>{category=value;selected=null;el("catalogQuery").value="";renderCategories();await load();showResults()};
       el("catalogCategories").append(button);
     }
+    mountCarousel(el("catalogCategories"),"cuisines");
   }
   function query(){
     const params=new URLSearchParams({limit:"20"});
@@ -377,7 +405,7 @@ globalThis.TwiggyCatalog=(()=>{
     }else{
       renderEmptyState(el("homeEmptyState"),data.empty_state||null,false);
       const sections=el("personalSections");sections.replaceChildren();sections.hidden=!data.sections?.length;
-      for(const section of data.sections||[]){const block=h.node("section",undefined,"personal-section"),heading=h.node("div",undefined,"market-section-heading"),text=h.node("div"),grid=h.node("div",undefined,"catalog-dishes personal-dishes");text.append(h.node("h2",section.title),h.node("p",section.subtitle));heading.append(text);block.append(heading,grid);renderDishes(grid,section.dishes);sections.append(block)}
+      for(const section of data.sections||[]){const block=h.node("section",undefined,"personal-section"),heading=h.node("div",undefined,"market-section-heading"),text=h.node("div"),grid=h.node("div",undefined,"catalog-dishes personal-dishes");text.append(h.node("h2",section.title),h.node("p",section.subtitle));heading.append(text);block.append(heading,grid);renderDishes(grid,section.dishes);sections.append(block);mountCarousel(grid,section.title)}
       el("dishResultCount").textContent=data.dishes.length+" suggestions";renderDishes(el("catalogDishes"),data.dishes);
       el("restaurantResultCount").textContent=data.restaurants.length+" restaurants";el("catalogRestaurants").replaceChildren();
       for(const r of sorted(data.restaurants)){
@@ -400,6 +428,8 @@ globalThis.TwiggyCatalog=(()=>{
     if(selected){for(const id of ["restaurantSave","restaurantBanner","restaurantFacts","menuGroups"])el(id).replaceChildren();el("menuHeading").textContent="Restaurant menu";el("menuSubtitle").textContent="";el("restaurantHours").textContent="";el("restaurantOpen").textContent="Loading menu…";el("menuResultCount").textContent="";el("menuEmpty").hidden=true}
     el("catalogStatus").textContent="Finding food that fits your preferences…";
     for(const id of ["catalogDishes","catalogRestaurants","menuDishes"])el(id).replaceChildren();
+    if(!selected)renderSkeletons(el("catalogRestaurants"),6);
+    else renderSkeletons(el("menuDishes"),3);
     try{
       const result=await h.api("/api/discovery?"+query());if(ticket!==version)return;
       data=result;if(result.favourites&&revision===favouriteRevision)saved=result.favourites;render();

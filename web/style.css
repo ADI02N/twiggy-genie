@@ -1143,7 +1143,7 @@ dialog {
 }
 dialog::backdrop {
   background:#26342a85;
-  backdrop-filter:blur(3px)
+  backdrop-filter:none
 }
 .account,.feature-content {
   padding:27px

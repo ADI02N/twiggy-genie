@@ -1,0 +1,477 @@
+/* Premium editorial polish layered over approved Tomato / Burgundy / Leaf / White tokens. */
+:root {
+  --radius-card: var(--radius-3, 14px);
+  --radius-btn: var(--radius-2, 8px);
+  --shadow-soft: 0 2px 10px rgba(53, 35, 31, 0.05), 0 1px 2px rgba(53, 35, 31, 0.04);
+  --shadow-hover: 0 10px 26px rgba(53, 35, 31, 0.09);
+  --ease-editorial: var(--ease-out-3, cubic-bezier(0.16, 1, 0.3, 1));
+  --scrim: rgba(53, 35, 31, 0.52);
+  --surface-warm: #fffcf9;
+  --stone-bg: #eee9e2;
+}
+
+/* Fix #1: clean editorial scrim without Chromium's mirrored backdrop-filter bug */
+dialog::backdrop {
+  background: var(--scrim);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Fix #4: sleek thin scrollbars inside dialogs and lists */
+dialog,
+.feature-dialog,
+.assistant-dialog,
+.messages,
+.comparison-scroll,
+.menu-groups {
+  scrollbar-width: thin;
+  scrollbar-color: #cfc5bb transparent;
+}
+dialog::-webkit-scrollbar,
+.messages::-webkit-scrollbar,
+.comparison-scroll::-webkit-scrollbar,
+.menu-groups::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+dialog::-webkit-scrollbar-thumb,
+.messages::-webkit-scrollbar-thumb,
+.comparison-scroll::-webkit-scrollbar-thumb,
+.menu-groups::-webkit-scrollbar-thumb {
+  background: #d6cdc3;
+  border-radius: 99px;
+}
+
+/* Fix #2: crisp WebP dish images, hover zoom & clean placeholder */
+.food-photo {
+  background: var(--stone-bg);
+}
+.dish-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 320ms var(--ease-editorial);
+}
+.category-art .dish-img {
+  border-radius: 50%;
+}
+.restaurant-card:hover .dish-img,
+.market-dish:hover .dish-img {
+  transform: scale(1.045);
+}
+.food-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #f5eee6, #ebe3d9);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Fix #7: dish detail image framing without slicing off bowls */
+#detailImage .food-photo {
+  height: 240px;
+  background: #ece6de;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+#detailImage .dish-img {
+  object-fit: contain;
+  max-height: 240px;
+  width: auto;
+  max-width: 100%;
+}
+#detailImage .dish-img:hover {
+  transform: none;
+}
+.detail-actions > .market-add {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  font-weight: 650;
+}
+.detail-actions > .market-add:hover:not(:disabled) {
+  background: #1f4531;
+  border-color: #1f4531;
+}
+.detail-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.detail-secondary-actions > button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Fix #5: consistent CTA hierarchy, card shadows & inline refresh */
+.restaurant-card,
+.market-dish {
+  box-shadow: var(--shadow-soft);
+  transition: border-color 180ms ease, box-shadow 220ms var(--ease-editorial), transform 220ms var(--ease-editorial);
+}
+.restaurant-card:hover,
+.market-dish:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+.market-add {
+  background: #f4f8f1;
+  border: 1px solid #a9c3a2;
+  color: var(--green);
+}
+.market-add:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.market-add:not(:disabled):active {
+  background: #e4efe0;
+  color: var(--green);
+}
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.history-actions .action-cancel {
+  color: #9e2a1b;
+  border-color: #e4bab2;
+  background: #fff8f6;
+}
+.history-actions .action-cancel:hover:not(:disabled) {
+  background: #fdeae5;
+  border-color: #cf8c80;
+}
+.dialog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Fix #4: Embla carousel wrappers with arrow controls & hidden native scrollbars */
+.carousel-wrap {
+  position: relative;
+}
+.embla {
+  overflow: hidden;
+  width: 100%;
+}
+.embla__container {
+  display: flex;
+  gap: 16px;
+  padding: 6px 2px 12px;
+  will-change: transform;
+}
+.embla__container > .category-button {
+  flex: 0 0 84px;
+}
+.embla__container > .market-dish {
+  flex: 0 0 242px;
+}
+.carousel-nav {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  border: 1px solid #ded6cc;
+  box-shadow: 0 4px 12px rgba(53, 35, 31, 0.14);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+}
+.carousel-nav:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.carousel-nav.prev {
+  left: -10px;
+}
+.carousel-nav.next {
+  right: -10px;
+}
+.carousel-nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.personal-dishes {
+  scrollbar-width: none;
+}
+.personal-dishes::-webkit-scrollbar {
+  display: none;
+}
+
+/* Contextual skeleton loaders */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-block {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f3ede6 25%, #faf6f1 50%, #f3ede6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 18px;
+  margin-bottom: 24px;
+}
+.skeleton-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  padding-bottom: 14px;
+}
+.skeleton-card .sk-img {
+  aspect-ratio: 1.5;
+  border-radius: 0;
+}
+.skeleton-card .sk-line {
+  height: 13px;
+  margin: 12px 14px 0;
+  border-radius: 6px;
+}
+.skeleton-card .sk-line.short {
+  width: 58%;
+  height: 11px;
+}
+.skeleton-card .sk-line.tiny {
+  width: 36%;
+  height: 11px;
+}
+
+/* Fix #6: cleaner cart when active tracking is shown with empty cart */
+.cart-panel[data-tracking-only="true"] .empty,
+.cart-panel[data-tracking-only="true"] #clearCart,
+.cart-panel[data-tracking-only="true"] .cart-bottom,
+.cart-panel[data-tracking-only="true"] .cart-intro,
+.cart-panel[data-tracking-only="true"] #cartBudgetBar {
+  display: none !important;
+}
+.tracking[data-stage="DELIVERED"] #pauseMotion,
+.tracking[data-stage="CANCELLED"] #pauseMotion {
+  display: none;
+}
+.tracking-art {
+  border-radius: 10px;
+  background: #f8f4ee;
+  padding: 6px;
+}
+.refresh-preview-btn {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid #b5cab0;
+  background: #f4f8f1;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 650;
+}
+.refresh-preview-btn:hover:not(:disabled) {
+  background: #e7f1e3;
+}
+
+/* Fix #8: consistent dialog typography, allergen grid & evaluation status badges */
+.address-form h3 {
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 17px;
+  letter-spacing: -0.2px;
+}
+#filterAllergens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+}
+.filter-fields input[type="number"] {
+  -moz-appearance: textfield;
+}
+.filter-fields input[type="number"]::-webkit-inner-spin-button,
+.filter-fields input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.7;
+}
+.eval-case-card {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  background: #f8fbf6;
+  margin-top: 12px;
+}
+.eval-case-card.is-failed {
+  border-left-color: var(--orange);
+  background: #fff6f3;
+}
+.eval-status-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  margin-left: 8px;
+  background: #e4efe0;
+  color: var(--green);
+}
+.eval-case-card.is-failed .eval-status-badge {
+  background: #fce1d9;
+  color: #9e2a1b;
+}
+
+/* Fix #9: balanced hero copy & non-clipping Sort select */
+.market-hero p {
+  text-wrap: balance;
+  max-width: 470px;
+}
+.catalog-filters select#catalogSort {
+  min-width: 148px;
+  padding-right: 28px;
+}
+
+/* Fix #10: hide floating Genie pill on desktop home so it never overlaps cards */
+@media (min-width: 901px) {
+  .workspace:has(.marketplace[data-view="home"]) ~ .floating-assistant {
+    opacity: 0.94;
+    bottom: 18px;
+    right: 24px;
+    transform: translateX(0);
+    display: none;
+  }
+  .workspace:has(.marketplace[data-view="menu"]) ~ .floating-assistant {
+    display: flex;
+  }
+}
+
+/* Phase 5: Group Genie plan card inside chat */
+.group-plan-card {
+  margin: 10px 0 6px;
+  padding: 14px;
+  border: 1px solid #d5e0cf;
+  border-radius: 12px;
+  background: #f9fcf7;
+}
+.group-plan-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.group-plan-meta {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.group-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.group-plan-row {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e4ece0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.group-plan-row strong {
+  display: block;
+  color: var(--ink);
+}
+.group-plan-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.group-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.group-plan-actions .primary {
+  width: auto;
+  margin: 0;
+  min-height: 42px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+
+@media (max-width: 1180px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .carousel-nav {
+    display: none;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .catalog-filters select#catalogSort {
+    min-width: 0;
+    padding-right: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-secondary-actions {
+    grid-template-columns: 1fr;
+  }
+  .embla__container > .market-dish {
+    flex-basis: 224px;
+  }
+  .topbar {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .top-actions .quiet,
+  .more-menu > summary {
+    font-size: 11px;
+    padding: 6px 8px;
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none !important;
+  }
+  .dish-img,
+  .restaurant-card,
+  .market-dish {
+    transition: none !important;
+  }
+  .restaurant-card:hover .dish-img,
+  .market-dish:hover .dish-img,
+  .restaurant-card:hover,
+  .market-dish:hover {
+    transform: none !important;
+  }
+}

@@ -29,7 +29,7 @@ globalThis.TwiggyFeatures=(()=>{
         card.append(h.node("h3",order.order_id),h.node("p",order.status.replaceAll("_"," ")+" · "+new Date(order.created_at*1000).toLocaleString("en-IN")),h.node("p",order.cart.items.map(i=>`${i.quantity} × ${i.dish.name}`).join(", ")),h.node("strong",h.money(order.cart.total)),h.node("p","Delivered to: "+order.address));
         const buttons=h.node("div",undefined,"history-actions");
         buttons.append(action("Track","Track "+order.order_id,()=>{el("historyDialog").close();h.trackOrder(order.order_id)}),action("Reorder","Review a new order from "+order.order_id,()=>{el("historyDialog").close();return h.editCart({mode:"reorder",order_id:order.order_id},"Reorder "+order.order_id)}));
-        if(["PLACED","ACCEPTED"].includes(order.status))buttons.append(action("Cancel order","Cancel "+order.order_id,()=>cancel(order.order_id)));
+        if(["PLACED","ACCEPTED"].includes(order.status)){const cancelBtn=action("Cancel order","Cancel "+order.order_id,()=>cancel(order.order_id));cancelBtn.className="quiet action-cancel";buttons.append(cancelBtn)}
         card.append(buttons);el("orderHistory").append(card);
       }
     }catch(e){message(e.message)}
@@ -50,7 +50,7 @@ globalThis.TwiggyFeatures=(()=>{
   }
   async function resetChat(){
     if(h.isBusy())return;h.expirePreview();h.setBusy(true);
-    try{const data=await h.api("/api/session",null,"DELETE");el("messages").replaceChildren();h.bubble("assistant","New conversation started. Request-specific preferences reset; your cart and saved profile are kept. Earlier confirmations are invalid. Ask for a fresh review before ordering.");h.renderConstraints(data.constraints||null);h.renderContext?.(data.context||null);h.renderCart(data.cart,data.cart_analysis||null);h.renderChoices({choices:[]});review(null)}catch(e){h.bubble("assistant",e.message)}finally{h.setBusy(false)}
+    try{const data=await h.api("/api/session",null,"DELETE");el("messages").replaceChildren();h.bubble("assistant","New conversation started. Request-specific preferences reset; your cart and saved profile are kept. Earlier confirmations are invalid. Ask for a fresh review before ordering.");const quick=h.node("div",undefined,"prompt-grid");for(const [label,prompt] of [["Spicy under ₹300","Show spicy choices under 300 that arrive in 30 minutes"],["Keep it light","Show light lunch choices"],["Biryani to share","Show biryani choices for two"],["Dinner for 4","Dinner for 4 under 1200, one Jain, one peanut allergy, two like spicy"]]){const btn=h.node("button",label,"quiet");btn.type="button";btn.onclick=()=>h.send(prompt);quick.append(btn)}el("messages").append(quick);h.renderConstraints(data.constraints||null);h.renderContext?.(data.context||null);h.renderCart(data.cart,data.cart_analysis||null);h.renderChoices({choices:[]});review(null)}catch(e){h.bubble("assistant",e.message)}finally{h.setBusy(false)}
   }
   async function groupList(){
     const groups=await h.api("/api/groups");const selected=activeGroup?.id;el("groupSelect").replaceChildren();
@@ -105,10 +105,13 @@ globalThis.TwiggyFeatures=(()=>{
   function renderEvaluationCase(){
     const root=el("evaluationDetail");root.replaceChildren();
     const item=evaluationCases.find(c=>String(c.id)===el("evaluationCases").value);if(!item)return;
-    root.append(h.node("h4","Case "+item.id+": "+(item.success?"Passed":"Failed")),h.node("p",item.text),
+    const card=h.node("div",undefined,"eval-case-card"+(item.success?"":" is-failed"));
+    const heading=h.node("h4","Case "+item.id);
+    heading.append(h.node("span",item.success?"Passed":"Failed","eval-status-badge"));
+    card.append(heading,h.node("p",item.text),
       h.node("p",`${item.tool_calls} tool calls · ${item.latency_ms} ms · cart ${h.money(item.total)}`),
       h.node("p","Failures: "+(item.failures.join(", ")||"none")+". Recorded violations: "+(item.violations.join(", ")||"none")+"."));
-    const trace=h.node("details");trace.append(h.node("summary","Inspect scenario tool trace"),traceList(item.events));root.append(trace);
+    const trace=h.node("details");trace.append(h.node("summary","Inspect scenario tool trace"),traceList(item.events));card.append(trace);root.append(card);
   }
   async function dashboard(){
     el("moreMenu").open=false;

@@ -151,7 +151,13 @@ def home_sections(commerce,user,restaurants):
         if order.status!="CANCELLED":cuisines.update(item.dish.cuisine for item in order.cart.items)
     preferred=[d for d in pool if d["cuisine"] in cuisines]
     cap=min(300,commerce.profile(user).budget)
-    def ranked(items):return sorted(items,key=lambda d:(-d["rating"],d["eta_minutes"],d["price"],d["id"]))[:4]
+    used=set()
+    def ranked(items):
+        ordered=sorted(items,key=lambda d:(-d["rating"],d["eta_minutes"],d["price"],d["id"]))
+        fresh=[d for d in ordered if d["id"] not in used]
+        chosen=(fresh if len(fresh)>=4 else fresh+[d for d in ordered if d["id"] in used])[:4]
+        used.update(d["id"] for d in chosen)
+        return chosen
     sections=[{"title":"Inspired by your tastes" if preferred else "Picked for your food preferences",
                "subtitle":"Cuisines from your favourites and past orders, matched to your current food rules." if preferred else "Eligible menu picks based on your delivery city, diet and current food rules.",
                "dishes":ranked(preferred or pool)},
