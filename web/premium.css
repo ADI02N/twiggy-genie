@@ -350,17 +350,12 @@ dialog::-webkit-scrollbar-thumb,
   padding-right: 28px;
 }
 
-/* Fix #10: hide floating Genie pill on desktop home so it never overlaps cards */
+/* Keep floating Ask Genie button accessible on desktop home & menus */
 @media (min-width: 901px) {
-  .workspace:has(.marketplace[data-view="home"]) ~ .floating-assistant {
-    opacity: 0.94;
-    bottom: 18px;
-    right: 24px;
-    transform: translateX(0);
-    display: none;
-  }
-  .workspace:has(.marketplace[data-view="menu"]) ~ .floating-assistant {
+  .workspace ~ .floating-assistant {
     display: flex;
+    bottom: 20px;
+    right: max(368px, calc((100vw - 1460px) / 2 + 368px));
   }
 }
 
