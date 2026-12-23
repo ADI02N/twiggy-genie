@@ -339,6 +339,24 @@ globalThis.TwiggyCatalog=(()=>{
     if(cls==="food-photo"&&slug)photo.append(h.node("span","Illustrative","illustrative-badge"));
     return photo;
   }
+  const collectionDefs=[
+    {title:"Jain-friendly",sub:"Pure veg Jain picks",slug:"veg-thali",apply:()=>{clearFilters();advanced.diet="jain";filterLabels()}},
+    {title:"Under ₹150",sub:"Everyday pocket meals",slug:"dabeli",apply:()=>{clearFilters();el("catalogPrice").value="150";filterLabels()}},
+    {title:"Spicy lovers",sub:"Heat level 4–5",slug:"chettinad-chicken",apply:()=>{clearFilters();advanced.min_spice="4";filterLabels()}},
+    {title:"Sweet treats",sub:"Desserts to finish",slug:"rasmalai",apply:()=>{clearFilters();category="Desserts";renderCategories();filterLabels()}},
+  ];
+  function renderCollections(){
+    const root=el("catalogCollections");if(!root)return;
+    root.replaceChildren();
+    for(const col of collectionDefs){
+      const card=h.node("button",undefined,"collection-card");card.type="button";
+      const img=makeImage(col.slug,col.title);
+      const txt=h.node("span");txt.append(h.node("strong",col.title),h.node("small",col.sub));
+      card.append(img,txt);
+      card.onclick=async()=>{selected=null;route(null);col.apply();await load();showResults()};
+      root.append(card);
+    }
+  }
   function mountCarousel(root,label){
     if(typeof globalThis.EmblaCarousel!=="function"||!root||!root.children?.length)return;
     const parent=root.parentElement||root.parentNode||root.parent;
@@ -464,6 +482,8 @@ globalThis.TwiggyCatalog=(()=>{
     if(selected){
       const r=data.restaurant||selected;
       el("menuHeading").textContent=r.name;el("menuSubtitle").textContent=r.cuisine+" · "+r.city+" · ★ "+r.rating.toFixed(1);
+      if(el("breadcrumbCity"))el("breadcrumbCity").textContent=r.city;
+      if(el("breadcrumbRestaurant"))el("breadcrumbRestaurant").textContent=r.name;
       el("restaurantBanner").replaceChildren(art(r.cuisine,"food-photo",data.dishes[0]?.name||""));el("restaurantSave").replaceChildren(heart("restaurant",r));
       el("restaurantOpen").textContent=r.is_open===true?"Open for orders":r.is_open===false?"Closed for orders":"Availability checked at checkout";el("restaurantOpen").dataset.open=String(r.is_open);
       el("restaurantHours").textContent=r.open_hours?"Listed opening hours: "+r.open_hours+" (IST)":"Opening hours not listed";
@@ -535,7 +555,7 @@ globalThis.TwiggyCatalog=(()=>{
     for(const id of ["catalogQuery","catalogPrice","catalogEta","catalogRating"])el(id).value="";
   }
   function init(hooks){
-    h=hooks;renderCategories();renderQuickPills();
+    h=hooks;renderCategories();renderCollections();renderQuickPills();
     globalThis.addEventListener?.("keydown",event=>{
       const tag=(event.target?.tagName||"").toLowerCase();
       if((event.key==="/"&&!["input","textarea","select"].includes(tag))||((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k")){

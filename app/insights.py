@@ -222,9 +222,45 @@ def cart_analysis(commerce,uid,cart=None):
         "hard_budget":hard_budget,
         "default_budget":default_budget,
         "conflicts":conflicts,
+        "budget_fix":_budget_fix(cart,hard_budget),
         "pairings":_cart_pairings(commerce,profile,policy,cart,conflicts),
         "valid":len(conflicts)==0,
     }
+
+
+def _budget_fix(cart,hard_budget):
+    """Suggest one minimal deterministic quantity reduction/removal to reduce an over-budget cart."""
+    if not hard_budget or not hard_budget["over"] or not cart["items"]:
+        return None
+    overage=hard_budget["overage"]
+    # Prefer the smallest single-item quantity reduction that covers the overage.
+    best=None
+    for item in cart["items"]:
+        price=item["dish"]["price"]
+        qty=item["quantity"]
+        if price<=0:
+            continue
+        drop=(overage+price-1)//price
+        if drop<=qty:
+            new_qty=qty-drop
+            saved=drop*price
+            candidate={
+                "dish_id":item["dish"]["id"],
+                "name":item["dish"]["name"],
+                "from_qty":qty,
+                "to_qty":new_qty,
+                "mode":"remove" if new_qty==0 else "set",
+                "proposed_total":cart["total"]-saved,
+                "target":hard_budget["limit"],
+                "label":(
+                    f"Remove {item['dish']['name']} → Cart ₹{cart['total']-saved:,}"
+                    if new_qty==0 else
+                    f"Reduce {item['dish']['name']} to {new_qty} → Cart ₹{cart['total']-saved:,}"
+                ),
+            }
+            if best is None or saved<=(cart["total"]-best["proposed_total"]):
+                best=candidate
+    return best
 
 
 def _cart_pairings(commerce,profile,policy,cart,conflicts):

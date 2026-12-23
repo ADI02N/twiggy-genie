@@ -191,6 +191,7 @@ function renderCart(cart,analysis=null){
   $("mobileCartSummary").textContent="Your meal · "+count+(count===1?" item":" items");
   $("mobileCartTotal").textContent=money(cart.total);
   $("total").textContent=money(cart.total);$("eta").textContent=cart.items.length?cart.eta_minutes+" min":"—";
+  if($("billItemTotal"))$("billItemTotal").textContent=money(cart.total);
   const etaNote=$("cartEtaNote");
   if(etaNote){etaNote.hidden=!cart.items.length;etaNote.textContent=analysis?.eta_note||"Longest restaurant estimate (simulated, straight-line travel)."}
   const budgetBar=$("cartBudgetBar");
@@ -222,6 +223,10 @@ function renderCart(cart,analysis=null){
       for(const rep of conflict.replacements||[]){
         const label=(conflict.type==="budget"?"Swap "+rep.replace_dish_name+" → ":"Replace with ")+rep.name+" ("+money(rep.price)+", cart "+money(rep.proposed_total)+")";
         card.append(orderButton(label,"Replace "+rep.replace_dish_name+" with "+rep.name,()=>editCart({mode:"replace",dish_id:rep.id,replace_dish_id:rep.replace_dish_id,quantity:rep.quantity},"Replace "+rep.replace_dish_name+" with "+rep.name),false,"cart-replace-btn"));
+      }
+      if(conflict.type==="budget"&&analysis?.budget_fix){
+        const bf=analysis.budget_fix;
+        card.append(orderButton("Fit in "+money(bf.target)+": "+bf.label,"Fit cart in "+money(bf.target)+": "+bf.label,()=>editCart({dish_id:bf.dish_id,quantity:bf.to_qty,mode:bf.mode},bf.label),false,"budget-fix-btn"));
       }
       conflictBox.append(card);
     }

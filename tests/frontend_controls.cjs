@@ -769,3 +769,35 @@ test('Group Genie split-bill copy button reveals plain-text summary when clipboa
   await copyBtn.onclick();
   assert.ok(card.textContent.includes('Person 1 (Jain): Jeera Rice — ₹180'));
 });
+
+test('curated collections apply optional filters and keep breadcrumbs updated on menu view',async()=>{
+  const h=harness();
+  const sweet=h.elements.get('catalogCollections').querySelectorAll('button').find(b=>b.textContent.includes('Sweet treats'));
+  assert.ok(sweet);
+  h.responses.push({body:discovery()});
+  await sweet.onclick();
+  assert.ok(h.requests[0].url.includes('cuisine=Desserts'));
+  h.responses.push({body:discovery([],[dish],{...restaurant,is_open:true,open_hours:'10:00-23:00'})});
+  await h.elements.get('catalogRestaurants').querySelectorAll('button')[0].onclick().catch(()=>{});
+  assert.equal(h.elements.get('breadcrumbCity').textContent,'Pune');
+  assert.equal(h.elements.get('breadcrumbRestaurant').textContent,'Test Kitchen');
+  h.context.renderCart(cart(1));
+  assert.equal(h.elements.get('billItemTotal').textContent,'₹150');
+});
+
+test('budget_fix button renders in cart conflicts and routes minimal reduction through shared controller',async()=>{
+  const h=harness();
+  const analysis={
+    valid:false,total:300,eta_minutes:22,
+    groups:[{restaurant_id:'R1',restaurant_name:'Test Kitchen',subtotal:300,eta_minutes:22,is_open:true,items:['D1']}],
+    hard_budget:{limit:200,remaining:0,overage:100,over:true},
+    conflicts:[{type:'budget',scope:'cart',dish_id:null,dish_name:null,message:'Over limit.',replacements:[]}],
+    budget_fix:{dish_id:'D1',name:'Masala dosa',from_qty:2,to_qty:1,mode:'set',proposed_total:150,target:200,label:'Reduce Masala dosa to 1 → Cart ₹150'},
+  };
+  h.context.renderCart(cart(2),analysis);
+  const fixBtn=h.elements.get('cartConflicts').querySelectorAll('button').find(b=>b.textContent.includes('Fit in ₹200'));
+  assert.ok(fixBtn);
+  h.responses.push({body:result(1,'preview')});
+  await fixBtn.onclick();
+  assert.deepEqual(JSON.parse(h.requests[0].body),{dish_id:'D1',quantity:1,mode:'set'});
+});

@@ -73,3 +73,19 @@ def test_hours_status_computes_honest_ist_schedule(env):
     r = next(r for r in commerce.restaurants.values() if r["city"] == "Bengaluru" and r["is_open"])
     data = c.get("/api/discovery", params={"restaurant_id": r["id"]}, headers=h).json()
     assert "hours_status" in data["restaurant"] and data["restaurant"]["hours_status"]
+
+
+def test_budget_fix_suggests_minimal_reduction_under_hard_limit(env):
+    c, h, token, commerce = env
+    uid = commerce.auth(token)
+    r = next(r for r in commerce.restaurants.values() if r["city"] == "Bengaluru" and r["is_open"])
+    d = next(d for d in commerce.by_restaurant[r["id"]] if not commerce.unsafe(d, commerce.profile(uid)))
+    commerce.change_cart(uid, d["id"], 2, "add")
+    st = commerce.chat_state(uid)
+    st["max_total"] = d["price"]
+    commerce.chat_state(uid, st)
+    analysis = c.get("/api/cart/summary", headers=h).json()["cart_analysis"]
+    assert analysis["hard_budget"]["over"] is True
+    fix = analysis["budget_fix"]
+    assert fix is not None and fix["dish_id"] == d["id"] and fix["to_qty"] == 1
+    assert fix["proposed_total"] == d["price"] and fix["mode"] == "set"
