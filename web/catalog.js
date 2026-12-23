@@ -245,7 +245,7 @@ globalThis.TwiggyCatalog=(()=>{
     "Street Food":"cat-street-food","Seafood":"prawn-curry"
   };
   const categories=[["All food","","cat-all-food"],["Biryani","Biryani","veg-dum-biryani"],["South Indian","South Indian","masala-dosa"],["North Indian","North Indian","paneer-butter-masala"],["Chinese","Chinese","veg-hakka-noodles"],["Healthy","Healthy","quinoa-salad"],["Desserts","Desserts","gulab-jamun"],["Street Food","Street Food","cat-street-food"]];
-  let advanced={diet:"",min_spice:"",max_spice:"",allergens:[]};
+  let advanced={diet:"",veg_type:"",min_spice:"",max_spice:"",allergens:[]};
   const filterFields=[["customPrice","catalogPrice","max_price",0,100000],["customEta","catalogEta","max_eta_minutes",1,1440],["customRating","catalogRating","min_rating",0,5]];
   function withTransition(fn){
     if(typeof document?.startViewTransition==="function"&&globalThis.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches){
@@ -254,7 +254,8 @@ globalThis.TwiggyCatalog=(()=>{
     return fn();
   }
   const quickPillDefs=[
-    {id:"veg",label:"Pure Veg",isOn:()=>advanced.diet==="veg",toggle:()=>{advanced.diet=advanced.diet==="veg"?"":"veg"}},
+    {id:"veg",label:"Pure Veg",isOn:()=>advanced.diet==="veg",toggle:()=>{advanced.diet=advanced.diet==="veg"?"":"veg";if(advanced.diet==="veg")advanced.veg_type=""}},
+    {id:"nonveg",label:"Non-veg",isOn:()=>advanced.veg_type==="nonveg",toggle:()=>{advanced.veg_type=advanced.veg_type==="nonveg"?"":"nonveg";if(advanced.veg_type==="nonveg")advanced.diet=""}},
     {id:"jain",label:"Jain",isOn:()=>advanced.diet==="jain",toggle:()=>{advanced.diet=advanced.diet==="jain"?"":"jain"}},
     {id:"fast",label:"Fast ≤ 25 min",isOn:()=>el("catalogEta").value==="25",toggle:()=>{const sel=el("catalogEta");if(sel.value==="25"){sel.value="";return}if(![...sel.querySelectorAll("option")].some(o=>o.value==="25")){const opt=h.node("option","Within 25 min");opt.value="25";opt.dataset.custom="true";sel.append(opt)}sel.value="25"}},
     {id:"cheap",label:"Under ₹150",isOn:()=>el("catalogPrice").value==="150",toggle:()=>{el("catalogPrice").value=el("catalogPrice").value==="150"?"":"150"}},
@@ -278,6 +279,7 @@ globalThis.TwiggyCatalog=(()=>{
     if(el("catalogEta").value)labels.push("ETA ≤ "+el("catalogEta").value+" min");
     if(el("catalogRating").value)labels.push("Rating ≥ "+el("catalogRating").value);
     if(advanced.diet)labels.push(({veg:"Vegetarian",nonveg:"Any diet (saved rules apply)",jain:"Jain",eggetarian:"Eggetarian"})[advanced.diet]);
+    if(advanced.veg_type)labels.push(({veg:"Veg dishes",egg:"Contains egg",nonveg:"Non-veg (saved rules apply)"})[advanced.veg_type]);
     if(advanced.min_spice||advanced.max_spice)labels.push("Spice "+(advanced.min_spice||1)+"–"+(advanced.max_spice||5));
     for(const a of advanced.allergens)labels.push("Exclude "+a.replaceAll("_"," "));
     el("filterTags").replaceChildren(...labels.map(label=>h.node("span",label,"filter-tag")));
@@ -291,7 +293,7 @@ globalThis.TwiggyCatalog=(()=>{
     el("filterError").textContent="";if(!el("filterDialog").open)el("filterDialog").showModal();
   }
   function clearFilters(){
-    category="";advanced={diet:"",min_spice:"",max_spice:"",allergens:[]};
+    category="";advanced={diet:"",veg_type:"",min_spice:"",max_spice:"",allergens:[]};
     for(const id of ["catalogQuery","catalogPrice","catalogEta","catalogRating"])el(id).value="";
     for(const id of ["customPrice","customEta","customRating","customDiet","customMinSpice","customMaxSpice"])el(id).value="";
     el("filterAllergens").querySelectorAll("input").forEach(input=>input.checked=false);
@@ -401,7 +403,7 @@ globalThis.TwiggyCatalog=(()=>{
     const value=el("catalogQuery").value?.trim();if(value&&!selected)params.set("query",value);
     if(category&&!selected)params.set("cuisine",category);
     for(const [id,key] of [["catalogPrice","max_price"],["catalogEta","max_eta_minutes"],["catalogRating","min_rating"]])if(el(id).value)params.set(key,el(id).value);
-    for(const key of ["diet","min_spice","max_spice"])if(advanced[key])params.set(key,advanced[key]);
+    for(const key of ["diet","veg_type","min_spice","max_spice"])if(advanced[key])params.set(key,advanced[key]);
     if(advanced.allergens.length)params.set("allergens",advanced.allergens.join(","));
     if(selected)params.set("restaurant_id",selected.id);
     return params.toString();

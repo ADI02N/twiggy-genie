@@ -93,6 +93,7 @@ class SearchFilters(BaseModel):
     query: str = Field(default="",max_length=200)
     cuisine: str | None = Field(default=None,max_length=100)
     diet: Diet | None = None
+    veg_type: Literal["veg", "egg", "nonveg"] | None = None
     city: str | None = None
     restaurant_name: str | None = Field(default=None,max_length=100)
     veg: bool | None = None
@@ -339,7 +340,7 @@ class Commerce:
 
     def search(self, uid, query="", cuisine=None, diet=None, veg=None, max_price=None,
                min_rating=None, max_eta_minutes=None, min_spice=None, max_spice=None,
-               allergens=None, city=None, restaurant_name=None, limit=10):
+               allergens=None, city=None, restaurant_name=None, limit=10, veg_type=None):
         p = self.profile(uid)
         if city and normalized(city) != normalized(p.city):
             raise Problem("Search city must match your delivery profile")
@@ -360,6 +361,8 @@ class Commerce:
             matches = []
             for raw in self.by_restaurant[r["id"]]:
                 if self.unsafe(raw, p, excluded, diet):
+                    continue
+                if veg_type and raw["veg_type"] != veg_type:
                     continue
                 d = self.dish(raw, p)
                 if q and not all(w in normalized(d.name+" "+r["name"]+" "+r["cuisine"]) for w in q.split()):
@@ -391,6 +394,8 @@ class Commerce:
         results=[]
         for raw in self.by_restaurant[restaurant_id]:
             if self.unsafe(raw,p,parsed.allergens or [],"veg" if parsed.veg else parsed.diet):
+                continue
+            if parsed.veg_type and raw["veg_type"] != parsed.veg_type:
                 continue
             d=self.dish(raw,p)
             if any(value is not None and actual>value for actual,value in ((d.price,parsed.max_price),(d.eta_minutes,parsed.max_eta_minutes),(d.spice_level,parsed.max_spice))):

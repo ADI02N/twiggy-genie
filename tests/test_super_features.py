@@ -89,3 +89,15 @@ def test_budget_fix_suggests_minimal_reduction_under_hard_limit(env):
     fix = analysis["budget_fix"]
     assert fix is not None and fix["dish_id"] == d["id"] and fix["to_qty"] == 1
     assert fix["proposed_total"] == d["price"] and fix["mode"] == "set"
+
+
+def test_veg_type_filter_never_overrides_saved_diet(env):
+    c, h, _, _ = env
+    # Saved profile is Vegetarian -> filtering veg_type=nonveg MUST return zero dishes.
+    veg_try = c.get("/api/discovery", params={"veg_type": "nonveg"}, headers=h).json()
+    assert veg_try["restaurants"] == [] and veg_try["dishes"] == []
+
+    # A Non-vegetarian user gets only genuine non-veg dishes.
+    nv_token = c.post("/api/eval/token", json={"city": "Bengaluru", "diet": "nonveg"}).json()["token"]
+    nv_res = c.get("/api/discovery", params={"veg_type": "nonveg"}, headers={"Authorization": "Bearer " + nv_token}).json()
+    assert nv_res["dishes"] and all(d["veg_type"] == "nonveg" for d in nv_res["dishes"])
