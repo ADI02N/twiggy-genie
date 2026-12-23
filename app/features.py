@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from . import groups, insights, browse
+from . import groups, group_genie, insights, browse
 from .commerce import Problem
 
 
@@ -178,8 +178,29 @@ def routes(commerce,get_genie,get_locks):
         data=await body(request,GroupItem)
         return JSONResponse(groups.change_item(commerce,user,request.path_params["group_id"],data.dish_id,data.quantity))
 
+    async def group_plan_apply(request):
+        token=request.headers.get("Authorization","")
+        if not token.startswith("Bearer "):
+            raise Problem("Bearer token required","unauthorized",401)
+        raw_token=token[7:]
+        user=commerce.auth(raw_token)
+        lock=get_locks().setdefault(user,asyncio.Lock())
+        async with lock:
+            state=commerce.chat_state(user)
+            plan=state.get("group_plan")
+            if not plan or not plan.get("possible"):
+                raise Problem("No active Group Genie plan found. Ask Genie to plan your group meal first.","not_found",404)
+            draft=group_genie.create_draft_from_plan(commerce,user,plan)
+            state.pop("group_plan",None)
+            commerce.chat_state(user,state)
+            from .agent import CartEdit
+            result=await get_genie().turn(raw_token,"",edit=CartEdit(mode="group",group_id=draft["id"]))
+            result["group_id"]=draft["id"]
+            return JSONResponse(result,headers={"Cache-Control":"no-store"})
+
     return [Route("/api/discovery",discovery),Route("/api/assistant/context",assistant_context,methods=["POST"]),Route("/api/cart/summary",cart_summary),Route("/api/compare",comparison),Route("/api/addresses",addresses,methods=["GET","POST"]),Route("/api/addresses/{address_id}/select",addresses,methods=["POST"]),Route("/api/addresses/{address_id}",addresses,methods=["PUT","DELETE"]),Route("/api/search/suggestions",suggestions),Route("/api/search/recent",recents,methods=["GET","POST","DELETE"]),Route("/api/favourites",favourites,methods=["GET","PUT"]),Route("/api/dashboard",dashboard),Route("/api/session",session,methods=["GET","DELETE"]),Route("/api/auth/logout",logout,methods=["POST"]),
         Route("/api/orders",history),Route("/api/groups",group_list,methods=["GET","POST"]),
+        Route("/api/groups/plan/apply",group_plan_apply,methods=["POST"]),
         Route("/api/groups/join",group_join,methods=["POST"]),
         Route("/api/groups/{group_id}/items",group_item,methods=["POST"]),
         Route("/api/groups/{group_id}",group_detail,methods=["GET","DELETE"])]

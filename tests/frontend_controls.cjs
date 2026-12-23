@@ -667,3 +667,26 @@ test('grouped cart renders restaurant subtotals, budget bar, conflicts, safe rep
   await h.elements.get('cartConflicts').querySelectorAll('button').find(b=>b.textContent.includes('Plain Idli')).onclick();
   assert.deepEqual(JSON.parse(h.requests[0].body),{mode:'replace',dish_id:'D3',replace_dish_id:'D2',quantity:1});
 });
+
+test('Group Genie plan card renders seats/reasons literally and applies only on explicit click',async()=>{
+  const h=harness();
+  const plan={
+    possible:true,headcount:2,budget:600,total:420,eta_minutes:24,restaurant_name:'<b>Spice House</b>',
+    assignments:[
+      {seat:1,label:'Jain',name:'Jeera Rice',price:180,allergens:[],reasons:['Jain-friendly vegetarian','Spice 1/5']},
+      {seat:2,label:'No peanut',name:'Masala Dosa',price:240,allergens:['dairy'],reasons:['No listed peanut','Spice 3/5']},
+    ],
+  };
+  h.context.applyResult({action:'group_plan',message:'Review plan.',cart:cart(0),choices:[],group_plan:plan});
+  const card=h.elements.get('groupPlanCard');
+  assert.ok(card);
+  assert.ok(card.textContent.includes('<b>Spice House</b>'));
+  assert.equal(card.querySelectorAll('b').length,0);
+  assert.ok(card.textContent.includes('Person 1 (Jain)'));
+  assert.ok(card.textContent.includes('₹420 of ₹600'));
+  assert.equal(h.requests.length,0);
+  h.responses.push({body:{...result(2,'preview'),group_id:'G99'}});
+  await card.querySelectorAll('button').find(b=>b.textContent==='Add group plan to cart').onclick();
+  assert.equal(h.requests[0].url,'/api/groups/plan/apply');
+  assert.equal(h.requests[0].method,'POST');
+});

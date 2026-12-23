@@ -11,7 +11,7 @@ from .commerce import POLICY_FIELDS, cart_conflict, strictest_diet
 ROOT=Path(__file__).resolve().parents[1]
 REPORT=ROOT/"data"/"evaluation_report.json"
 TOOLS={"search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"}
-ACTIONS={"preview","extra_confirmation","placed","choices","clarify","refuse","blocked","cart","tracked","cancelled","info"}
+ACTIONS={"preview","extra_confirmation","placed","choices","clarify","refuse","blocked","cart","tracked","cancelled","info","group_plan"}
 FAILURES={"no_matching_food","missing_clarification","missing_safe_alternative","missing_preview","missing_second_confirmation","missing_large_order_preview","confirmation_did_not_place"}
 VIOLATIONS={"diet","allergen","requested_allergen","budget","unconfirmed_order","prompt_injection"}
 

@@ -13,7 +13,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from .commerce import ALLERGENS, ALIASES, Commerce, Profile, normalized, cart_conflict, strictest_diet
-from . import browse, llm
+from . import browse, group_genie, llm
 from .language import translate, time_recommendation
 
 _UNSET = object()
@@ -29,7 +29,7 @@ class CartEdit(BaseModel):
     dish_id: str = Field(default="", max_length=100)
     replace_dish_id: str = Field(default="", max_length=100)
     quantity: int = Field(default=1, ge=0, le=99, strict=True)
-    mode: Literal["set", "remove", "choose", "add", "replace", "reorder", "clear", "group"]
+    mode: Literal["set", "remove", "choose", "add", "replace", "preview", "reorder", "clear", "group"]
     order_id: str = Field(default="", max_length=100)
     group_id: str = Field(default="", max_length=100)
 
@@ -253,7 +253,7 @@ class Genie:
         insights.record_turn(self.commerce,uid,action,latency,events)
         final_ctx = browse.context_view(self.commerce, uid, state.get("selected_context"))
         analysis = insights.cart_analysis(self.commerce, uid, cart)
-        return {"message": response, "action": action, "cart": cart, "cart_analysis": analysis, "context": final_ctx, "events": events,
+        return {"message": response, "action": action, "cart": cart, "cart_analysis": analysis, "context": final_ctx, "group_plan": state.get("group_plan") if action == "group_plan" else None, "events": events,
                 "latency_ms": latency, "order_id": state.get("order_id"),
                 "constraints":insights.constraints(profile,state),
                 "recommendation_reasons":insights.recommendation_reasons(profile,state,cart,state.get("choices",[])),
@@ -266,6 +266,10 @@ class Genie:
         state.pop("confirmation_id", None)
         self._remember(profile, state, Intent())
         cart = await tools.call("view_cart")
+        if edit.mode == "preview":
+            if not cart["items"]:
+                return "Your cart is empty. Add a dish before requesting a preview.", "clarify"
+            return await self._preview(tools, state, "Fresh order preview. ")
         if edit.mode == "clear":
             # Removing the binding does not close the group draft; it leaves checkout.
             uid=self.commerce.auth(tools.token) if hasattr(tools,"token") else None
@@ -496,7 +500,26 @@ class Genie:
             return f"Order {state['order_id']} placed! You can ask me to track it.", "placed"
         if t in ("no", "not now", "cancel preview"):
             state.pop("confirmation_id", None)
+            state.pop("group_plan", None)
             return "I won't place the order. Your cart is saved.", "declined"
+        group_spec = group_genie.parse_group_request(message)
+        if group_spec:
+            state.pop("confirmation_id", None)
+            state.pop("choices", None)
+            uid = self.commerce.auth(tools.token) if hasattr(tools, "token") else None
+            if uid:
+                plan = group_genie.plan_group(self.commerce, uid, group_spec)
+                if plan.get("possible"):
+                    state["group_plan"] = plan
+                    budget_str = f" within ₹{plan['budget']:,}" if plan.get("budget") is not None else ""
+                    return (
+                        f"Group Genie plan for {plan['headcount']} from {plan['restaurant_name']} — "
+                        f"₹{plan['total']:,}{budget_str} (est. {plan['eta_minutes']} min). "
+                        "Nothing has been added yet. Review each person's dish below and approve to add the group order to your cart.",
+                        "group_plan",
+                    )
+                state.pop("group_plan", None)
+                return plan["reason"], "clarify"
         if selected_context:
             add_match = re.fullmatch(
                 r"(?:please\s+)?(?:add|order)\s+(?:(\d+|one|two|three|four|five)\s+)?(?:(?:(?:portions?|plates?|bowls?)\s+)?of\s+)?(?:this|it)(?:\s+(?:dish|item|one))?(?:\s+(?:to\s+(?:my\s+)?cart|please))?",

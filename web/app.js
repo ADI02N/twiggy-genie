@@ -114,6 +114,7 @@ function sessionExpired(){
   sessionStorage.removeItem("twiggy_token");token=null;profile=null;mayConfirm=false;trackingController?.abort();currentOrder=null;
   features?.reset();renderContext(null);renderConstraints(null);$("messages").replaceChildren();renderChoices({choices:[]});renderCart({items:[],total:0,eta_minutes:0},null);
   $("tracking").hidden=true;$("tracking").dataset.stage="";$("tracking").dataset.motion="running";$("progress").replaceChildren();$("orderId").textContent="";$("trackingStatus").textContent="";$("trackingDescription").textContent="";
+  $("cartPanel").dataset.trackingOnly="false";
   $("pauseMotion").textContent="Pause animation";$("pauseMotion").setAttribute("aria-pressed","false");
   $("location").textContent="Choose delivery city";$("dietPill").textContent="Select your diet";$("allergyPill").textContent="Allergens";$("budgetPill").textContent="Budget";
   showAccount("login");$("accountError").textContent="Your session expired. Log in again to restore your account.";
@@ -267,6 +268,8 @@ function renderCart(cart,analysis=null){
   else if(cart.items.length&&!mayConfirm)$("cartNote").textContent="Review your meal or ask Genie for a fresh preview before confirming.";
   else if(!cart.items.length)$("cartNote").textContent="Choose a dish to start. Review your meal before confirming.";
   $("confirm").disabled=!mayConfirm||busy||!cart.items.length||(analysis?analysis.valid===false:false);
+  const refreshBtn=$("refreshPreview");if(refreshBtn)refreshBtn.hidden=!cart.items.length||mayConfirm||busy||(analysis?analysis.valid===false:false);
+  $("cartPanel").dataset.trackingOnly=String(!cart.items.length&&!$("tracking").hidden);
 }
 function renderChoices(result){
   $("dishChoices")?.remove();lastChoices=result.choices||[];choiceReplaceId=result.choice_replace_id||null;
@@ -310,15 +313,46 @@ function renderConstraints(snapshot){
   for(const label of labels.filter(Boolean))$("constraintChips").append(node("span",label,"constraint-chip"));
   $("constraintNote").textContent="Saved default budget: "+money(snapshot.saved.budget)+" (preference). "+(p.max_total!=null?"Your current cart limit is enforced separately.":"No explicit request budget is set.");
 }
+function renderGroupPlan(plan){
+  $("groupPlanCard")?.remove();
+  if(!plan||!plan.possible||!Array.isArray(plan.assignments))return;
+  const card=node("section",undefined,"group-plan-card");card.id="groupPlanCard";
+  card.setAttribute("aria-label","Group Genie meal plan");
+  card.append(node("h3","Group Genie plan · "+plan.headcount+" people"));
+  const meta=[plan.restaurant_name,money(plan.total)+(plan.budget!=null?" of "+money(plan.budget):"")+" total","Est. "+plan.eta_minutes+" min"];
+  card.append(node("p",meta.join(" · "),"group-plan-meta"));
+  const list=node("div",undefined,"group-plan-list");
+  for(const seat of plan.assignments){
+    const row=node("div",undefined,"group-plan-row");
+    row.append(node("strong","Person "+seat.seat+" ("+seat.label+"): "+seat.name+" · "+money(seat.price)));
+    const aText=seat.allergens?.length?"Listed allergens: "+seat.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"No listed allergens";
+    row.append(node("small",(seat.reasons||[]).join(" · ")+" · "+aText));
+    list.append(row);
+  }
+  const actions=node("div",undefined,"group-plan-actions");
+  const apply=orderButton("Add group plan to cart","Add Group Genie plan to cart",async()=>{
+    if(busy)return;mayConfirm=false;setBusy(true);
+    try{
+      const result=await api("/api/groups/plan/apply",{},"POST");
+      $("groupPlanCard")?.remove();bubble("assistant",result.message);applyResult(result);
+    }catch(e){bubble("assistant",e.message)}
+    finally{setBusy(false);scroll(true)}
+  },false,"primary");
+  const dismiss=node("button","Dismiss plan","quiet");dismiss.type="button";dismiss.onclick=()=>card.remove();
+  actions.append(apply,dismiss);
+  card.append(list,node("small","Selected deterministically from one open restaurant. Nothing is added until you approve. Kitchen cross-contact is not verified."),actions);
+  $("messages").append(card);
+}
 function applyResult(result){
   features?.onResult(result);
   renderConstraints(result.constraints||null);
   if("context" in result)renderContext(result.context);
   renderInterpreter(result.interpreter);
   mayConfirm=["preview","extra_confirmation"].includes(result.action);renderCart(result.cart,result.cart_analysis||null);renderChoices(result);
+  renderGroupPlan(result.group_plan||null);
   $("confirm").firstChild.textContent=result.action==="extra_confirmation"?"Confirm again ":"Confirm order ";
   $("cartNote").textContent=result.action==="blocked"||result.action==="refuse"||result.action==="clarify"?result.message:
-    result.action==="placed"?"Your simulated order is placed. Follow its progress above.":result.action==="info"?"Answered from catalogue details. Nothing was added or ordered.":"Review the updated cart. Your order is placed only after you confirm.";
+    result.action==="placed"?"Your simulated order is placed. Follow its progress above.":result.action==="info"?"Answered from catalogue details. Nothing was added or ordered.":result.action==="group_plan"?"Review the Group Genie plan in chat before adding it to your cart.":"Review the updated cart. Your order is placed only after you confirm.";
   if(result.order_id&&result.order_id!==currentOrder){currentOrder=result.order_id;track(currentOrder,true)}
   catalog?.onResult(result);
 }
@@ -392,6 +426,7 @@ $("pauseMotion").onclick=()=>{const paused=$("tracking").dataset.motion!=="pause
 async function track(orderId,reveal=false){
   if(reveal)openMobileCart();
   trackingController?.abort();const controller=new AbortController();trackingController=controller;$("tracking").hidden=false;$("orderId").textContent=orderId;
+  $("cartPanel").dataset.trackingOnly=String(!lastCart.items.length);
   $("tracking").dataset.stage="";$("trackingStatus").textContent="Connecting to your order…";$("trackingDescription").textContent="";$("progress").replaceChildren();
   try {
     const response=await fetch("/api/orders/"+encodeURIComponent(orderId)+"/events",{headers:{Authorization:"Bearer "+token},signal:controller.signal});
@@ -403,7 +438,9 @@ async function track(orderId,reveal=false){
 $("chatForm").onsubmit=e=>{e.preventDefault();send($("messageInput").value)};
 $("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(e.target.value)}});
 document.querySelectorAll("[data-prompt]").forEach(el=>el.onclick=()=>send(el.dataset.prompt));
-$("confirm").onclick=()=>send("yes");$("trackingNav").onclick=()=>{if(currentOrder)return track(currentOrder,true);openAssistant();return send("track order")};
+$("confirm").onclick=()=>send("yes");
+if($("refreshPreview"))$("refreshPreview").onclick=()=>editCart({mode:"preview"},"Refresh order preview");
+$("trackingNav").onclick=()=>{if(currentOrder)return track(currentOrder,true);openAssistant();return send("track order")};
 $("clearChat").onclick=()=>{if(!busy){$("messages").replaceChildren();bubble("assistant","What would you like to eat? Your current cart is saved.")}};
 features?.init({$,node,money,api,send,editCart,setBusy,orderButton,renderCart,renderChoices,renderConstraints,renderContext,bubble,scroll,showAccount,
   isBusy:()=>busy,hasToken:()=>Boolean(token),expirePreview:()=>{mayConfirm=false;$("confirm").disabled=true},
@@ -412,3 +449,10 @@ catalog?.init({$,node,money,api,editCart,orderButton,showAccount,askAbout,openAs
 addresses?.init({$,node,money,api,orderButton,showAccount,setBusy,refresh,isBusy:()=>busy,hasToken:()=>Boolean(token),profile:()=>profile||{},
   invalidate:()=>{mayConfirm=false;$("confirm").disabled=true;features?.review(null);renderChoices({choices:[]});catalog?.deliveryChanged(true)}});
 if(token){refresh().catch(()=>{sessionStorage.removeItem("twiggy_token");token=null;showAccount("signup")})}else showAccount("demo");
+// Progressive AutoAnimate enhancement (only in browsers with native dynamic import & reduced-motion respected).
+if(globalThis.document&&globalThis.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches){
+  import("/static/assets/vendor/auto-animate.js").then(mod=>{
+    const aa=mod.default||mod.autoAnimate;
+    if(typeof aa==="function"){for(const id of ["cartItems","filterTags","catalogRestaurants"]){const target=$(id);if(target)aa(target,{duration:180})}}
+  }).catch(()=>{});
+}
