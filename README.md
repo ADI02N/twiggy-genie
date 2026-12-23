@@ -1,5 +1,33 @@
 # Twiggy Genie
 
+## Live Deployment & Quick Verification
+
+- **Live Website:** https://twiggy-genie-3rhu.onrender.com
+- **MCP Server (Streamable HTTP):** `https://twiggy-genie-3rhu.onrender.com/mcp`
+- **Repository:** https://github.com/ADI02N/twiggy-genie (`master`)
+- **Health Check:** `GET /health` → `{"status":"ok","restaurants":120,"dishes":3000}`
+- **8 Verified MCP Tools:** `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
+
+```powershell
+# Verify eval-token endpoint on the live deployment
+$body = @{diet="veg"; allergens=@("peanut"); city="Pune"; budget=500} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri https://twiggy-genie-3rhu.onrender.com/api/eval/token -ContentType "application/json" -Body $body
+
+# Verify all 8 MCP tools end-to-end
+python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
+```
+
+| Metric | Latest Verified Result |
+|---|---|
+| Practice eval (`evaluate.py`) | **38/40** task success, **0** constraint violations, **6.35** avg tool calls, **195.43 ms** mean latency *(deterministic mode)* |
+| Known honest eval limits | Cases **20 & 34** (`"a dessert under 150"`) return `no_matching_food` with `0` violations and clarify safely rather than violating rules |
+| Tests | **142 backend tests** (`python test_runner.py`) & **63 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
+| Persistence (stateless free host) | Optional **Turso / libSQL** Hrana v2 HTTP adapter (`app/turso.py`, zero extra deps); local SQLite remains the default when unset |
+| Live MCP deployment fix | Added `RENDER_EXTERNAL_HOSTNAME` + `hostname:*` handling in `app/mcp_server.py` (resolved Render `421 Misdirected Request` while keeping DNS-rebinding protection enabled) |
+| Bonus features | Shareable `?join=CODE` group-order link, Web Speech voice mic & read-aloud, Hinglish phrasing, time-based suggestions |
+
+---
+
 **Continuing with another AI? Start with [AI_HANDOFF.md](AI_HANDOFF.md)** for the complete feature inventory, requirements, safeguards, code map, verification evidence and remaining work.
 
 An original food marketplace with restaurant discovery, direct menu ordering, a conversational assistant and authenticated Streamable HTTP MCP tools. It is seeded from the India AI Open Round 2 challenge data; orders and delivery are simulated.
