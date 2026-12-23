@@ -205,13 +205,13 @@ For rendered checks use an isolated demo account/tab, preserving the user's exis
 
 | Evidence | Last recorded result |
 |---|---|
-| Backend suite | **135 passed** after the Swiggy/Zomato UX upgrades (incl. 3 new tests in `tests/test_super_features.py`, 5 in `tests/test_group_genie.py`, 6 in `tests/test_improvements.py`) |
-| Node UI suite | **55 passed** after inline stepper, quick pill, and cart pairing tests |
-| JS syntax + real local TCP official MCP smoke | Passed against isolated server (`http://127.0.0.1:8014`); eight tools discovered, order placed/tracked |
-| Latest completed deterministic practice snapshot | **38/40**, **0 recorded constraint violations**, **6.35 average tool calls**, **275.33 ms mean latency** (updated in `eval_results_marketplace.json` and `data/evaluation_report.json`), no provider calls |
+| Backend suite | **139 passed** after Tasks 1–6 on `feat/header-and-tasks` (incl. `test_group_link.py`, `test_super_features.py`, `test_group_genie.py`, `test_improvements.py`) |
+| Node UI suite | **63 passed** after header redesign, `?join=CODE`, GPS, Order again, variant/ETA, split-bill, budget fix, and 25-min filter tests |
+| JS syntax + real local TCP official MCP smoke | Passed against live server (`http://127.0.0.1:8001`); eight tools discovered, order placed/tracked (`TG-E5AD61941D10 PLACED`) |
+| Latest completed deterministic practice snapshot | **38/40**, **0 recorded constraint violations**, **6.35 average tool calls**, **195.43 ms mean latency** (updated in `eval_results_marketplace.json` and `data/evaluation_report.json`), no provider calls |
 | Reports | `eval_results_marketplace.json` and `data/evaluation_report.json` agree |
 | Earlier corrected actual Groq evaluation | **38/40**, **34 successful provider responses / 35 attempts**, **one network fallback**; incomplete usage means cost unknown |
-| Browser verification | First pass (`?v=super-1`, `http://127.0.0.1:8014`, Non-veg Bengaluru demo, `1440×900` & `390×844`) **passed with 0 console errors, 0 warnings, and 0 Leaflet/OSM errors**: onboarding scrim fix, hero `"Plan for a group"` & `⌘K`, `"Illustrative serving"` margin, 1-tap quick pills, FSSAI badges + spice dots, inline `− 1 +` card steppers, `"Complete your meal"` pairings, real IST hours pill, Leaflet address pin-drop & simulated tracking mini-map. Two fixes applied in `?v=super-2` (Embla `parentElement` check preventing duplicate arrows; Group Genie builder wheel guard + seat-count lock + side-by-side buttons) — follow-up browser re-check was halted by browser-subagent quota (`429 RESOURCE_EXHAUSTED`) and awaits quick manual confirmation. |
+| Browser verification | **Passed** (`?v=ht-1`, `http://127.0.0.1:8001`, Bengaluru Veg ₹500 demo, `1440×900` & `390×844`): **0 JS errors**; Profile avatar dropdown & grouped More menu (bottom sheets on mobile, Esc dismissal), equal-height aligned cards with matching dish covers, `Non-veg` pill never overriding Vegetarian (0 results), GPS button without auto-prompt, `?join=CODE` link + copy button. |
 
 Cases **20 and 34** remain honest dataset-limited failures: Mumbai/Hyderabad do not supply a matching dessert at or below ₹150. Do not change the expected cases, invent a dish or exceed a hard budget to turn the report green. Timing is environment-dependent and deterministic latency is not live model latency. “Zero recorded violations” is scoped to the evaluator, not a universal safety proof or measured live violation rate. The latest UI additions did not receive a new full live-provider or official hidden-test evaluation. The documentation handoff itself does not constitute another application test run.
 
