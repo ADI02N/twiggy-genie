@@ -143,9 +143,19 @@ function readProfile(){
 async function refresh(){
   profile=await api("/api/profile");
   $("location").textContent=profile.city;
-  $("dietPill").textContent=({veg:"Vegetarian",nonveg:"Non-vegetarian",jain:"Jain",eggetarian:"Eggetarian"})[profile.diet];
+  const dietLabel=({veg:"Vegetarian",nonveg:"Non-vegetarian",jain:"Jain",eggetarian:"Eggetarian"})[profile.diet];
+  $("dietPill").textContent=dietLabel;
   $("allergyPill").textContent=profile.allergens.length?"Avoid: "+profile.allergens.join(", ").replaceAll("_"," "):"No saved allergens";
   $("budgetPill").textContent="Budget: "+money(profile.budget);
+  // Sync Profile avatar dropdown with current user summary
+  const emailVal=($("email")?.value||"").trim()||sessionStorage.getItem("twiggy_email")||"";
+  const displayName=emailVal?emailVal.split("@")[0]:"Demo Guest";
+  const initial=(displayName[0]||"D").toUpperCase();
+  if($("profileAvatarInitial"))$("profileAvatarInitial").textContent=initial;
+  if($("profileBadgeInitial"))$("profileBadgeInitial").textContent=initial;
+  if($("profileMenuName"))$("profileMenuName").textContent=displayName;
+  if($("profileMenuCity"))$("profileMenuCity").textContent=profile.city+(profile.address?" · "+profile.address.slice(0,32):"");
+  if($("profileMenuPrefs"))$("profileMenuPrefs").textContent=dietLabel+(profile.allergens.length?" · Avoid "+profile.allergens.map(a=>a.replaceAll("_"," ")).join(", "):" · No saved allergens");
   renderCart(await api("/api/cart"));
   try{renderInterpreter(await api("/api/agent/status"))}catch{ $("agentMode").textContent="Interpreter status unavailable"; }
   if(features){features.review(null);await features.restore()}
@@ -167,8 +177,33 @@ function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfil
 for(const v of ["signup","login","demo"]) $(v+"Tab").onclick=()=>setMode(v);
 $("closeDialog").onclick=()=>$("accountDialog").close();
 $("accountDialog").addEventListener("cancel",e=>{if(!token)e.preventDefault()});
-$("profileButton").onclick=$("editProfile").onclick=()=>showAccount(token?"edit":"signup");
-$("signOut").onclick=async()=>{try{await api("/api/auth/logout",{},"POST");features?.reset();sessionStorage.removeItem("twiggy_token");location.reload()}catch(e){if(e.status===401){sessionStorage.removeItem("twiggy_token");location.reload()}else bubble("assistant","Sign out did not complete. Check your connection and try again.")}};
+$("profileButton").onclick=$("editProfile").onclick=()=>{closeHeaderMenus();showAccount(token?"edit":"signup")};
+function closeHeaderMenus(){
+  for(const id of ["profileMenu","moreMenu"])if($(id))$(id).open=false;
+  if($("menuBackdrop"))$("menuBackdrop").hidden=true;
+}
+function syncMenuBackdrop(){
+  const anyOpen=Boolean($("profileMenu")?.open||$("moreMenu")?.open);
+  if($("menuBackdrop"))$("menuBackdrop").hidden=!(anyOpen&&globalThis.matchMedia?.("(max-width: 600px)")?.matches);
+}
+for(const id of ["profileMenu","moreMenu"]){
+  $(id)?.addEventListener?.("toggle",()=>{
+    if($(id).open){const other=id==="profileMenu"?"moreMenu":"profileMenu";if($(other))$(other).open=false}
+    syncMenuBackdrop();
+  });
+}
+if($("menuBackdrop"))$("menuBackdrop").onclick=closeHeaderMenus;
+globalThis.document?.addEventListener?.("click",e=>{
+  const pm=$("profileMenu"),mm=$("moreMenu");
+  if(pm?.open&&!pm.contains(e.target))pm.open=false;
+  if(mm?.open&&!mm.contains(e.target))mm.open=false;
+  syncMenuBackdrop();
+});
+globalThis.addEventListener?.("keydown",e=>{if(e.key==="Escape")closeHeaderMenus()});
+for(const [alias,target] of [["profileOrdersBtn","historyButton"],["profileFavsBtn","favouritesButton"],["profileAddrBtn","addressesButton"]]){
+  if($(alias))$(alias).onclick=()=>{closeHeaderMenus();$(target)?.onclick?.()};
+}
+$("signOut").onclick=async()=>{try{await api("/api/auth/logout",{},"POST");features?.reset();sessionStorage.removeItem("twiggy_token");sessionStorage.removeItem("twiggy_email");location.reload()}catch(e){if(e.status===401){sessionStorage.removeItem("twiggy_token");sessionStorage.removeItem("twiggy_email");location.reload()}else bubble("assistant","Sign out did not complete. Check your connection and try again.")}};
 $("accountForm").onsubmit=async e=>{
   e.preventDefault(); $("accountError").textContent=""; $("accountSubmit").disabled=true;
   try {
@@ -177,6 +212,8 @@ $("accountForm").onsubmit=async e=>{
       const result= mode==="demo"?await api("/api/eval/token",readProfile(),"POST"):
         await api("/api/auth/"+mode,{email:$("email").value,password:$("password").value,profile:readProfile()},"POST");
       token=result.token;sessionStorage.setItem("twiggy_token",token);
+      if(mode!=="demo"&&$("email").value)sessionStorage.setItem("twiggy_email",$("email").value.trim());
+      else if(mode==="demo")sessionStorage.removeItem("twiggy_email");
       $("password").value="";
     }
     await refresh();$("accountDialog").close();
