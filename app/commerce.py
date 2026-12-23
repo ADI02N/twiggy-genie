@@ -243,8 +243,12 @@ class Commerce:
 
     @contextmanager
     def db(self, write=False):
-        db = sqlite3.connect(self.path, timeout=10)
-        db.row_factory = sqlite3.Row
+        from . import turso
+        if turso.is_configured():
+            db = turso.connect()
+        else:
+            db = sqlite3.connect(self.path, timeout=10)
+            db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         try:
             if write:
