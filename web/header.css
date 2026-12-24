@@ -340,7 +340,94 @@
   z-index: 55;
   background: rgba(53, 35, 31, 0.45);
 }
+@media (max-width: 900px) {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  .workspace {
+    overflow-x: clip;
+  }
+  .market-hero {
+    overflow: clip;
+  }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .header-menu[open] > .menu-panel {
+    animation: sheetRise 190ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+}
 @media (max-width: 600px) {
+  /* Clean 2-row mobile header: Row 1 Brand + More/Avatar, Row 2 full-width Delivery city */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 14px 10px;
+  }
+  .brand {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .top-actions {
+    flex: 0 0 auto;
+    margin-left: auto;
+    gap: 8px;
+  }
+  .delivery {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    border-left: 0;
+    border-top: 1px solid #f0e8e0;
+    padding: 8px 2px 0;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .delivery > div {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .delivery small {
+    margin: 0;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .delivery .location {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .market-assistant {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .market-assistant > span {
+    display: none;
+  }
+  .hero-food {
+    width: 175px;
+    height: 175px;
+    top: 10px;
+    right: -46px;
+    opacity: 0.92;
+  }
+  .hero-image-note {
+    display: none;
+  }
+  .catalog-filters label {
+    min-width: 0;
+  }
+  .catalog-filters select {
+    width: 100%;
+    min-width: 0;
+  }
   .menu-panel,
   .more-panel {
     position: fixed;
@@ -355,11 +442,6 @@
     padding: 10px 14px 24px;
     border: 0;
     box-shadow: 0 -10px 36px rgba(53, 35, 31, 0.24);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .header-menu[open] > .menu-panel {
-      animation: sheetRise 190ms cubic-bezier(0.2, 0.85, 0.25, 1);
-    }
   }
   .menu-panel::before {
     content: "";
@@ -390,11 +472,28 @@
     display: block;
     width: 18px;
     height: 18px;
+    min-width: 18px;
+    min-height: 18px;
+  }
+  .top-actions .more-chevron {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  svg.icon {
+    display: block;
+    flex-shrink: 0;
   }
   .more-trigger {
     min-height: 38px;
     padding: 6px 11px;
     font-size: 12px;
+  }
+  .profile-avatar-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
   }
 }
 
