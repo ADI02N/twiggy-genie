@@ -718,6 +718,14 @@ class Genie:
             hits = await tools.call("search_restaurants", **{k:v for k,v in filters.items() if v is not None})
             prefix = f"I couldn't find that restaurant in your city; here's an alternative. "
         candidates = [d for r in hits for d in r["matching_dishes"]]
+        if intent.query and candidates:
+            q_terms = normalized(intent.query).split()
+            dish_matches = [d for d in candidates if all(w in normalized(d["name"]) for w in q_terms)]
+            if dish_matches:
+                candidates = dish_matches
+            elif not any(all(w in normalized(r.get("cuisine", "")) for w in q_terms) for r in hits):
+                # Avoid silently picking an unrelated dish just because a restaurant name matched (e.g. "Dosa Cafe" selling Pav Bhaji).
+                candidates = []
         if intent.category:
             terms = DESSERT if intent.category == "dessert" else LIGHT
             candidates = [d for d in candidates if any(word in normalized(d["name"]) for word in terms)]

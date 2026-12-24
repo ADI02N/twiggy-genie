@@ -397,3 +397,60 @@
     font-size: 12px;
   }
 }
+
+/* Compact "Connect your AI" (MCP) disclosure above footer */
+.mcp-connect-card {
+  margin: 22px 0 12px;
+  border: 1px solid #e6ddd4;
+  border-radius: 14px;
+  background: #fdfaf7;
+  color: var(--ink);
+}
+.mcp-connect-card > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b271f;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mcp-connect-card > summary::-webkit-details-marker {
+  display: none;
+}
+.mcp-connect-card > summary::after {
+  content: "+";
+  font-size: 16px;
+  color: var(--orange);
+  font-weight: 600;
+}
+.mcp-connect-card[open] > summary::after {
+  content: "−";
+}
+.mcp-connect-body {
+  padding: 0 16px 14px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  border-top: 1px solid #f0e8e0;
+}
+.mcp-connect-body p {
+  margin: 10px 0 0;
+}
+.mcp-connect-body code {
+  background: #f3ebe3;
+  color: #5b271f;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  word-break: break-all;
+}
+.mcp-steps {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+.mcp-steps li + li {
+  margin-top: 4px;
+}

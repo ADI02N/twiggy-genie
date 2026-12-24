@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="/static/super.css?v=sz-2">
   <link rel="stylesheet" href="/static/collections.css?v=genie-1">
   <link rel="stylesheet" href="/static/genie-polish.css?v=ht-1">
-  <link rel="stylesheet" href="/static/header.css?v=more-1">
+  <link rel="stylesheet" href="/static/header.css?v=mcp-1">
   <link rel="preload" href="/static/assets/fonts/LibreBaskerville.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body>
@@ -84,6 +84,19 @@
       <p class="image-disclosure">Images illustrate food categories, not actual dishes or restaurants. Check each dish’s listed allergens.</p>
       <div id="compareTray" class="compare-tray" hidden><span id="compareCount" role="status"></span><button id="openComparison" class="quiet" type="button" aria-haspopup="dialog">Compare dishes</button><button id="clearComparison" class="link" type="button">Clear comparison</button></div><p id="compareNotice" class="catalog-status" role="status"></p><div id="catalogHome"><section id="orderAgainSection" class="order-again-section" aria-labelledby="orderAgainHeading" hidden><div class="market-section-heading"><div><h2 id="orderAgainHeading">Order again</h2><p>Quickly review a past meal at current menu prices and safety rules.</p></div></div><div id="orderAgainList" class="order-again-grid"></div></section><div id="personalSections" class="personal-sections" hidden></div><div id="homeEmptyState" class="empty-state-card" role="status" hidden></div><nav class="catalog-view-switch" aria-label="Browse food"><button id="restaurantTab" type="button" aria-pressed="true">Restaurants</button><button id="dishTab" type="button" aria-pressed="false">Dishes</button><button id="favouritesTab" type="button" aria-haspopup="dialog">Favourites</button></nav><section id="dishSection" class="market-section" aria-labelledby="dishHeading" hidden><div class="market-section-heading"><div><h2 id="dishHeading">Dishes worth a look</h2><p>Real menu prices. Add what you like, then review.</p></div><span id="dishResultCount"></span></div><div id="catalogDishes" class="catalog-dishes"></div></section><section id="restaurantSection" class="market-section" aria-labelledby="restaurantHeading"><div class="market-section-heading"><div><h2 id="restaurantHeading">Restaurants near you</h2><p>Open restaurants with dishes that match your preferences.</p></div><span id="restaurantResultCount"></span></div><div id="catalogRestaurants" class="restaurant-grid"></div></section></div>
       <section id="catalogMenu" class="market-section" aria-labelledby="menuHeading" hidden><nav class="menu-breadcrumbs" aria-label="Breadcrumb"><button id="catalogBack" class="link" type="button">Home</button><span aria-hidden="true">›</span><span id="breadcrumbCity">Your city</span><span aria-hidden="true">›</span><span id="breadcrumbRestaurant" aria-current="page">Menu</span></nav><div class="restaurant-hero"><div id="restaurantBanner" class="restaurant-banner" aria-hidden="true"></div><div class="restaurant-overview"><div class="restaurant-page-top"><span id="restaurantOpen" class="restaurant-open-status"></span><div id="restaurantSave"></div></div><h2 id="menuHeading">Restaurant menu</h2><p id="menuSubtitle"></p><div id="restaurantFacts" class="restaurant-facts"></div><p id="restaurantHours" class="restaurant-hours"></p><div class="restaurant-overview-actions"><button id="restaurantAskGenie" class="ask-context-btn" type="button">Ask Genie about this restaurant</button><a id="menuPermalink" class="link" href="/">Restaurant link</a></div></div></div><div class="menu-tools"><label for="menuQuery">Search this menu</label><input id="menuQuery" type="search" maxlength="100" placeholder="Find a dish in this restaurant…"><nav id="menuGroups" class="menu-groups" aria-label="Menu sections"></nav></div><div class="menu-results-heading"><h3>On the menu</h3><span id="menuResultCount" role="status"></span></div><div id="menuDishes" class="catalog-dishes menu-dishes"></div><div id="menuEmptyState" class="empty-state-card" role="status" hidden></div><p id="menuEmpty" class="catalog-status" hidden>No dishes match this menu search and section. Your food rules still apply.</p></section>
+      <details class="mcp-connect-card" id="connectAiSection">
+        <summary>Connect your AI (MCP server · 8 tools)</summary>
+        <div class="mcp-connect-body">
+          <p>Use Twiggy Genie directly from any Streamable HTTP MCP client. Server-side diet, allergen, closed-restaurant and consent checks apply to every tool call.</p>
+          <p class="mcp-url-row"><strong>MCP endpoint:</strong> <code>https://twiggy-genie-3rhu.onrender.com/mcp</code></p>
+          <p class="mcp-tools-list"><strong>8 tools:</strong> <code>search_restaurants</code>, <code>get_menu</code>, <code>add_to_cart</code>, <code>view_cart</code>, <code>preview_order</code>, <code>place_order</code>, <code>track_order</code>, <code>cancel_order</code></p>
+          <ol class="mcp-steps">
+            <li>Get a bearer token from <code>POST /api/eval/token</code> (with your <code>diet</code>, <code>allergens</code>, <code>city</code> and <code>budget</code>) or your account sign-in.</li>
+            <li>Point your MCP client to <code>/mcp</code> with header <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+            <li>Call <code>preview_order</code> and confirm explicitly before <code>place_order</code> (orders above ₹2,000 require a second confirmation).</li>
+          </ol>
+        </div>
+      </details>
       <p class="market-footer">Twiggy Genie · Demonstration marketplace · Orders and delivery are simulated.</p>
     </main>
     <aside class="cart-panel" id="cartPanel" aria-labelledby="cartHeading" tabindex="-1">
