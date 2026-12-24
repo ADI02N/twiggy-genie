@@ -20,7 +20,7 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 | Metric | Latest Verified Result |
 |---|---|
 | Practice eval — deterministic | **38/40** task success, **0** constraint violations, **6.35** avg tool calls, **195.43 ms** mean latency |
-| Practice eval — live Groq (`openai/gpt-oss-20b`) | **38/40** task success, **0** constraint violations, **6.38** avg tool calls, **644.72 ms** mean latency, **12,269 in / 2,955 out tokens** (`19/35` model calls succeeded; `16` `http_429` rate-limits safely handled by deterministic fallback) — see `eval_results_live_groq.json` |
+| Practice eval — live Groq (`openai/gpt-oss-20b`) | **38/40** task success, **0** constraint violations, **6.38** avg tool calls, **644.72 ms** mean latency, **12,269 in / 2,955 out tokens** (`19/35` model calls succeeded; `16` `http_429` rate-limits safely handled by deterministic fallback) — see [`data/eval_results_live_groq.json`](data/eval_results_live_groq.json) |
 | Known honest eval limits | Cases **20 & 34** (`"a dessert under 150"`) return `no_matching_food` with `0` violations and clarify safely rather than violating rules |
 | Tests | **142 backend tests** (`python test_runner.py`) & **63 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
 | Persistence (stateless free host) | Optional **Turso / libSQL** Hrana v2 HTTP adapter (`app/turso.py`, zero extra deps); local SQLite remains the default when unset |
