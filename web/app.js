@@ -174,6 +174,7 @@ function renderInterpreter(info){
      provider+" could not interpret this request; using offline mode."):"";
 }
 function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();}
+if($("heroTryDemo"))$("heroTryDemo").onclick=()=>showAccount("demo");
 for(const v of ["signup","login","demo"]) $(v+"Tab").onclick=()=>setMode(v);
 $("closeDialog").onclick=()=>$("accountDialog").close();
 $("accountDialog").addEventListener("cancel",e=>{if(!token)e.preventDefault()});
@@ -240,6 +241,8 @@ function renderCart(cart,analysis=null){
   lastCart=cart;lastAnalysis=analysis;
   catalog?.updateCart(cart,analysis);
   const count=cart.items.reduce((a,i)=>a+i.quantity,0);
+  $("cartPanel")?.classList?.toggle?.("is-empty",!cart.items.length);
+  if($("heroTryDemo"))$("heroTryDemo").hidden=Boolean(token);
   $("cartItems").replaceChildren();$("cartCount").textContent=count;
   $("mobileCartSummary").textContent="Your meal · "+count+(count===1?" item":" items");
   $("mobileCartTotal").textContent=money(cart.total);

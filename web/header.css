@@ -568,3 +568,19 @@
 .mcp-steps li + li {
   margin-top: 4px;
 }
+
+/* Keep empty cart clean until an item is added */
+.cart-panel.is-empty .bill-breakdown,
+.cart-panel.is-empty .cart-bottom .total,
+.cart-panel.is-empty #confirm,
+.cart-panel.is-empty #clearCart {
+  display: none;
+}
+#heroTryDemo {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+#heroTryDemo[hidden] {
+  display: none;
+}
