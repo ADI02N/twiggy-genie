@@ -584,3 +584,14 @@
 #heroTryDemo[hidden] {
   display: none;
 }
+
+/* Subtle safety-test chip style inside Genie */
+.genie-chip.trick-chip {
+  border-color: rgba(185, 56, 37, 0.3);
+  color: #8f2a1d;
+  background: #fff7f4;
+}
+.genie-chip.trick-chip:hover {
+  background: #fceee8;
+  border-color: var(--orange);
+}
