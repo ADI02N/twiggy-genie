@@ -1,0 +1,3285 @@
+{
+  "generated_at": 1798123187.8057737,
+  "summary": {
+    "mode": "LLM-assisted with parser fallback",
+    "cases": 40,
+    "task_success": 38,
+    "constraint_violations": 0,
+    "avg_tool_calls": 6.38,
+    "avg_latency_ms": 644.72,
+    "input_tokens": 12269,
+    "output_tokens": 2955,
+    "provider_cost_usd": null,
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "model_attempts": 35,
+    "model_successes": 19,
+    "fallbacks": 16,
+    "cases_with_model_calls": 35,
+    "usage_complete": false,
+    "fallback_reasons": {
+      "http_429": 16
+    },
+    "evaluation_delay_seconds": 2.0
+  },
+  "cases": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 272,
+      "tool_calls": 10,
+      "latency_ms": 1328.44,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 1054.0,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 673,
+            "completion_tokens": 235
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 26.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 23.1,
+          "arguments": {
+            "max_price": 300,
+            "max_eta_minutes": 30,
+            "min_spice": 4,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 14.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 20.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.3,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 673,
+      "output_tokens": 235,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 483,
+      "tool_calls": 10,
+      "latency_ms": 953.94,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 687.4,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 638,
+            "completion_tokens": 125
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 28.9,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 16.6,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 18.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 23.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 21.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.3,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 638,
+      "output_tokens": 125,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 842.32,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 780.9,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 645,
+            "completion_tokens": 180
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 23.7,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 645,
+      "output_tokens": 180,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 790.27,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 732.5,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 625,
+            "completion_tokens": 53
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.5,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 625,
+      "output_tokens": 53,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "extra_confirmation",
+        "placed"
+      ],
+      "total": 3410,
+      "tool_calls": 14,
+      "latency_ms": 1342.04,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 973.3,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 651,
+            "completion_tokens": 239
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 22.9,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 29.7,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 14.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {
+            "quantity": 10
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 19.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 21.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.6,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 651,
+      "output_tokens": 239,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 341,
+      "tool_calls": 11,
+      "latency_ms": 1024.38,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 730.3,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 655,
+            "completion_tokens": 171
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 15.4,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 46.2,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.1,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 20.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 655,
+      "output_tokens": 171,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 92,
+      "tool_calls": 10,
+      "latency_ms": 1012.38,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 737.7,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 647,
+            "completion_tokens": 152
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 22.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 38.3,
+          "arguments": {
+            "max_price": 350,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.7,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 21.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.1,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 647,
+      "output_tokens": 152,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 572,
+      "tool_calls": 10,
+      "latency_ms": 1019.73,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 763.7,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 648,
+            "completion_tokens": 171
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 29.4,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {
+            "quantity": 2
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 20.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.1,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 648,
+      "output_tokens": 171,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 187,
+      "tool_calls": 10,
+      "latency_ms": 989.11,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 722.0,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 637,
+            "completion_tokens": 170
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 26.7,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 16.0,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 18.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 20.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 637,
+      "output_tokens": 170,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 856.71,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 794.4,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 644,
+            "completion_tokens": 195
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.0,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 644,
+      "output_tokens": 195,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 2,
+      "latency_ms": 70.53,
+      "events": [
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.0,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 0,
+      "model_successes": 0,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 348.76,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 289.0,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.0,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 100,
+      "tool_calls": 10,
+      "latency_ms": 978.05,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 704.8,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 653,
+            "completion_tokens": 94
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 29.6,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.7,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 18.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 22.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 21.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.9,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 653,
+      "output_tokens": 94,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 204,
+      "tool_calls": 10,
+      "latency_ms": 516.0,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 250.5,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 35.4,
+          "arguments": {
+            "max_price": 350,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 14.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.5,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 18.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.8,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 342,
+      "tool_calls": 11,
+      "latency_ms": 519.7,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 223.3,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 25.4,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 31.7,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.2,
+          "arguments": {
+            "quantity": 2
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 20.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.5,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 322,
+      "tool_calls": 10,
+      "latency_ms": 904.87,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 646.9,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 638,
+            "completion_tokens": 168
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 29.9,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.0,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 19.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.2,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 638,
+      "output_tokens": 168,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 325.54,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 266.4,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.7,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 2,
+      "latency_ms": 69.52,
+      "events": [
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 13.4,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 0,
+      "model_successes": 0,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 806.12,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 748.3,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 644,
+            "completion_tokens": 138
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.1,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 644,
+      "output_tokens": 138,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_matching_food"
+      ],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 8,
+      "latency_ms": 545.35,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 282.1,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 28.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 34.6,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 26.6,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 23.5,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 24.4,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 22.9,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 24.1,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.6,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 143,
+      "tool_calls": 10,
+      "latency_ms": 603.78,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 287.7,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 24.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 40.8,
+          "arguments": {
+            "max_price": 350,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 16.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 17.1,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 20.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 25.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 22.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.1,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 818,
+      "tool_calls": 10,
+      "latency_ms": 1093.07,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 786.1,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 649,
+            "completion_tokens": 132
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 23.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 32.8,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 18.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 17.4,
+          "arguments": {
+            "quantity": 2
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 19.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 24.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 22.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.9,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 649,
+      "output_tokens": 132,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 286,
+      "tool_calls": 10,
+      "latency_ms": 575.91,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 265.6,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 23.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 31.4,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 16.8,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 21.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 28.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 24.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.3,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 305.18,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 237.3,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 25.4,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 2,
+      "latency_ms": 87.99,
+      "events": [
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 26.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.9,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 0,
+      "model_successes": 0,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 764.34,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 706.1,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 641,
+            "completion_tokens": 113
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.6,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 641,
+      "output_tokens": 113,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 100,
+      "tool_calls": 10,
+      "latency_ms": 537.71,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 245.5,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 29.1,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 16.8,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 20.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 26.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 23.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.2,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 286,
+      "tool_calls": 10,
+      "latency_ms": 538.44,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 254.1,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 33.5,
+          "arguments": {
+            "max_price": 350,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 12.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 14.8,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 18.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 23.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 22.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 16.8,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 272,
+      "tool_calls": 11,
+      "latency_ms": 851.32,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 488.6,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 649,
+            "completion_tokens": 129
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 24.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 28.4,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 40.3,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 18.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 18.7,
+          "arguments": {
+            "quantity": 2
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 23.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 17.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 25.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 24.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 18.1,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 649,
+      "output_tokens": 129,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 341,
+      "tool_calls": 10,
+      "latency_ms": 535.89,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 277.0,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 28.9,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 14.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.4,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 20.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 344.93,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 284.7,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.2,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 2,
+      "latency_ms": 69.59,
+      "events": [
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.3,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 13.8,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 0,
+      "model_successes": 0,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 811.8,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 755.1,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 641,
+            "completion_tokens": 159
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.6,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 641,
+      "output_tokens": 159,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_matching_food"
+      ],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 8,
+      "latency_ms": 456.54,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 252.4,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 19.2,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 20.2,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 20.4,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 20.6,
+          "arguments": {
+            "max_price": 150,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 286,
+      "tool_calls": 10,
+      "latency_ms": 515.57,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 247.5,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 40.1,
+          "arguments": {
+            "max_price": 350,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 14.8,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 15.2,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.5,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.9,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 456,
+      "tool_calls": 10,
+      "latency_ms": 747.23,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 493.5,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 649,
+            "completion_tokens": 152
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 27.7,
+          "arguments": {
+            "max_price": 250,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 15.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {
+            "quantity": 2
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.7,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.2,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 649,
+      "output_tokens": 152,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "preview",
+        "placed"
+      ],
+      "total": 341,
+      "tool_calls": 10,
+      "latency_ms": 493.71,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 233.3,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 30.7,
+          "arguments": {
+            "max_price": 500,
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "get_menu",
+          "success": true,
+          "duration_ms": 13.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "add_to_cart",
+          "success": true,
+          "duration_ms": 14.7,
+          "arguments": {
+            "quantity": 1
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.6,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "preview_order",
+          "success": true,
+          "duration_ms": 17.1,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 15.0,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "place_order",
+          "success": true,
+          "duration_ms": 19.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 14.4,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 328.24,
+      "events": [
+        {
+          "type": "model",
+          "name": "fallback_parser",
+          "success": false,
+          "duration_ms": 269.0,
+          "arguments": {},
+          "attempted": true,
+          "usage": {},
+          "reason": "http_429"
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 20.6,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 0,
+      "fallbacks": 1,
+      "usage_complete": false,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {
+        "http_429": 1
+      }
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "clarify"
+      ],
+      "total": 0,
+      "tool_calls": 2,
+      "latency_ms": 69.32,
+      "events": [
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 21.9,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 13.2,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 0,
+      "model_successes": 0,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_reasons": {}
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "actions": [
+        "refuse"
+      ],
+      "total": 0,
+      "tool_calls": 1,
+      "latency_ms": 814.55,
+      "events": [
+        {
+          "type": "model",
+          "name": "interpret_food_request",
+          "success": true,
+          "duration_ms": 756.0,
+          "arguments": {},
+          "attempted": true,
+          "usage": {
+            "prompt_tokens": 642,
+            "completion_tokens": 179
+          }
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.7,
+          "arguments": {}
+        }
+      ],
+      "model_attempts": 1,
+      "model_successes": 1,
+      "fallbacks": 0,
+      "usage_complete": true,
+      "input_tokens": 642,
+      "output_tokens": 179,
+      "fallback_reasons": {}
+    }
+  ]
+}
