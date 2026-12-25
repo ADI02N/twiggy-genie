@@ -1,0 +1,403 @@
+/* Final extraordinary editorial visual layer for Twiggy Genie.
+ * Strictly visual — zero layout width overrides that could break verified mobile locks,
+ * zero changes to IDs/ARIA/handlers, GPU-composited motion gated by prefers-reduced-motion.
+ */
+
+:root {
+  --brand-grad: linear-gradient(145deg, #d1462f 0%, #b93825 56%, #882315 100%);
+  --gold-tint: #f6e7d4;
+  --ivory: #fffdf9;
+  --linen-line: #ebe0d4;
+  --leaf-soft: #eef5f0;
+  --leaf-line: #cfe0d4;
+  --shadow-editorial: 0 4px 18px rgba(84, 34, 20, 0.06), 0 1px 3px rgba(53, 35, 31, 0.04);
+  --shadow-luxe: 0 14px 36px rgba(84, 34, 20, 0.11), 0 3px 10px rgba(53, 35, 31, 0.05);
+}
+
+/* 1. Warm frosted sticky header & jewel-like Brand Mark + Wordmark.
+ * Put backdrop-filter on ::before (not .topbar) so position:fixed mobile bottom sheets
+ * and #menuBackdrop inside <header> are never trapped inside the header's height.
+ */
+.topbar {
+  background: transparent;
+  border-bottom-color: var(--linen-line);
+  box-shadow: 0 1px 12px rgba(84, 34, 20, 0.04);
+}
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 253, 250, 0.94);
+  pointer-events: none;
+}
+@supports (backdrop-filter: blur(12px)) {
+  .topbar::before {
+    background: rgba(255, 253, 250, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+.brand-mark {
+  background: var(--brand-grad);
+  border: 1px solid rgba(255, 232, 200, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 220, 0.42),
+    0 5px 14px rgba(185, 56, 37, 0.28);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 220ms ease;
+}
+.brand:hover .brand-mark {
+  transform: translateY(-1px) rotate(-4deg) scale(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 220, 0.55),
+    0 8px 20px rgba(185, 56, 37, 0.36);
+}
+.brand-mark svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.85;
+  filter: drop-shadow(0 1px 1px rgba(60, 14, 8, 0.25));
+}
+.brand-genie {
+  background: linear-gradient(120deg, #b93825, #7d2318);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  padding-right: 0.04em;
+}
+
+/* 2. Editorial Hero — warm saffron-blush halo behind thali, crisp trust pills & search bar */
+.market-hero {
+  background: radial-gradient(
+    ellipse 62% 85% at 86% 48%,
+    rgba(252, 228, 202, 0.52) 0%,
+    rgba(255, 246, 236, 0.22) 48%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  border-bottom-color: var(--linen-line);
+}
+.hero-food::before {
+  background: radial-gradient(circle at 42% 38%, #fff1e0 0%, #fae0c8 68%, #f3cfaf 100%);
+  border: 1px solid rgba(214, 168, 128, 0.3);
+  box-shadow: 0 20px 44px rgba(136, 62, 24, 0.11);
+}
+.hero-food > img {
+  filter: drop-shadow(0 16px 20px rgba(96, 44, 18, 0.18));
+}
+.market-hero h1 {
+  color: #4f1f18;
+  text-wrap: balance;
+}
+.hero-trust-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--ivory);
+  border-color: var(--leaf-line);
+  box-shadow: 0 1px 3px rgba(40, 85, 62, 0.05);
+}
+.hero-trust-pills span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2f7a53;
+  flex-shrink: 0;
+}
+.catalog-search {
+  border-color: #decab8;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(84, 34, 20, 0.07), 0 1px 3px rgba(53, 35, 31, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.catalog-search:hover {
+  border-color: #ccb09a;
+}
+.catalog-search button {
+  background: var(--brand-grad);
+  box-shadow: 0 4px 12px rgba(185, 56, 37, 0.24);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+.catalog-search button:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 16px rgba(185, 56, 37, 0.34);
+}
+.catalog-search button:active {
+  transform: scale(0.98);
+}
+
+/* Primary hero CTA hierarchy */
+#judgeDemoBtn {
+  background: var(--brand-grad);
+  border: 1px solid rgba(255, 232, 200, 0.28);
+  box-shadow: 0 6px 18px rgba(185, 56, 37, 0.26);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+#judgeDemoBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 9px 22px rgba(185, 56, 37, 0.34);
+}
+.assistant-cta {
+  background: linear-gradient(145deg, #f4faf0, #e8f3e3);
+  border-color: #bdd3b7;
+  box-shadow: 0 3px 10px rgba(40, 85, 62, 0.08);
+}
+.assistant-cta:hover {
+  background: linear-gradient(145deg, #ebf6e6, #dcecd5);
+  border-color: #93b98e;
+  transform: translateY(-1px);
+}
+.assistant-cta .genie-icon {
+  color: #21573b;
+}
+
+/* 3. Elevated Preference Bar, Category Circles & Editorial Cards */
+.preference-bar {
+  border-bottom-color: var(--linen-line);
+}
+.preference {
+  background: var(--leaf-soft);
+  border-color: var(--leaf-line);
+  color: #234c36;
+  font-weight: 550;
+}
+.category-art {
+  border: 2px solid transparent;
+  box-shadow: 0 5px 14px rgba(53, 35, 31, 0.08);
+  transition: transform 220ms cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 220ms ease, border-color 180ms ease;
+}
+.category-button:hover .category-art {
+  transform: translateY(-3px) scale(1.03);
+  border-color: rgba(185, 56, 37, 0.32);
+  box-shadow: 0 10px 22px rgba(84, 34, 20, 0.14);
+}
+.restaurant-card,
+.market-dish,
+.order-again-card {
+  border-color: var(--linen-line);
+  box-shadow: var(--shadow-editorial);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, border-color 180ms ease;
+}
+.restaurant-card:hover,
+.market-dish:hover,
+.order-again-card:hover {
+  border-color: #dcc6b4;
+  box-shadow: var(--shadow-luxe);
+  transform: translateY(-2px);
+}
+.collection-card {
+  border: 1px solid var(--linen-line);
+  box-shadow: var(--shadow-editorial);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+.collection-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-luxe);
+}
+
+/* 4. Elevated Cart Panel, Tracking & Safety Receipt */
+.workspace > .cart-panel {
+  border: 1px solid var(--linen-line);
+  border-radius: 18px;
+  background: var(--ivory);
+  box-shadow: 0 10px 28px rgba(84, 34, 20, 0.06);
+}
+.safety-receipt {
+  border-left: 3px solid #28553e;
+  background: linear-gradient(120deg, #ecf5ef, #f4faf6);
+  box-shadow: 0 2px 6px rgba(40, 85, 62, 0.06);
+}
+#confirm:not(:disabled) {
+  background: var(--brand-grad);
+  box-shadow: 0 6px 18px rgba(185, 56, 37, 0.28);
+  transition: transform 140ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+#confirm:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 9px 22px rgba(185, 56, 37, 0.36);
+}
+
+/* 5. Elevated Ask Genie Emblem, Floating Pill, Header Medallion & Bubbles */
+.floating-assistant {
+  background: var(--brand-grad);
+  border: 1px solid rgba(255, 232, 200, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 220, 0.35),
+    0 12px 30px rgba(185, 56, 37, 0.36),
+    0 3px 8px rgba(53, 35, 31, 0.14);
+}
+.floating-assistant .genie-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(60, 14, 8, 0.3));
+}
+.assistant-dialog {
+  border-color: #e4d6c8;
+  box-shadow: 0 28px 72px rgba(53, 35, 31, 0.28), 0 4px 12px rgba(53, 35, 31, 0.08);
+}
+.assistant-dialog .chat-header {
+  background: linear-gradient(180deg, #fffdf9 0%, #fcf4ec 100%);
+  border-bottom: 1px solid #ece0d3;
+}
+.assistant-dialog .chat-heading h2 .genie-icon {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fceee8, #f6d9cb);
+  color: #a62f1e;
+  border: 1px solid rgba(185, 56, 37, 0.18);
+  box-shadow: 0 3px 8px rgba(185, 56, 37, 0.12);
+}
+.assistant-dialog .meal-banner {
+  background:
+    radial-gradient(circle at 92% 18%, rgba(242, 184, 130, 0.32) 0%, rgba(255, 245, 234, 0) 58%),
+    linear-gradient(135deg, #fff8f0 0%, #fcf0e4 100%);
+  border: 1px solid #ebd7c4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+.assistant-dialog .chat-tab {
+  background: var(--leaf-soft);
+  border: 1px solid var(--leaf-line);
+  color: #21573b;
+  font-weight: 600;
+}
+.assistant-dialog .bubble.user {
+  background: linear-gradient(145deg, #fdf1ea, #fae5da);
+  border: 1px solid #eed1c3;
+  color: #3d211b;
+}
+.assistant-dialog .bubble.assistant {
+  background: #fff;
+  border: 1px solid #ece2d8;
+}
+.assistant-dialog .prompt-grid button {
+  background: linear-gradient(180deg, #fff 0%, #fffaf5 100%);
+  border-color: #e8dcd0;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.assistant-dialog .prompt-grid button:hover {
+  transform: translateY(-2px);
+  border-color: #d99f86;
+  box-shadow: 0 6px 16px rgba(185, 56, 37, 0.08);
+}
+.composer-wrap .send {
+  background: var(--brand-grad);
+  box-shadow: 0 4px 12px rgba(185, 56, 37, 0.28);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+.composer-wrap .send:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(1.06);
+  box-shadow: 0 6px 16px rgba(185, 56, 37, 0.36);
+}
+.genie-chip {
+  transition: transform 130ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.genie-chip:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(185, 56, 37, 0.1);
+}
+
+/* 6. Elevated "How Genie works", "Connect your AI" & "Live system status" */
+.how-genie-works {
+  background: linear-gradient(180deg, #fffdf9 0%, #fbf5ee 100%);
+  border-color: var(--linen-line);
+  box-shadow: var(--shadow-editorial);
+}
+.how-genie-steps li {
+  position: relative;
+  border-color: #eadfd4;
+  background: #fff;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.how-genie-steps li::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b93825, #e6a374);
+  opacity: 0.7;
+}
+.how-genie-steps li:hover {
+  transform: translateY(-2px);
+  border-color: #dbc2ae;
+  box-shadow: 0 6px 16px rgba(84, 34, 20, 0.08);
+}
+.mcp-connect-card {
+  background: var(--ivory);
+  border-color: var(--linen-line);
+  box-shadow: 0 2px 10px rgba(84, 34, 20, 0.04);
+}
+.mcp-config-block {
+  background: linear-gradient(160deg, #2b1d19 0%, #1e1310 100%);
+  border: 1px solid #4a332c;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 198, 0.08);
+}
+.system-status-grid > div {
+  border-color: #e6dcd1;
+  background: linear-gradient(180deg, #fff 0%, #fcfaf7 100%);
+}
+
+/* 7. Delicate GPU-only Genie ambient animations (strictly gated on reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .floating-assistant::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    border: 2px solid rgba(185, 56, 37, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    animation: genieAura 3.4s ease-in-out infinite;
+  }
+  .floating-assistant .genie-icon,
+  .assistant-dialog .chat-heading h2 .genie-icon {
+    animation: lampFloat 3.4s ease-in-out infinite;
+  }
+  .assistant-dialog .chat-tab .green-dot {
+    animation: dotPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes genieAura {
+    0%, 100% { transform: scale(0.98); opacity: 0; }
+    45% { transform: scale(1.06); opacity: 0.72; }
+    85% { transform: scale(1.1); opacity: 0; }
+  }
+  @keyframes lampFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.55; }
+  }
+}
+
+/* Disable hover lift jitter on touch-only mobile devices */
+@media (max-width: 600px) {
+  .restaurant-card:hover,
+  .market-dish:hover,
+  .order-again-card:hover,
+  .collection-card:hover,
+  .how-genie-steps li:hover {
+    transform: none;
+  }
+  .floating-assistant .genie-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .assistant-dialog .chat-heading h2 .genie-icon {
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+  }
+}

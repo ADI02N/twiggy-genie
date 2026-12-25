@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <!-- Original interface icons; no third-party icon font or runtime dependency. -->
-  <symbol id="twiggy" viewBox="0 0 24 24"><path d="M12 20V8m0 7c-6 0-8-4-8-8 5 0 8 3 8 8Zm0-4c0-5 3-8 8-8 0 5-3 8-8 8Z"/></symbol>
+  <symbol id="twiggy" viewBox="0 0 24 24"><path d="M4.5 16.5h15"/><path d="M6.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M12 11V9"/><path d="M12 9c-2.6 0-4.4-1.3-4.6-3.8 2.6.1 4.4 1.3 4.6 3.8Zm0-.5c.3-2.5 2.1-3.8 4.7-3.9-.2 2.5-2 3.8-4.7 3.9Z"/><path d="M18.6 5.2l.4 1.3 1.3.4-1.3.4-.4 1.3-.4-1.3-1.3-.4 1.3-.4.4-1.3Z"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
   <symbol id="receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6"/></symbol>
   <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2"/></symbol>
@@ -8,7 +8,7 @@
   <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h4m6 0h6M4 17h10m6 0h0"/><circle cx="11" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
-  <symbol id="genie" viewBox="0 0 32 32"><path d="M8 20c0-3.5 3.6-6 8.5-6 3.7 0 6.5 1.8 6.5 4.2 0 1.4-.9 2.4-2.2 2.8l4.2-2.2-1.8 5.2H10.5C8.9 24 8 22.3 8 20Zm4 4h11m-9 3h7"/><path d="M8 17c-2.2 0-3.5-1.2-3.5-2.8 0-1.1.7-1.9 1.7-2.2"/><path d="M16 14v-2m-1.5 0h3M15.5 6.5 16 4l.5 2.5L19 7l-2.5.5L16 10l-.5-2.5L13 7l2.5-.5ZM24 8.5 24.3 7l.3 1.5L26 8.8l-1.4.3-.3 1.4-.3-1.4L22.5 8.8l1.5-.3Z"/></symbol>
+  <symbol id="genie" viewBox="0 0 32 32"><path d="M7.5 21.5c0-3.1 3.3-5.3 8.1-5.3 3.4 0 5.9 1.4 6.5 3.6.7-.5 1.8-1.4 3.4-2.8l-1.3 5.2c-.5 1.8-1.9 2.8-3.8 2.8H11c-2 0-3.5-1.4-3.5-3.5Z"/><path d="M11.5 27.2h9M13.5 25v2.2m5-2.2v2.2"/><path d="M7.6 19.3C5.3 19.3 4 18 4 16.4c0-1.3.9-2.2 2.1-2.2 1 0 1.8.6 2 1.5"/><path d="M13.8 16.2h3.6m-1.8 0v-1.7"/><path d="M25.4 15.8c0-2-2.2-2.6-2.2-4.6 0-1.1.7-2 1.6-2.6"/><path d="M16.2 5.4l.6 2.2 2.2.6-2.2.6-.6 2.2-.6-2.2-2.2-.6 2.2-.6.6-2.2Z"/><path d="M24.2 3.8l.35 1.25 1.25.35-1.25.35-.35 1.25-.35-1.25-1.25-.35 1.25-.35.35-1.25Z"/><circle cx="10.4" cy="9.2" r=".9" fill="currentColor" stroke="none"/></symbol>
   <symbol id="heart" viewBox="0 0 24 24"><path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1C-1 10 5 16 12 21c7-5 13-11 8-16Z"/></symbol>
   <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-4 0h8"/></symbol>
   <symbol id="speaker" viewBox="0 0 24 24"><path d="m4 9 4 0 5-5v16l-5-5H4V9Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
