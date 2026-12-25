@@ -227,6 +227,16 @@ class TestAllergenAliases(unittest.TestCase):
                 self.assertEqual(res["cart"]["items"], [])
                 self.assertIn("Chilli Paneer", res["message"])
 
+                # Replying "yes" searches & previews the suggested dish — never places an order!
+                orig = client.app.state.genie._interpret
+                async def noop_interpret(message, profile, intent, events, context=None):
+                    return intent
+                client.app.state.genie._interpret = noop_interpret
+                yes_res = client.post("/api/chat", headers={"Authorization": "Bearer " + tok}, json={"message": "yes"}).json()
+                self.assertEqual(yes_res["action"], "preview", yes_res)
+                self.assertIn("Chilli Paneer", yes_res["cart"]["items"][0]["dish"]["name"])
+                self.assertNotIn("peanut", yes_res["cart"]["items"][0]["dish"]["allergens"])
+
 
 if __name__ == "__main__":
     unittest.main()

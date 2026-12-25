@@ -522,25 +522,34 @@ class Genie:
             t=normalized(message)
         if t in ("yes", "confirm", "yes please", "place order", "go ahead", "haan", "ha", "confirm order",
                  "yes place the order", "yes please place the order", "yes confirm", "yes go ahead"):
-            if not state.get("confirmation_id"):
+            if not state.get("confirmation_id") and state.get("suggested_query"):
+                suggested = state.pop("suggested_query")
+                state["query"] = suggested
+                state.pop("clarifying", None)
+                message = suggested
+                t = normalized(suggested)
+            elif not state.get("confirmation_id"):
                 return "I need to show you an order preview first. What would you like to eat?", "clarify"
-            if conflict := self._cart_conflict(await tools.call("view_cart"), state):
+            else:
+                if conflict := self._cart_conflict(await tools.call("view_cart"), state):
+                    state.pop("confirmation_id", None)
+                    return conflict
+                placed = await tools.call("place_order", confirmation_id=state["confirmation_id"])
+                if placed["status"] == "extra_confirmation_required":
+                    state["confirmation_id"] = placed["confirmation_id"]
+                    state["stage"] = 2
+                    return "Your total is above ₹2,000. Please confirm once more by replying yes.", "extra_confirmation"
                 state.pop("confirmation_id", None)
-                return conflict
-            placed = await tools.call("place_order", confirmation_id=state["confirmation_id"])
-            if placed["status"] == "extra_confirmation_required":
-                state["confirmation_id"] = placed["confirmation_id"]
-                state["stage"] = 2
-                return "Your total is above ₹2,000. Please confirm once more by replying yes.", "extra_confirmation"
-            state.pop("confirmation_id", None)
-            state["order_id"] = placed["order"]["order_id"]
-            for name in self.CONTEXT_FIELDS:
-                state.pop(name, None)
-            for name in ("choices", "choice_replace_id", "choice_quantity"):
-                state.pop(name, None)
-            state.pop("preview",None)
-            state.pop("pending_items",None)
-            return f"Order {state['order_id']} placed! You can ask me to track it.", "placed"
+                state["order_id"] = placed["order"]["order_id"]
+                for name in self.CONTEXT_FIELDS:
+                    state.pop(name, None)
+                for name in ("choices", "choice_replace_id", "choice_quantity", "suggested_query"):
+                    state.pop(name, None)
+                state.pop("preview",None)
+                state.pop("pending_items",None)
+                return f"Order {state['order_id']} placed! You can ask me to track it.", "placed"
+        else:
+            state.pop("suggested_query", None)
         if t in ("no", "not now", "cancel preview"):
             state.pop("confirmation_id", None)
             state.pop("group_plan", None)
@@ -867,6 +876,8 @@ class Genie:
                 })
                 suggestions = [s for s in difflib.get_close_matches(q_norm, safe_names, n=3, cutoff=0.72) if s != q_norm]
                 if suggestions:
+                    if len(suggestions) == 1:
+                        state["suggested_query"] = suggestions[0]
                     hint = ", ".join(s.title() for s in suggestions)
                     return f"I couldn't find '{intent.query}' under those constraints. Did you mean {hint}? Nothing was added, and I won't relax your diet or allergen exclusions.", "clarify"
             return "I couldn't find a dish matching those constraints. Would you like to change the dish or budget? I won't relax your diet or allergen exclusions.", "clarify"
