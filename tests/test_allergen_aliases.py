@@ -24,6 +24,7 @@ class TestAllergenAliases(unittest.TestCase):
             "मूंगफली से एलर्जी है",
             "I am allergic to groundnuts",
             "peanut allergy",
+            "mujhe chilli panner order krna hai under 300 withou mungfali",
         ):
             intent = parse(phrase, ["Masala Dosa", "Vada Pav"])
             self.assertIn("peanut", intent.excluded, f"Expected peanut in {phrase!r}")

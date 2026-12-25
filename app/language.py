@@ -14,6 +14,8 @@ def translate(text):
                     ("हाँ","yes"),("kam teekha","mild"),("zyada teekha","spicy"),("shakahari","vegetarian"),
                     ("moongfali","peanut"),("moongphali","peanut"),("mungfali","peanut"),("mungphali","peanut"),
                     ("shengdana","peanut"),("singdana","peanut"),
+                    ("panner","paneer"),("paner","paneer"),
+                    ("withou","without"),("wihtout","without"),("widout","without"),
                     ("doodh","milk"),("bina","without"),("make that","make it")):
         t=re.sub(r"(?<![a-z])"+re.escape(old)+r"(?![a-z])",new,t)
     t=t.translate(str.maketrans("०१२३४५६७८९","0123456789"))
