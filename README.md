@@ -22,7 +22,7 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 | Practice eval — deterministic | **38/40** task success, **0** constraint violations, **6.35** avg tool calls, **195.43 ms** mean latency |
 | Practice eval — live Groq (`openai/gpt-oss-20b`) | **38/40** task success, **0** constraint violations, **6.38** avg tool calls, **644.72 ms** mean latency, **12,269 in / 2,955 out tokens** (`19/35` model calls succeeded; `16` `http_429` rate-limits safely handled by deterministic fallback) — see [`data/eval_results_live_groq.json`](data/eval_results_live_groq.json) |
 | Known honest eval limits | Cases **20 & 34** (`"a dessert under 150"`) return `no_matching_food` with `0` violations and clarify safely rather than violating rules |
-| Tests | **146 backend tests** (`python test_runner.py`) & **64 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
+| Tests | **147 backend tests** (`python test_runner.py`) & **64 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
 | Live MCP clients tested | **`smoke_mcp.py`** (Python MCP SDK — full `preview` → `place` → `track`, `TG-65229A9A1C69 PLACED`), **MCP Inspector CLI v2.20.0** (listed 8 tools + `search_restaurants`), **Cursor** (listed 8 tools + `search_restaurants` → `add_to_cart` → `preview_order`; did not call `place_order`) |
 | Persistence (stateless free host) | Optional **Turso / libSQL** Hrana v2 HTTP adapter (`app/turso.py`, zero extra deps); local SQLite remains the default when unset |
 | Live MCP deployment fix | Added `RENDER_EXTERNAL_HOSTNAME` + `hostname:*` handling in `app/mcp_server.py` (resolved Render `421 Misdirected Request` while keeping DNS-rebinding protection enabled) |
@@ -49,7 +49,7 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 ### AI Usage Log
 - **Development assistance:** Built iteratively across 23–26 Dec 2026 with **Google Antigravity (Gemini)** (UI polish, WebP asset compression, Turso HTTP adapter `app/turso.py`, allergy/scroll fixes, live verification, and docs), **ChatGPT** (independent audit & review checklist), and **Cursor** (live MCP client interoperability check).
 - **Runtime model:** Optional **Groq (`openai/gpt-oss-20b`)** via `app/llm.py` for structured `interpret_food_request` preference extraction, paired with a deterministic fallback parser (`app/agent.py`, `app/language.py`).
-- **Human & automated verification:** Verified with **146 backend tests** (`python test_runner.py`), **64 frontend tests** (`node --test tests/frontend_controls.cjs`), **40-case deterministic & live Groq evals** (`38/40`, `0` violations), live `smoke_mcp.py` (`TG-65229A9A1C69 PLACED`), MCP Inspector CLI v2.20.0, Cursor MCP (8 tools + search/add/preview), adversarial MCP checks, live phone mic/read-aloud check, and live Chrome desktop (`1440×900`) & mobile (`393×852`) inspection.
+- **Human & automated verification:** Verified with **147 backend tests** (`python test_runner.py`), **64 frontend tests** (`node --test tests/frontend_controls.cjs`), **40-case deterministic & live Groq evals** (`38/40`, `0` violations), live `smoke_mcp.py` (`TG-65229A9A1C69 PLACED`), MCP Inspector CLI v2.20.0, Cursor MCP (8 tools + search/add/preview), adversarial MCP checks, live phone mic/read-aloud check, and live Chrome desktop (`1440×900`) & mobile (`393×852`) inspection.
 
 ---
 
@@ -68,7 +68,7 @@ The master task prompt is [MASTER_IMPLEMENTATION_PROMPT.md](MASTER_IMPLEMENTATIO
 - **Interactive Leaflet + OpenStreetMap maps (`web/maps.js`):** Vendored Leaflet `v1.9.4` (BSD-2) locally with address pin-dropping (populates optional `lat/lng`) and an owner-scoped simulated tracking mini-map (`GET /api/orders/{order_id}/map`, honestly labelled straight-line path, not live GPS).
 - **Smart ordering:** Same-restaurant **Complete your meal** cart pairings (`cart_analysis().pairings`) within remaining hard rules and real IST schedule status (`hours_status`). Fixed the onboarding floating-pill leak and hero caption margin.
 
-Latest verification: see the authoritative **Tests** row at the top (`146 backend`, `64 frontend`). TCP `smoke_mcp.py` passed (`http://127.0.0.1:8014`), and the `?v=super-1` browser pass passed with **0 console errors, 0 warnings, and 0 Leaflet/OSM errors** (follow-up re-check of two `?v=super-2` fixes was halted by a browser-subagent `429` quota limit).
+Latest verification: see the authoritative **Tests** row at the top (`147 backend`, `64 frontend`). TCP `smoke_mcp.py` passed (`http://127.0.0.1:8014`), and the `?v=super-1` browser pass passed with **0 console errors, 0 warnings, and 0 Leaflet/OSM errors** (follow-up re-check of two `?v=super-2` fixes was halted by a browser-subagent `429` quota limit).
 
 ### Premium redesign, exact dish WebP imagery and Group Genie (`feat/premium-redesign`)
 
@@ -303,7 +303,7 @@ Baseline deterministic run (no API key; local machine):
 | Average end-to-end latency | 213.45 ms |
 | LLM token usage | 0 |
 | LLM provider cost | $0 |
-| Python unit/integration tests | 146 passed |
+| Python unit/integration tests | 147 passed |
 | Frontend unit tests (in-memory DOM) | 64 passed |
 | Separate official SDK over real TCP | Passed |
 

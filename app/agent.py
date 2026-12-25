@@ -115,7 +115,7 @@ def parse(text: str, dish_names: list[str]) -> Intent:
             residual_chars[idx] = " "
     residual = " ".join("".join(residual_chars).split())
     if (
-        re.search(r"\b(?:allerg(?:y|ic|ies)|intoleran(?:t|ce)|sensitiv(?:e|ity)|anaphylax\w*|celiac|coeliac)\b", residual)
+        re.search(r"\b(?:allerg(?:y|ic|ies)|intoleran(?:t|ce)|sensitiv(?:e|ity)|anaphylax\w*|celiac|coeliac|vegan|plant[- ]based|halal|kosher|keto|paleo|lactose)\b", residual)
         or re.search(r"\b(?:(?:can'?t|cannot|don'?t|do not|unable to|won'?t)\s+(?:eat|have|tolerate|take)|avoid(?:ing)?|allergic to|intolerant to|sensitive to|free of)\s+(?!wait\b|decide\b|know\b)[a-z]+", residual)
         or re.search(r"\bwithout\s+(?!(?:delay|fail|rush|confirmation|confirming|relaxing|changing|limits?|filters?|preference|spice|spicy|heat|chili|chilli)\b)[a-z]+", residual)
         or re.search(r"\b(?:se|ki|ka|ke)\s+(?:allerg(?:y|ic|ies)|dikkat|problem|mana)\b", residual)
@@ -641,6 +641,12 @@ class Genie:
                 return "There is no recent order to cancel.", "clarify"
             order = await tools.call("cancel_order", order_id=state["order_id"])
             return f"Order {order['order_id']}: {order['status']}.", "cancelled"
+        if re.search(r"\b(?:my usual|usual order|same as last(?: time)?|repeat (?:my )?last order|reorder (?:my )?last order)\b", t):
+            uid = self.commerce.auth(tools.token) if hasattr(tools, "token") else None
+            past = [o for o in (self.commerce.history(uid) if uid else []) if o.status != "CANCELLED"]
+            if not past:
+                return "You don't have a previous non-cancelled order to repeat yet. Tell me what you'd like to eat!", "clarify"
+            return await self._edit(tools, profile, state, CartEdit(mode="reorder", order_id=past[0].order_id))
         if "cart" in t and ("show" in t or "view" in t):
             cart = await tools.call("view_cart")
             if conflict := self._cart_conflict(cart, state):
@@ -685,24 +691,26 @@ class Genie:
 
         # Interpret the current utterance separately from inherited values, so a
         # model-recognized correction can update old context without losing it.
+        # Fast deterministic path for restrictions/unidentified diets: saves LLM latency and prevents
+        # an LLM from mapping unsupported diets (e.g. "vegan") onto "veg" (which allows dairy).
         raw_intent = parse(message, self.names)
-        llm_context = {**state, **({"selected_context_view": selected_context} if selected_context else {})}
-        intent = await self._interpret(message, profile, parse(message, self.names), tools.events, context=llm_context)
         current_requested_food = any((raw_intent.query, raw_intent.cuisine, raw_intent.category, raw_intent.restaurant_name))
         current_has_limits = any((raw_intent.max_total is not None, raw_intent.max_eta is not None,
                                   raw_intent.min_spice is not None, raw_intent.max_spice is not None))
-        requested_food = requested_food or any((intent.query, intent.cuisine, intent.category, intent.restaurant_name))
-        supplied_preferences = supplied_preferences or any((intent.diet, intent.excluded, intent.max_total is not None,
-            intent.max_eta is not None, intent.min_spice is not None, intent.max_spice is not None))
-        intent = self._remember(profile, state, intent)
-        if supplied_preferences:
-            state.pop("choices", None)
+        is_swap_or_browse = ("swap" in t or "replace" in t) or bool(re.search(r"\b(?:find|show|browse|options|choices)\b", t))
         if raw_intent.unidentified_avoidance:
+            self._remember(profile, state, raw_intent)
             state.pop("confirmation_id", None)
             state.pop("choices", None)
             state["clarifying"] = True
-            return "I couldn't identify that allergy or food restriction in our catalogue labels (supported: peanut, tree nut, dairy, gluten, soy, egg, shellfish). Please clarify what to avoid before I add anything.", "clarify"
-        if raw_intent.excluded and not current_requested_food and not current_has_limits and not ("swap" in t or "replace" in t) and not re.search(r"\b(?:find|show|browse|options|choices)\b", t):
+            return (
+                "I couldn't verify that diet, allergy, or food restriction in our catalogue labels "
+                "(supported diets: veg, jain, eggetarian, nonveg; allergens: peanut, tree nut, dairy, gluten, soy, egg, shellfish). "
+                "Please clarify which supported rules to apply before I add anything.",
+                "clarify",
+            )
+        if raw_intent.excluded and not current_requested_food and not current_has_limits and not is_swap_or_browse:
+            self._remember(profile, state, raw_intent)
             state.pop("confirmation_id", None)
             state.pop("choices", None)
             cart = await tools.call("view_cart")
@@ -710,6 +718,14 @@ class Genie:
                 return conflict
             names_txt = ", ".join(a.replace("_", " ") for a in state["excluded"])
             return f"Got it — I've noted your allergy restriction ({names_txt}). All recommendations and cart checks will exclude {names_txt}. What would you like to order?", "clarify"
+        llm_context = {**state, **({"selected_context_view": selected_context} if selected_context else {})}
+        intent = await self._interpret(message, profile, parse(message, self.names), tools.events, context=llm_context)
+        requested_food = requested_food or any((intent.query, intent.cuisine, intent.category, intent.restaurant_name))
+        supplied_preferences = supplied_preferences or any((intent.diet, intent.excluded, intent.max_total is not None,
+            intent.max_eta is not None, intent.min_spice is not None, intent.max_spice is not None))
+        intent = self._remember(profile, state, intent)
+        if supplied_preferences:
+            state.pop("choices", None)
         if intent.needs_clarification or intent.unsupported_restrictions:
             state.pop("choices", None)
             state["clarifying"] = True

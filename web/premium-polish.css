@@ -327,12 +327,16 @@
   box-shadow: 0 3px 8px rgba(185, 56, 37, 0.1);
 }
 @media (min-width: 601px) {
+  /* Keep filter chips inline on desktop so they don't cover "How Genie works" when scrolled. */
+  .quick-pills {
+    position: static;
+  }
   .assistant-dialog .genie-quick-chips {
-    gap: 5px;
+    gap: 4px;
   }
   .assistant-dialog .genie-chip {
-    padding: 4px 9px;
-    font-size: 10.5px;
+    padding: 4px 8px;
+    font-size: 10px;
   }
 }
 

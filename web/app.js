@@ -179,7 +179,7 @@ function renderInterpreter(info){
      info.reason==="missing_api_key"?"Using offline mode. A language model has not been configured.":
      provider+" could not interpret this request; using offline mode."):"";
 }
-function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();}
+function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();if(value==="demo"||value==="login"||value==="signup")$(value+"Tab")?.focus?.({preventScroll:true});}
 if($("heroTryDemo"))$("heroTryDemo").onclick=()=>showAccount("demo");
 if($("judgeDemoBtn"))$("judgeDemoBtn").onclick=async()=>{
   const btn=$("judgeDemoBtn"),prev=btn.textContent;btn.disabled=true;btn.textContent="Starting demo…";

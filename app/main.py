@@ -108,11 +108,18 @@ def create_app(db_path=None, use_llm=True):
     async def preview(request):
         return output(commerce.preview(uid(request)))
 
+    def user_lock(user):
+        locks = app.state.locks
+        if len(locks) > 2000:
+            for k in [k for k, lk in list(locks.items()) if k != user and not lk.locked()]:
+                locks.pop(k, None)
+        return locks.setdefault(user, asyncio.Lock())
+
     async def cart_edit(request):
         auth = token(request)
         user = commerce.auth(auth)
         edit = CartEdit.model_validate(await body(request))
-        lock = app.state.locks.setdefault(user, asyncio.Lock())
+        lock = user_lock(user)
         async with lock:
             return output(await app.state.genie.turn(auth, "", edit=edit))
 
@@ -156,7 +163,7 @@ def create_app(db_path=None, use_llm=True):
             else:
                 raise Problem("Context must be an object or null")
         # Serialize chat turns for the same user, preventing conflicting confirmations and edits.
-        lock = app.state.locks.setdefault(user, asyncio.Lock())
+        lock = user_lock(user)
         async def execute(sink=None):
             async with lock:
                 return await app.state.genie.turn(auth, message, sink, context=ctx_arg)

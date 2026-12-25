@@ -137,6 +137,38 @@ class TestAllergenAliases(unittest.TestCase):
                     self.assertEqual(res["action"], "clarify", f"Expected clarify for {unknown!r}")
                     self.assertEqual(res["cart"]["items"], [], f"{unknown!r} silently added food!")
 
+    def test_unsupported_diets_and_order_my_usual(self):
+        for phrase in ("I'm vegan, order lunch", "vegan dinner under 300", "halal food please", "plant-based meal", "keto lunch", "lactose intolerant"):
+            intent = parse(phrase, ["Masala Dosa"])
+            self.assertTrue(intent.unidentified_avoidance, f"Expected unidentified_avoidance for {phrase!r}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with TestClient(create_app(Path(tmp) / "vegan_usual.db", use_llm=False)) as client:
+                token = client.post(
+                    "/api/eval/token", json={"city": "Pune", "diet": "veg", "allergens": ["peanut"], "budget": 500}
+                ).json()["token"]
+                headers = {"Authorization": "Bearer " + token}
+
+                # Vegan must never silently add dairy (e.g. Chilli Paneer)
+                res = client.post("/api/chat", headers=headers, json={"message": "I'm vegan, order lunch"}).json()
+                self.assertEqual(res["action"], "clarify")
+                self.assertEqual(res["cart"]["items"], [])
+
+                # "order my usual" with no history clarifies honestly
+                no_hist = client.post("/api/chat", headers=headers, json={"message": "order my usual"}).json()
+                self.assertEqual(no_hist["action"], "clarify")
+
+                # Place one order, then "order my usual" builds a preview (waits for confirmation)
+                p1 = client.post("/api/chat", headers=headers, json={"message": "something spicy under 300 in 30 minutes"}).json()
+                self.assertEqual(p1["action"], "preview")
+                placed = client.post("/api/chat", headers=headers, json={"message": "yes"}).json()
+                self.assertEqual(placed["action"], "placed")
+
+                usual = client.post("/api/chat", headers=headers, json={"message": "order my usual"}).json()
+                self.assertEqual(usual["action"], "preview")
+                self.assertEqual(len(usual["cart"]["items"]), 1)
+                self.assertNotIn("peanut", usual["cart"]["items"][0]["dish"]["allergens"])
+
 
 if __name__ == "__main__":
     unittest.main()
