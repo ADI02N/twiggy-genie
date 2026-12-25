@@ -89,13 +89,13 @@ def create_app(db_path=None, use_llm=True):
         if "veg" in request.query_params:
             filters["veg"] = request.query_params["veg"]
         if "allergens" in request.query_params:
-            filters["allergens"] = request.query_params["allergens"].split(",")
+            filters["allergens"] = [a for a in request.query_params["allergens"].split(",") if a.strip()]
         return output(commerce.search(uid(request), **SearchFilters.model_validate(filters).model_dump(exclude_none=True)))
 
     async def menu(request):
         filters=dict(request.query_params)
         if "allergens" in filters:
-            filters["allergens"]=filters["allergens"].split(",")
+            filters["allergens"]=[a for a in filters["allergens"].split(",") if a.strip()]
         return output(commerce.menu(uid(request), request.path_params["restaurant_id"],**SearchFilters.model_validate(filters).model_dump(exclude_none=True)))
 
     async def cart(request):
@@ -188,6 +188,9 @@ def create_app(db_path=None, use_llm=True):
         return JSONResponse({"error": exc.code, "message": str(exc)}, status_code=exc.status)
 
     async def validation_handler(request, exc):
+        if isinstance(exc, ValidationError):
+            detail = "; ".join(f"{'.'.join(str(x) for x in e.get('loc', ()))}: {e.get('msg', 'invalid')}" for e in exc.errors()) or "Invalid request payload"
+            return JSONResponse({"error":"invalid_request", "message":detail}, status_code=422)
         return JSONResponse({"error":"invalid_request", "message":str(exc)}, status_code=422)
 
     async def index(request):
@@ -228,7 +231,30 @@ def create_app(db_path=None, use_llm=True):
     app.state.mcp = mcp
     app.state.genie = Genie(commerce, app, use_llm)
     app.state.locks = {}
+    class SecurityHeaders:
+        def __init__(self, inner):
+            self.inner = inner
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] != "http":
+                return await self.inner(scope, receive, send)
+            async def send_with_headers(message):
+                if message["type"] == "http.response.start":
+                    headers = list(message.get("headers", []))
+                    existing = {k.lower() for k, _ in headers}
+                    for k, v in (
+                        (b"x-content-type-options", b"nosniff"),
+                        (b"x-frame-options", b"DENY"),
+                        (b"referrer-policy", b"strict-origin-when-cross-origin"),
+                    ):
+                        if k not in existing:
+                            headers.append((k, v))
+                    message = {**message, "headers": headers}
+                await send(message)
+            await self.inner(scope, receive, send_with_headers)
+
     app.add_middleware(RequestLimits)
+    app.add_middleware(SecurityHeaders)
     return app
 
 

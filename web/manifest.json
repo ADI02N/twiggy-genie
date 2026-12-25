@@ -8,9 +8,9 @@
   "theme_color": "#b93825",
   "icons": [
     {
-      "src": "/static/assets/indian-thali-hero.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "/static/assets/indian-thali-hero.webp",
+      "sizes": "1024x1024",
+      "type": "image/webp",
       "purpose": "any"
     }
   ]

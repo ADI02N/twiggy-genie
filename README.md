@@ -309,7 +309,7 @@ Baseline deterministic run (no API key; local machine):
 
 These numbers measure the supplied intent expectations, not hidden-test success or general-purpose model quality. The cost is zero because the deterministic mode does not invoke a paid provider. Run `python evaluate.py --llm` after adding credentials for LLM-assisted results; it reports provider token counts and cost when actual provider per-million token rates are configured.
 
-The corrected live Groq run also passed **38/40**, with zero recorded constraint violations: **35 provider attempts, 34 successful function responses and one network-error fallback**. Five quantity-only cases bypassed the model. Reported usage was **21,835 input / 5,244 output tokens**, with **879.9 ms** average scenario latency. Eight-second evaluation spacing is excluded from that latency. Cost is unknown because one failed request has no usage and no token rates were configured. See [LLM_VERIFICATION.md](LLM_VERIFICATION.md) for the initial failure, schema fix, completed live results and limitations.
+An earlier local paced Groq run also passed **38/40**, with zero recorded constraint violations: **35 provider attempts, 34 successful function responses and one network-error fallback**. Five quantity-only cases bypassed the model. Reported usage was **21,835 input / 5,244 output tokens**, with **879.9 ms** average scenario latency. Eight-second evaluation spacing is excluded from that latency. Cost is unknown because one failed request has no usage and no token rates were configured. See [LLM_VERIFICATION.md](LLM_VERIFICATION.md) for the initial failure, schema fix, completed live results and limitations. (The top summary table links the later committed `data/eval_results_live_groq.json` snapshot.)
 
 Phase 1 verification exercised the exact spicy/₹300/30-minute/vegetarian/no-peanuts request through the streaming chat endpoint and official in-process MCP client. Tests cover tool events, preview, explicit confirmation, repeated-confirmation rejection, cart clearing, cross-user order isolation, cancellation and terminal tracking streams. Follow-up regression tests cover unit-aware time/budget parsing, coordinated allergen lists and constraint memory through unsuccessful searches, refusals, edits and application restarts. The official SDK smoke test also passed over local TCP after restarting the updated server. See [PHASE1_VERIFICATION.md](PHASE1_VERIFICATION.md) for evidence and the pending browser checklist. Later browser checks are recorded in UI_DESIGN.md.
 
@@ -330,18 +330,14 @@ docker build -t twiggy-genie .
 docker run --rm -p 8000:8000 -v twiggy-state:/app/state -e PUBLIC_URL=http://localhost:8000 twiggy-genie
 ```
 
-Publish the source in a **new public GitHub repository created after the challenge unlock**. Do not upload .env files, SQLite data, dependency folders or passwords. The `.gitignore` excludes these. After a new public repo is created, run the following in this directory:
+The public repository is already published at https://github.com/ADI02N/twiggy-genie (`master`). To fork or clone and run your own copy:
 
 ```powershell
-git init
-git add .
-git commit -m "Build Twiggy Genie MCP food ordering agent"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/twiggy-genie.git
-git push -u origin main
+git clone https://github.com/ADI02N/twiggy-genie.git
+cd twiggy-genie
 ```
 
-Deploy that repository and submit the public repository and live application/MCP URL. Confirm the remote deployment independently via `smoke_mcp.py --base https://YOUR_DEPLOYED_HOST`.
+Deploy that repository and submit the public repository and live application/MCP URL. Confirm the remote deployment independently via `smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com`.
 
 ## Scope and limitations
 
