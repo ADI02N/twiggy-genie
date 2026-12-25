@@ -198,6 +198,26 @@ if($("copyMcpConfigBtn"))$("copyMcpConfigBtn").onclick=async()=>{
   try{await navigator.clipboard.writeText(txt);if($("mcpTokenStatus"))$("mcpTokenStatus").textContent="Copied MCP config JSON to clipboard."}
   catch{if($("mcpTokenStatus"))$("mcpTokenStatus").textContent="Select and copy the MCP config JSON below."}
 };
+if($("checkSystemStatusBtn"))$("checkSystemStatusBtn").onclick=async()=>{
+  const btn=$("checkSystemStatusBtn");btn.disabled=true;
+  const set=(id,txt)=>{if($(id))$(id).textContent=txt};
+  set("stCommerce","Checking…");set("stDatabase","Checking…");set("stAgent",token?"Checking…":"Sign in to check");
+  try{
+    const hr=await fetch("/health");const hd=hr.ok?await hr.json():null;
+    set("stCommerce",hd?.status==="ok"?`OK (${hd.restaurants} rest · ${hd.dishes} dishes)`:"Unavailable");
+  }catch{set("stCommerce","Unavailable")}
+  try{
+    const rr=await fetch("/ready");const rd=await rr.json().catch(()=>null);
+    set("stDatabase",rr.ok&&rd?.status==="ready"?`Ready (${rd.db||"db"})`:"Unavailable");
+  }catch{set("stDatabase","Unavailable")}
+  if(token){
+    try{
+      const ar=await api("/api/agent/status");
+      set("stAgent",ar.configured?`${ar.provider} · ${ar.model} (+ fallback)`:"Deterministic fallback");
+    }catch{set("stAgent","Unavailable")}
+  }
+  btn.disabled=false;
+};
 for(const v of ["signup","login","demo"]) $(v+"Tab").onclick=()=>setMode(v);
 $("closeDialog").onclick=()=>$("accountDialog").close();
 $("accountDialog").addEventListener("cancel",e=>{if(!token)e.preventDefault()});

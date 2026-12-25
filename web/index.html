@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="/static/super.css?v=sz-2">
   <link rel="stylesheet" href="/static/collections.css?v=genie-1">
   <link rel="stylesheet" href="/static/genie-polish.css?v=ht-1">
-  <link rel="stylesheet" href="/static/header.css?v=judge-1">
+  <link rel="stylesheet" href="/static/header.css?v=status-1">
   <link rel="preload" href="/static/assets/fonts/LibreBaskerville.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body>
@@ -85,6 +85,17 @@
       <p class="image-disclosure">Images illustrate food categories, not actual dishes or restaurants. Check each dish’s listed allergens.</p>
       <div id="compareTray" class="compare-tray" hidden><span id="compareCount" role="status"></span><button id="openComparison" class="quiet" type="button" aria-haspopup="dialog">Compare dishes</button><button id="clearComparison" class="link" type="button">Clear comparison</button></div><p id="compareNotice" class="catalog-status" role="status"></p><div id="catalogHome"><section id="orderAgainSection" class="order-again-section" aria-labelledby="orderAgainHeading" hidden><div class="market-section-heading"><div><h2 id="orderAgainHeading">Order again</h2><p>Quickly review a past meal at current menu prices and safety rules.</p></div></div><div id="orderAgainList" class="order-again-grid"></div></section><div id="personalSections" class="personal-sections" hidden></div><div id="homeEmptyState" class="empty-state-card" role="status" hidden></div><nav class="catalog-view-switch" aria-label="Browse food"><button id="restaurantTab" type="button" aria-pressed="true">Restaurants</button><button id="dishTab" type="button" aria-pressed="false">Dishes</button><button id="favouritesTab" type="button" aria-haspopup="dialog">Favourites</button></nav><section id="dishSection" class="market-section" aria-labelledby="dishHeading" hidden><div class="market-section-heading"><div><h2 id="dishHeading">Dishes worth a look</h2><p>Real menu prices. Add what you like, then review.</p></div><span id="dishResultCount"></span></div><div id="catalogDishes" class="catalog-dishes"></div></section><section id="restaurantSection" class="market-section" aria-labelledby="restaurantHeading"><div class="market-section-heading"><div><h2 id="restaurantHeading">Restaurants near you</h2><p>Open restaurants with dishes that match your preferences.</p></div><span id="restaurantResultCount"></span></div><div id="catalogRestaurants" class="restaurant-grid"></div></section></div>
       <section id="catalogMenu" class="market-section" aria-labelledby="menuHeading" hidden><nav class="menu-breadcrumbs" aria-label="Breadcrumb"><button id="catalogBack" class="link" type="button">Home</button><span aria-hidden="true">›</span><span id="breadcrumbCity">Your city</span><span aria-hidden="true">›</span><span id="breadcrumbRestaurant" aria-current="page">Menu</span></nav><div class="restaurant-hero"><div id="restaurantBanner" class="restaurant-banner" aria-hidden="true"></div><div class="restaurant-overview"><div class="restaurant-page-top"><span id="restaurantOpen" class="restaurant-open-status"></span><div id="restaurantSave"></div></div><h2 id="menuHeading">Restaurant menu</h2><p id="menuSubtitle"></p><div id="restaurantFacts" class="restaurant-facts"></div><p id="restaurantHours" class="restaurant-hours"></p><div class="restaurant-overview-actions"><button id="restaurantAskGenie" class="ask-context-btn" type="button">Ask Genie about this restaurant</button><a id="menuPermalink" class="link" href="/">Restaurant link</a></div></div></div><div class="menu-tools"><label for="menuQuery">Search this menu</label><input id="menuQuery" type="search" maxlength="100" placeholder="Find a dish in this restaurant…"><nav id="menuGroups" class="menu-groups" aria-label="Menu sections"></nav></div><div class="menu-results-heading"><h3>On the menu</h3><span id="menuResultCount" role="status"></span></div><div id="menuDishes" class="catalog-dishes menu-dishes"></div><div id="menuEmptyState" class="empty-state-card" role="status" hidden></div><p id="menuEmpty" class="catalog-status" hidden>No dishes match this menu search and section. Your food rules still apply.</p></section>
+      <section class="how-genie-works" aria-labelledby="howGenieHeading">
+        <div class="how-genie-head"><strong id="howGenieHeading">How Genie works</strong><span>Every order is checked in server code</span></div>
+        <ol class="how-genie-steps">
+          <li><b>1. Request</b><small>Natural language or UI</small></li>
+          <li><b>2. Genie AI</b><small>Groq + safe fallback</small></li>
+          <li><b>3. MCP tools</b><small>8 tools at /mcp</small></li>
+          <li><b>4. Guardrails</b><small>Diet, allergen &amp; Turso</small></li>
+          <li><b>5. Preview</b><small>5-min single-use ID</small></li>
+          <li><b>6. Confirm</b><small>2× confirm &gt; ₹2,000</small></li>
+        </ol>
+      </section>
       <details class="mcp-connect-card" id="connectAiSection">
         <summary>Connect your AI (MCP server · 8 tools)</summary>
         <div class="mcp-connect-body">
@@ -111,6 +122,19 @@
     }
   }
 }</pre>
+          </div>
+        </div>
+      </details>
+      <details class="mcp-connect-card" id="systemStatusCard">
+        <summary>Live system status</summary>
+        <div class="mcp-connect-body">
+          <p>Run real checks against the Commerce API, Turso/SQLite database, and AI interpreter.</p>
+          <div class="mcp-playground-actions"><button id="checkSystemStatusBtn" type="button" class="quiet">Check live status</button></div>
+          <div id="systemStatusGrid" class="system-status-grid" role="status">
+            <div><span>Commerce API</span><strong id="stCommerce">Not checked</strong></div>
+            <div><span>Database</span><strong id="stDatabase">Not checked</strong></div>
+            <div><span>MCP server</span><strong id="stMcp">8 tools at /mcp</strong></div>
+            <div><span>Genie AI</span><strong id="stAgent">Sign in to check</strong></div>
           </div>
         </div>
       </details>
@@ -204,6 +228,6 @@
   <dialog id="dashboardDialog" class="feature-dialog dashboard-dialog" aria-labelledby="dashboardTitle"><div class="feature-content"><div class="dialog-header"><div><h2 id="dashboardTitle">Evaluation &amp; safety</h2><p>Practice-test evidence and your recent activity.</p></div><div class="dialog-header-actions"><button id="refreshDashboard" type="button" class="quiet">Refresh</button><button id="closeDashboard" type="button" class="quiet" aria-label="Close evaluation dashboard">×</button></div></div><p id="dashboardError" class="error" role="alert"></p><section class="dashboard-section" aria-labelledby="evaluationTitle"><h3 id="evaluationTitle">Practice evaluations</h3><div id="evaluationSummary"></div><p class="dashboard-note">This snapshot covers the supplied practice cases, not the official hidden tests. Refresh reads the latest completed report; it does not start a benchmark.</p><label for="evaluationCases">Inspect a practice scenario</label><select id="evaluationCases"></select><div id="evaluationDetail"></div></section><section class="dashboard-section" aria-labelledby="activityTitle"><h3 id="activityTitle">Your recent activity</h3><div id="activitySummary"></div><p class="dashboard-note">Only your last 50 recorded completed turns are shown. Safety stops count refusals and blocks; live violations are not independently measured. Token counts are reported usage, not a billing statement.</p><div id="toolMetrics" class="tool-metrics"></div><div id="activityTurns"></div></section></div></dialog>
   <dialog id="groupDialog" class="feature-dialog"><div class="feature-content"><div class="dialog-header"><h2>Share a meal</h2><button id="closeGroups" type="button" class="quiet" aria-label="Close group order">×</button></div><p>Members add their own dishes. The host reviews and confirms the final order. Host and member restrictions apply.</p><div class="group-forms"><form id="createGroupForm"><h3>Start a group</h3><label>Group name<input id="groupName" value="Our meal" maxlength="80" required></label><label>Total budget (₹)<input id="groupBudget" type="number" value="1500" min="1" max="100000" required></label><button id="createGroup" class="quiet" type="submit">Create group</button></form><form id="joinGroupForm"><h3>Join an invitation</h3><label>Invitation code<input id="groupInvite" maxlength="100" required></label><button id="joinGroup" class="quiet" type="submit">Join group</button></form></div><p id="groupError" class="error" role="alert"></p><div class="group-picker"><select id="groupSelect" aria-label="Choose a group"></select><button id="refreshGroup" class="quiet" type="button">Refresh draft</button></div><div id="groupDetails"></div><div id="groupDishChoices"></div></div></dialog>
   <dialog id="groupBuilderDialog" class="feature-dialog group-builder-dialog" aria-labelledby="gbTitle"><div class="feature-content"><div class="dialog-header"><div><h2 id="gbTitle">Plan a group meal</h2><p>Group Genie picks one dish per person from a single open restaurant within budget.</p></div><button id="closeGroupBuilder" class="quiet" type="button" aria-label="Close group meal planner">×</button></div><form id="groupBuilderForm"><div class="gb-grid"><label>People (2–8)<input id="gbPeople" type="number" min="2" max="8" value="4" required autocomplete="off"></label><label>Total budget (₹)<input id="gbBudget" type="number" min="100" max="100000" value="1200" required autocomplete="off"></label></div><div id="gbSeats" class="gb-seats"></div><p class="address-note">Selection runs deterministically in code. Nothing is added to your cart until you review and approve the plan.</p><div class="address-actions"><button class="primary" type="submit">Build group plan →</button><button id="cancelGroupBuilder" class="quiet" type="button">Cancel</button></div></form></div></dialog>
-  <script src="/static/assets/vendor/embla-carousel.umd.js?v=ht-1"></script><script src="/static/assets/vendor/leaflet.js?v=ht-1"></script><script src="/static/maps.js?v=ht-1"></script><script src="/static/addresses.js?v=ht-1"></script><script src="/static/features.js?v=audit-1"></script><script src="/static/catalog.js?v=ht-1"></script><script src="/static/app.js?v=judge-1" type="module"></script>
+  <script src="/static/assets/vendor/embla-carousel.umd.js?v=ht-1"></script><script src="/static/assets/vendor/leaflet.js?v=ht-1"></script><script src="/static/maps.js?v=ht-1"></script><script src="/static/addresses.js?v=ht-1"></script><script src="/static/features.js?v=audit-1"></script><script src="/static/catalog.js?v=ht-1"></script><script src="/static/app.js?v=status-1" type="module"></script>
 </body>
 </html>
