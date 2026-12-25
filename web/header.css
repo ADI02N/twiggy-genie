@@ -626,3 +626,29 @@ a.group-cta {
   align-items: center;
   text-decoration: none;
 }
+.mcp-playground {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #e2d6ca;
+}
+.mcp-playground-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mcp-token-status {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #28553e;
+}
+.mcp-config-block {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #2b1d19;
+  color: #f8efe8;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-x: auto;
+}

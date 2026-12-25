@@ -1,6 +1,7 @@
 """Bounded OpenAI-compatible preference extraction. Never executes commerce tools."""
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -57,14 +58,22 @@ def status(enabled=True):
             "mode": "configured" if config["key"] and enabled else "deterministic"}
 
 
+_COOLDOWN_BY_TARGET: dict[tuple[str, str], float] = {}
+_CONSECUTIVE_429: dict[tuple[str, str], int] = {}
+
+
 async def extract(message, profile, context, events):
     config = settings()
+    target_key = (config["base_url"], config["key"])
     started = time.perf_counter()
     event = {"type": "model", "name": "fallback_parser", "provider": config["provider"],
              "model": config["model"], "success": False, "attempted": False, "usage": {}}
     reason = "missing_api_key"
     try:
         if not config["key"]:
+            return None
+        if time.monotonic() < _COOLDOWN_BY_TARGET.get(target_key, 0.0):
+            reason = "rate_limit_cooldown"
             return None
         parsed_url = urlparse(config["base_url"])
         if parsed_url.scheme != "https" or not parsed_url.hostname or parsed_url.username or parsed_url.password:
@@ -101,6 +110,23 @@ async def extract(message, profile, context, events):
         async with httpx.AsyncClient(timeout=15, follow_redirects=False) as client:
             response = await client.post(config["base_url"] + "/chat/completions",
                 headers={"Authorization": "Bearer " + config["key"]}, json=payload)
+            if getattr(response, "status_code", 200) == 429:
+                retry_hdr = response.headers.get("retry-after", "")
+                try:
+                    wait_s = float(retry_hdr) if retry_hdr else 0.0
+                except ValueError:
+                    wait_s = 0.0
+                if 0 < wait_s <= 2.5:
+                    await asyncio.sleep(wait_s)
+                    response = await client.post(config["base_url"] + "/chat/completions",
+                        headers={"Authorization": "Bearer " + config["key"]}, json=payload)
+                if getattr(response, "status_code", 200) == 429:
+                    _CONSECUTIVE_429[target_key] = _CONSECUTIVE_429.get(target_key, 0) + 1
+                    if _CONSECUTIVE_429[target_key] >= 2:
+                        _COOLDOWN_BY_TARGET[target_key] = time.monotonic() + min(30.0, max(5.0, wait_s or 10.0))
+            else:
+                _CONSECUTIVE_429.pop(target_key, None)
+                _COOLDOWN_BY_TARGET.pop(target_key, None)
             response.raise_for_status()
             data = response.json()
         if not isinstance(data, dict):

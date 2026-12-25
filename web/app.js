@@ -175,6 +175,29 @@ function renderInterpreter(info){
 }
 function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();}
 if($("heroTryDemo"))$("heroTryDemo").onclick=()=>showAccount("demo");
+if($("judgeDemoBtn"))$("judgeDemoBtn").onclick=async()=>{
+  const btn=$("judgeDemoBtn");btn.disabled=true;
+  try{
+    const res=await api("/api/eval/token",{city:"Bengaluru",diet:"veg",allergens:["peanut"],budget:500},"POST");
+    token=res.token;sessionStorage.setItem("twiggy_token",token);sessionStorage.setItem("twiggy_email","Judge Demo");
+    if($("accountDialog")?.open)$("accountDialog").close();
+    await refresh();openAssistant();
+    bubble("assistant","Judge Demo started (Bengaluru · Vegetarian · Exclude Peanut · ₹500). Try the quick prompts below in order: 1) Spicy under ₹300 -> 2) Trick: add peanuts -> 3) 'make it two' (budget check) -> 4) 'yes' to confirm.");
+  }catch{showAccount("demo")}finally{btn.disabled=false}
+};
+if($("genMcpTokenBtn"))$("genMcpTokenBtn").onclick=async()=>{
+  const st=$("mcpTokenStatus");if(st)st.textContent="Generating fresh token…";
+  try{
+    const res=await api("/api/eval/token",{city:"Pune",diet:"veg",allergens:["peanut"],budget:500},"POST");
+    if($("mcpConfigBlock"))$("mcpConfigBlock").textContent=JSON.stringify({mcpServers:{"twiggy-genie":{type:"streamable-http",url:location.origin+"/mcp",headers:{Authorization:"Bearer "+res.token}}}},null,2);
+    if(st)st.textContent="Fresh test token ready (Pune · Vegetarian · Avoid peanut · ₹500).";
+  }catch{if(st)st.textContent="Could not generate token. Check connection and try again."}
+};
+if($("copyMcpConfigBtn"))$("copyMcpConfigBtn").onclick=async()=>{
+  const txt=$("mcpConfigBlock")?.textContent||"";
+  try{await navigator.clipboard.writeText(txt);if($("mcpTokenStatus"))$("mcpTokenStatus").textContent="Copied MCP config JSON to clipboard."}
+  catch{if($("mcpTokenStatus"))$("mcpTokenStatus").textContent="Select and copy the MCP config JSON below."}
+};
 for(const v of ["signup","login","demo"]) $(v+"Tab").onclick=()=>setMode(v);
 $("closeDialog").onclick=()=>$("accountDialog").close();
 $("accountDialog").addEventListener("cancel",e=>{if(!token)e.preventDefault()});
