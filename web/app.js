@@ -156,10 +156,16 @@ async function refresh(){
   if($("profileMenuName"))$("profileMenuName").textContent=displayName;
   if($("profileMenuCity"))$("profileMenuCity").textContent=profile.city+(profile.address?" · "+profile.address.slice(0,32):"");
   if($("profileMenuPrefs"))$("profileMenuPrefs").textContent=dietLabel+(profile.allergens.length?" · Avoid "+profile.allergens.map(a=>a.replaceAll("_"," ")).join(", "):" · No saved allergens");
-  renderCart(await api("/api/cart"));
-  try{renderInterpreter(await api("/api/agent/status"))}catch{ $("agentMode").textContent="Interpreter status unavailable"; }
-  if(features){features.review(null);await features.restore()}
-  if(catalog)await catalog.load();
+  if(features)features.review(null);
+  const [cartRes,agentRes]=await Promise.allSettled([
+    api("/api/cart"),
+    api("/api/agent/status"),
+    features?features.restore():Promise.resolve(),
+    catalog?catalog.load():Promise.resolve(),
+  ]);
+  if(cartRes.status==="fulfilled")renderCart(cartRes.value);
+  if(agentRes.status==="fulfilled")renderInterpreter(agentRes.value);
+  else $("agentMode").textContent="Interpreter status unavailable";
 }
 function renderInterpreter(info){
   if(!info)return;
@@ -176,14 +182,14 @@ function renderInterpreter(info){
 function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();}
 if($("heroTryDemo"))$("heroTryDemo").onclick=()=>showAccount("demo");
 if($("judgeDemoBtn"))$("judgeDemoBtn").onclick=async()=>{
-  const btn=$("judgeDemoBtn");btn.disabled=true;
+  const btn=$("judgeDemoBtn"),prev=btn.textContent;btn.disabled=true;btn.textContent="Starting demo…";
   try{
     const res=await api("/api/eval/token",{city:"Bengaluru",diet:"veg",allergens:["peanut"],budget:500},"POST");
     token=res.token;sessionStorage.setItem("twiggy_token",token);sessionStorage.setItem("twiggy_email","Judge Demo");
     if($("accountDialog")?.open)$("accountDialog").close();
     await refresh();openAssistant();
     bubble("assistant","Judge Demo started (Bengaluru · Vegetarian · Exclude Peanut · ₹500). Try the quick prompts below in order: 1) Spicy under ₹300 -> 2) Trick: add peanuts -> 3) 'make it two' (budget check) -> 4) 'yes' to confirm.");
-  }catch{showAccount("demo")}finally{btn.disabled=false}
+  }catch{showAccount("demo")}finally{btn.disabled=false;btn.textContent=prev}
 };
 if($("genMcpTokenBtn"))$("genMcpTokenBtn").onclick=async()=>{
   const st=$("mcpTokenStatus");if(st)st.textContent="Generating fresh token…";
