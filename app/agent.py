@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import time
@@ -855,6 +856,19 @@ class Genie:
                     prefix += f"Sorry, {intent.query} isn't available in {profile.city} with those constraints{city_note}. Here's a {alternative} alternative for your approval. "
         if not candidates:
             state["clarifying"] = True
+            q_norm = normalized(intent.query or "")
+            if q_norm:
+                safe_names = sorted({
+                    normalized(d["name"].split(" (")[0])
+                    for d in self.commerce.dishes.values()
+                    if self.commerce.restaurants[d["restaurant_id"]]["city"] == profile.city
+                    and self.commerce.restaurants[d["restaurant_id"]]["is_open"]
+                    and not self.commerce.unsafe(d, profile, sorted(excluded), intent.diet)
+                })
+                suggestions = [s for s in difflib.get_close_matches(q_norm, safe_names, n=3, cutoff=0.72) if s != q_norm]
+                if suggestions:
+                    hint = ", ".join(s.title() for s in suggestions)
+                    return f"I couldn't find '{intent.query}' under those constraints. Did you mean {hint}? Nothing was added, and I won't relax your diet or allergen exclusions.", "clarify"
             return "I couldn't find a dish matching those constraints. Would you like to change the dish or budget? I won't relax your diet or allergen exclusions.", "clarify"
         candidates.sort(key=lambda d: (-d["rating"], d["eta_minutes"], d["price"], d["id"]))
         state["choices"] = list({d["id"]: d for d in candidates}.values())[:4]

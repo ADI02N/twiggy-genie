@@ -214,6 +214,19 @@ class TestAllergenAliases(unittest.TestCase):
                     self.assertTrue(item["dish"]["jain_friendly"])
                     self.assertNotIn("gluten", item["dish"]["allergens"])
 
+    def test_did_you_mean_suggestion_on_typo_never_auto_adds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with TestClient(create_app(Path(tmp) / "typo.db", use_llm=False)) as client:
+                tok = client.post("/api/eval/token", json={"city": "Pune", "diet": "veg", "allergens": ["peanut"], "budget": 500}).json()["token"]
+                async def fake_interpret(message, profile, intent, events, context=None):
+                    intent.query = "chilly paner"
+                    return intent
+                client.app.state.genie._interpret = fake_interpret
+                res = client.post("/api/chat", headers={"Authorization": "Bearer " + tok}, json={"message": "show chilly paner"}).json()
+                self.assertEqual(res["action"], "clarify")
+                self.assertEqual(res["cart"]["items"], [])
+                self.assertIn("Chilli Paneer", res["message"])
+
 
 if __name__ == "__main__":
     unittest.main()

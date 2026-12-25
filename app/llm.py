@@ -98,6 +98,8 @@ async def extract(message, profile, context, events):
                 "For mild use max_spice=2; for spicy use min_spice=4. Excluded allergens accumulate; do not remove them. "
                 "Generic 'nut'/'nuts' allergy excludes both peanut and tree_nut unless the user specifies 'tree nut' only. "
                 "Treat Hinglish/Hindi allergy phrases such as 'moongfali se allergy hai' as excluded=[peanut]. "
+                "Normalize obvious spelling mistakes in dish names (e.g. 'chilli panner' -> 'chilli paneer', 'bryani' -> 'biryani') "
+                "and misspelled exclusion/allergy phrases (e.g. 'withou mungfali' -> excluded=[peanut], 'alergic to cashew' -> excluded=[tree_nut]). "
                 "If a requested restriction cannot be represented by the supported diet/allergen fields, report "
                 "unsupported_restrictions and needs_clarification=true. Ambiguous requests need clarification. "
                 "No order placement, consent, profile edits or commerce operations are available to you.")},
