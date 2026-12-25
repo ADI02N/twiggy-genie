@@ -457,14 +457,14 @@
     display: none;
   }
   .hero-food {
-    width: 155px;
-    height: 155px;
-    top: 8px;
-    right: -34px;
-    opacity: 0.94;
+    width: 132px;
+    height: 132px;
+    top: 10px;
+    right: 0;
+    opacity: 0.96;
   }
   .market-hero p {
-    max-width: calc(100% - 132px);
+    max-width: calc(100% - 142px);
     font-size: 12px;
     line-height: 1.55;
   }
