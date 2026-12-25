@@ -1,5 +1,7 @@
 # Architecture
 
+## System Diagram
+
 ```
 Browser (Genie)                 External MCP client
         | bearer + SSE                    | bearer + MCP
@@ -10,7 +12,7 @@ Browser (Genie)                 External MCP client
         |                                 v
         +---- /api/* ------------> Commerce service
                                   |             |
-                             SQLite state   immutable JSON catalogue
+                      SQLite / Turso state   immutable JSON catalogue
 ```
 
 ## Boundaries
@@ -90,6 +92,19 @@ This enforces a valid preview and separate high-value confirmation step. Externa
 ## Delivery
 
 The distance is calculated with Haversine between restaurant and delivery coordinates. Travel time assumes 25 km/h and is added to each dish's preparation time. The cart ETA is the maximum of the item ETAs. Without coordinates we use the selected city centre; we do not pretend to geocode the address. The simulator derives lifecycle state from elapsed time since placement, so it survives process restart. Cancellation is allowed only before preparation.
+
+## Data Model
+
+- **Immutable catalogue (`data/restaurants.json`, `data/dishes.json`):** 120 restaurants (`id`, `name`, `city`, `cuisine`, `rating`, `open_hours`, `is_open`, `lat`, `lng`) and 3,000 dishes (`id`, `restaurant_id`, `name`, `veg_type`, `jain_friendly`, `price`, `prep_minutes`, `spice_level`, `allergens`).
+- **Core tables (`app/commerce.py`):** `users` (`id`, `email`, `salt`, `password_hash`, `profile` JSON), `tokens` (`hash`, `uid`, `expires`), `cart` (`uid`, `dish_id`, `quantity`), `revisions` (`uid`, `version`), `previews` (`id`, `uid`, `revision`, `expires`, `stage`, `used`), `orders` (`id`, `uid`, `cart`, `address`, `created`, `cancelled`), `chat` (`uid`, `state`), `messages` (`id`, `uid`, `role`, `content`, `created`).
+- **Feature tables:** `food_groups` & `food_group_items` (`app/groups.py`), `activity` (`app/insights.py`), `favourites`, `recent_searches`, and `delivery_addresses` (`app/browse.py`).
+
+## Design Trade-offs
+
+- **Deterministic guardrails vs. LLM-only enforcement:** Diet, allergen (including `groundnut`/`moongfali` aliases), closed-restaurant, and consent checks run in server Python/SQLite code rather than prompts, preventing prompt-injection bypasses (`0` violations across evals) at the cost of strictness when a user asks vaguely.
+- **SQLite + optional Turso Hrana HTTP (`app/turso.py`) vs. Postgres:** Keeps zero-setup local SQLite for tests/evals while persisting state across stateless free-tier restarts via `httpx` with zero new dependencies; trades ~150–400 ms per remote query on free hosting for simplicity.
+- **Saved `profile.budget` preference vs. request `max_total` hard limit:** Saved profile budget guides recommendations and warns in the cart, whereas explicit request limits (`"under 300"`) hard-block checkout so users aren't locked out of larger occasional orders.
+- **Server-side single-use `confirmation_id` + > ₹2,000 two-stage confirm:** Prevents LLM or stale-UI placement races at the cost of requiring a fresh `preview_order` after any cart, address, or policy change.
 
 ## Deployment considerations
 

@@ -27,9 +27,34 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 | Live MCP deployment fix | Added `RENDER_EXTERNAL_HOSTNAME` + `hostname:*` handling in `app/mcp_server.py` (resolved Render `421 Misdirected Request` while keeping DNS-rebinding protection enabled) |
 | Bonus features | Shareable `?join=CODE` group-order link, Web Speech voice mic & read-aloud, Hinglish phrasing, time-based suggestions |
 
+### Test Logins & Instant Demo
+- **Instant Demo (no email needed):** Open https://twiggy-genie-3rhu.onrender.com and click **Try demo** in the hero or modal, pick a city/diet/allergens/budget, and start exploring immediately.
+- **Persistent Test Account (verified across Render restarts via Turso):**
+  - Email: `check_d00f8e@example.com` · Password: `CheckPass#2026` *(demo account with zero private data)*
+- **API / MCP Bearer Token:** Call `POST /api/eval/token` with `{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}`.
+
+### Feature Status
+
+| Feature | Status | Notes |
+|---|---|---|
+| Marketplace, search, filters, Veg/Non-veg & menus | **Working Live** | 120 restaurants, 3,000 dishes across 6 Indian cities |
+| Diet, allergen (incl. `groundnut`/`moongfali` → `peanut`), ETA, spice & budget guardrails | **Working Live** | Enforced server-side in `app/commerce.py` on search, cart, preview & placement |
+| 8-tool MCP Server (`/mcp`) & `POST /api/eval/token` | **Working Live** | Verified with `smoke_mcp.py` + adversarial checks |
+| Revision-bound consent & ₹2,000 double confirmation | **Working Live** | Single-use 5-min `confirmation_id`, invalidated on cart/profile/city edits |
+| Order placement, tracking & delivery | **Simulated** | Elapsed-time state machine & Haversine straight-line ETA (no real payment/GPS) |
+| Persistence across restarts | **Working Live** | Optional Turso/libSQL HTTP adapter (`app/turso.py`) when `TURSO_DATABASE_URL` is set |
+| Bonus: `?join=CODE` group links, Group Genie, Hinglish, time suggestions, voice | **Working Live** | Voice mic uses browser Web Speech API over HTTPS |
+
+### AI Usage Log
+- **Development assistance:** Built iteratively across 23–25 Dec 2026 with **Google Antigravity (Gemini)** for UI polish, WebP asset compression, Turso HTTP adapter (`app/turso.py`), mobile responsiveness, and documentation.
+- **Runtime model:** Optional **Groq (`openai/gpt-oss-20b`)** via `app/llm.py` for structured `interpret_food_request` preference extraction, paired with a deterministic fallback parser (`app/agent.py`, `app/language.py`).
+- **Human & automated verification:** All code was reviewed and verified via **142+ backend tests** (`python test_runner.py`), **63 frontend tests** (`node --test tests/frontend_controls.cjs`), **40-case deterministic & live Groq evals** (`38/40`, `0` violations), live `smoke_mcp.py`, adversarial MCP checks, and live Chrome mobile (`390×844`) inspection.
+
 ---
 
 **Continuing with another AI? Start with [AI_HANDOFF.md](AI_HANDOFF.md)** for the complete feature inventory, requirements, safeguards, code map, verification evidence and remaining work.
+
+The live `/mcp` endpoint was also checked with the official [MCP Inspector](https://github.com/modelcontextprotocol/inspector) CLI: all eight tools listed and a read-only restaurant search returned successfully. This verifies Inspector transport/tool access; it does not establish every assistant client's authentication compatibility or guarantee a challenge score.
 
 An original food marketplace with restaurant discovery, direct menu ordering, a conversational assistant and authenticated Streamable HTTP MCP tools. It is seeded from the India AI Open Round 2 challenge data; orders and delivery are simulated.
 

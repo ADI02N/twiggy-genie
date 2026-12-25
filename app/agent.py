@@ -418,7 +418,7 @@ class Genie:
         asking_eta = bool(re.search(r"\b(?:eta|long|time|minutes|mins|arrive|arrival|deliver|delivery|fast|slow|hours|open)\b", t))
         asking_diet = bool(re.search(r"\b(?:veg|vegetarian|nonveg|non veg|jain|egg|eggetarian|diet)\b", t))
         asking_spice = bool(re.search(r"\b(?:spice|spicy|mild|hot|heat)\b", t))
-        asking_allergen = bool(re.search(r"\b(?:allergen|allergens|allergy|allergic|peanut|peanuts|dairy|milk|gluten|wheat|soy|shellfish|prawn|shrimp|crab|nut|nuts|tree nut|contain|contains|safe|free)\b", t))
+        asking_allergen = bool(re.search(r"\b(?:allergen|allergens|allergy|allergic|peanut|peanuts|groundnut|groundnuts|moongfali|mungfali|dairy|milk|gluten|wheat|soy|shellfish|prawn|shrimp|crab|nut|nuts|tree nut|contain|contains|safe|free)\b", t))
         if ctx["kind"] == "restaurant":
             lines = [f"{ctx['name']} ({ctx['cuisine']}, {ctx['city']}) — rating ★ {ctx['rating']:.1f}/5."] if "rating" in ctx else [f"{ctx['name']}: {ctx.get('reason') or 'Unavailable.'}"]
             if "is_open" in ctx:
