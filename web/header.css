@@ -352,6 +352,16 @@
   .market-hero {
     overflow: clip;
   }
+  /* Fix Embla + .personal-dishes overflow-x:auto clipping cards mid-screen on swipe */
+  .personal-dishes.embla__container,
+  .catalog-categories.embla__container {
+    overflow: visible;
+  }
+  .carousel-wrap,
+  .embla {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
   .header-menu[open] > .menu-panel {
@@ -427,11 +437,16 @@
     display: none;
   }
   .hero-food {
-    width: 175px;
-    height: 175px;
-    top: 10px;
-    right: -46px;
-    opacity: 0.92;
+    width: 155px;
+    height: 155px;
+    top: 8px;
+    right: -34px;
+    opacity: 0.94;
+  }
+  .market-hero p {
+    max-width: calc(100% - 132px);
+    font-size: 12px;
+    line-height: 1.55;
   }
   .hero-image-note {
     display: none;
