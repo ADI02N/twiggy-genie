@@ -202,9 +202,9 @@ def create_app(db_path=None, use_llm=True):
             with commerce.db() as db:
                 row = db.execute("SELECT 1").fetchone()
             ok = bool(row and row[0] == 1)
-            return output({"status": "ready" if ok else "unavailable", "db": "turso" if turso.is_configured() else "sqlite"}, 200 if ok else 503)
+            return JSONResponse({"status": "ready" if ok else "unavailable", "db": "turso" if turso.is_configured() else "sqlite"}, status_code=200 if ok else 503)
         except Exception:
-            return output({"status": "unavailable", "db": "turso" if turso.is_configured() else "sqlite"}, 503)
+            return JSONResponse({"status": "unavailable", "db": "turso" if turso.is_configured() else "sqlite"}, status_code=503)
 
     async def agent_status(request):
         uid(request)
