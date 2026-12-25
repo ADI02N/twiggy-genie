@@ -576,10 +576,24 @@
 .cart-panel.is-empty #clearCart {
   display: none;
 }
-#heroTryDemo {
+#heroTryDemo,
+#judgeDemoBtn {
+  width: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 18px;
   font-size: 13px;
+}
+.market-assistant {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.market-assistant > span {
+  display: none;
+}
+.market-assistant > .group-cta {
+  white-space: nowrap;
 }
 #heroTryDemo[hidden] {
   display: none;
