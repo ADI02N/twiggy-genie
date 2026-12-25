@@ -68,7 +68,7 @@ The master task prompt is [MASTER_IMPLEMENTATION_PROMPT.md](MASTER_IMPLEMENTATIO
 - **Interactive Leaflet + OpenStreetMap maps (`web/maps.js`):** Vendored Leaflet `v1.9.4` (BSD-2) locally with address pin-dropping (populates optional `lat/lng`) and an owner-scoped simulated tracking mini-map (`GET /api/orders/{order_id}/map`, honestly labelled straight-line path, not live GPS).
 - **Smart ordering:** Same-restaurant **Complete your meal** cart pairings (`cart_analysis().pairings`) within remaining hard rules and real IST schedule status (`hours_status`). Fixed the onboarding floating-pill leak and hero caption margin.
 
-Latest verification: **135 backend tests and 55 frontend tests pass**, TCP `smoke_mcp.py` passed (`http://127.0.0.1:8014`), and the `?v=super-1` browser pass passed with **0 console errors, 0 warnings, and 0 Leaflet/OSM errors** (follow-up re-check of two `?v=super-2` fixes was halted by a browser-subagent `429` quota limit).
+Latest verification: see the authoritative **Tests** row at the top (`146 backend`, `64 frontend`). TCP `smoke_mcp.py` passed (`http://127.0.0.1:8014`), and the `?v=super-1` browser pass passed with **0 console errors, 0 warnings, and 0 Leaflet/OSM errors** (follow-up re-check of two `?v=super-2` fixes was halted by a browser-subagent `429` quota limit).
 
 ### Premium redesign, exact dish WebP imagery and Group Genie (`feat/premium-redesign`)
 
@@ -77,7 +77,7 @@ Latest verification: **135 backend tests and 55 frontend tests pass**, TCP `smok
 - **Editorial UI polish:** Eliminated the mirrored modal backdrop bug, deduplicated home carousels, added Embla prev/next arrows and skeleton loaders, unified CTA/dialog/evaluation badge hierarchy, de-cluttered active tracking, added inline **Refresh order preview**, restored prompts after **New chat**, and fixed mobile `Sort by` clipping.
 - **Group Genie (deterministic planner):** Try `"Dinner for 4 under ₹1200, one Jain, one peanut allergy, two like spicy."` Python code (`app/group_genie.py`) selects one dish per person from a single open restaurant within budget, explains why each is allowed, and adds nothing until you approve (`POST /api/groups/plan/apply` reuses `app/groups.py` and MCP `add_to_cart(group_id=...)` with normal review/confirmation).
 
-Latest verification: **132 backend tests and 52 frontend tests pass**, TCP `smoke_mcp.py` passed (`http://127.0.0.1:8013`), deterministic practice snapshot passed **38/40** (**0 recorded violations**, **275.33 ms** mean latency; cases 20/34 remain dataset-limited failures), and isolated browser verification (`?v=premium-1`, 1440×900 & 390×844) **passed with 0 console errors, 0 warnings, and 69/69 HTTP 200/304**.
+Milestone verification: TCP `smoke_mcp.py` passed (`http://127.0.0.1:8013`), deterministic practice snapshot passed **38/40** (**0 recorded violations**, **275.33 ms** mean latency; cases 20/34 remain dataset-limited failures), and isolated browser verification (`?v=premium-1`, 1440×900 & 390×844) **passed with 0 console errors, 0 warnings, and 69/69 HTTP 200/304**. (Current suite counts are listed in the top summary table.)
 
 ### Context-aware Genie, helpful empty results and improved cart
 
@@ -87,7 +87,7 @@ Latest verification: **132 backend tests and 52 frontend tests pass**, TCP `smok
 
 Authenticated `no-store` additions: `POST /api/assistant/context` and `GET /api/cart/summary`; optional `context` on `POST /api/chat`; additive `empty_state` on `GET /api/discovery`; additive `context` and `cart_analysis` on `/api/session`, `/api/chat` and `/api/cart/edit`. The original `GET /api/cart` contract and all eight MCP tools are unchanged.
 
-Latest verification: **127 backend tests and 50 frontend tests pass**, JS syntax checks pass, real TCP `smoke_mcp.py` passed against an isolated server, and the deterministic practice snapshot passed **38/40**, **0 recorded constraint violations**, 6.35 avg tool calls, **366.99 ms mean latency** (cases 20/34 remain dataset-limited failures). Isolated browser verification (`?v=context-2`) **passed** at 1440×900, 1024×768, 390×844, and 320×700 with zero console errors (see [UI_DESIGN.md](UI_DESIGN.md) for verified fixes and two minor 320 px polish notes; overflow checked visually because `evaluate_script` was blocked by policy).
+Milestone verification: JS syntax checks passed, real TCP `smoke_mcp.py` passed against an isolated server, and the deterministic practice snapshot passed **38/40**, **0 recorded constraint violations**, 6.35 avg tool calls, **366.99 ms mean latency** (cases 20/34 remain dataset-limited failures). Isolated browser verification (`?v=context-2`) **passed** at 1440×900, 1024×768, 390×844, and 320×700 with zero console errors (see [UI_DESIGN.md](UI_DESIGN.md) for verified fixes and two minor 320 px polish notes; overflow checked visually because `evaluate_script` was blocked by policy). (Current suite counts are listed in the top summary table.)
 
 ### Personalised home, saved addresses and dish comparison
 
@@ -99,7 +99,7 @@ Use **Compare** on dish cards or details, select two or three dishes, then **Com
 
 Authenticated `no-store` endpoints: `/api/addresses` (GET/POST), `/api/addresses/{id}` (PUT/DELETE), `/api/addresses/{id}/select` (POST), and `/api/compare?ids=...` (GET). Home sections extend `/api/discovery`; the required eight MCP tools are unchanged.
 
-Latest verification: **121 backend tests and 46 frontend tests pass**, plus the TCP MCP smoke flow. Isolated browser checks covered 1440/1024 px desktops, a 768 px tablet and 390/320 px phones: taste-based rows after saving a favourite/reload, saved-address persistence/edit/activation, checkout reset, comparison selection/current totals, additions to the shared cart, address-based order review and simulated placement. No measured page overflow or recorded browser warnings/errors. No new full live-provider or official hidden-test run was performed.
+Milestone verification: TCP MCP smoke flow passed. Isolated browser checks covered 1440/1024 px desktops, a 768 px tablet and 390/320 px phones: taste-based rows after saving a favourite/reload, saved-address persistence/edit/activation, checkout reset, comparison selection/current totals, additions to the shared cart, address-based order review and simulated placement. No measured page overflow or recorded browser warnings/errors. (Current suite counts are listed in the top summary table.)
 
 ### Restaurant pages, smart search and favourites
 
@@ -111,7 +111,7 @@ Use the heart on a restaurant or dish to save it. Open **Favourites** beside the
 
 These preferences use authenticated, `no-store` REST endpoints: `/api/favourites` (GET/PUT), `/api/search/recent` (GET/POST/DELETE) and `/api/search/suggestions` (GET). They do not add MCP tools, change prices or invalidate an otherwise valid order confirmation. There are no fabricated reviews, addresses, ingredients or discounts.
 
-Previous restaurant/search verification: **117 backend tests and 41 frontend tests passed**, plus the TCP MCP smoke flow. Tests include isolation/persistence, unavailable favourites, bounded case-insensitive recent searches, safe suggestions, payload limits, unchanged checkout consent and delayed responses across account changes. Isolated browser checks covered desktop and 390/320 px phones: suggestions/keyboard/history clearing, full pages, menu search/groups, hearts, reload/back/forward, unavailable-item removal, shared cart additions and simulated placement. The refreshed deterministic snapshot completed **38/40** tasks, zero recorded constraint violations, 6.35 tools and 343.43 ms mean latency; cases 20/34 still have no matching food. No new full live-provider or official hidden-test run is claimed.
+Milestone verification: TCP MCP smoke flow passed. Tests include isolation/persistence, unavailable favourites, bounded case-insensitive recent searches, safe suggestions, payload limits, unchanged checkout consent and delayed responses across account changes. Isolated browser checks covered desktop and 390/320 px phones: suggestions/keyboard/history clearing, full pages, menu search/groups, hearts, reload/back/forward, unavailable-item removal, shared cart additions and simulated placement. The refreshed deterministic snapshot completed **38/40** tasks, zero recorded constraint violations, 6.35 tools and 343.43 ms mean latency; cases 20/34 still have no matching food. (Current suite counts are listed in the top summary table.)
 
 The current interface combines a broad food/search homepage with an Indian editorial visual identity: locally served Libre Baskerville/DM Sans, an original thali hero, spice line art and a tomato/leaf palette. Restaurant/menu/cart data and ordering safety behavior are retained. Search and cuisine actions reveal the loaded results. [UI_DESIGN.md](UI_DESIGN.md) documents the approved references and checks; [EDITORIAL_ASSETS.md](web/assets/EDITORIAL_ASSETS.md) records image provenance, generation prompt and font licenses.
 
@@ -303,8 +303,8 @@ Baseline deterministic run (no API key; local machine):
 | Average end-to-end latency | 213.45 ms |
 | LLM token usage | 0 |
 | LLM provider cost | $0 |
-| Python unit/integration tests | 91 passed |
-| Frontend unit tests (in-memory DOM) | 17 passed |
+| Python unit/integration tests | 146 passed |
+| Frontend unit tests (in-memory DOM) | 64 passed |
 | Separate official SDK over real TCP | Passed |
 
 These numbers measure the supplied intent expectations, not hidden-test success or general-purpose model quality. The cost is zero because the deterministic mode does not invoke a paid provider. Run `python evaluate.py --llm` after adding credentials for LLM-assisted results; it reports provider token counts and cost when actual provider per-million token rates are configured.

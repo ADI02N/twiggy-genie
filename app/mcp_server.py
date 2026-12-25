@@ -94,7 +94,8 @@ def create_mcp(commerce: Commerce):
                     items: Annotated[list[CartChange],Field(min_length=1,max_length=20)] | None = None,
                     group_id: str | None = None) -> Cart:
         """Add quantity, set an absolute quantity, or remove a dish. A change invalidates every prior preview.
-        With mode=set, replace_dish_id atomically replaces an owned cart item; failures leave it unchanged."""
+        With mode=set, replace_dish_id atomically replaces an owned cart item; failures leave it unchanged.
+        If the resulting cart exceeds the user's saved budget, tell the user the exact amount over and get explicit agreement before placing."""
         if group_id:
             if items is not None or dish_id:
                 raise ToolError("Use one group preparation or one cart change at a time")
@@ -113,12 +114,14 @@ def create_mcp(commerce: Commerce):
 
     @mcp.tool()
     def preview_order() -> Preview:
-        """Validate cart, return total and short-lived single-use confirmation ID. Show it to the user."""
+        """Validate cart, return total and short-lived single-use confirmation ID. Show it to the user.
+        If the cart is over the user's budget (over_default_budget is true), tell the user the exact amount over and get explicit agreement before calling place_order."""
         return run(commerce.preview)
 
     @mcp.tool()
     def place_order(confirmation_id: str) -> Placement:
         """Only after explicit user consent. Uses a valid preview ID for this user and unchanged cart.
+        If the cart is over the user's budget, ensure you told the user the exact amount over and got explicit agreement before calling this tool.
         Orders over INR 2000 require another user confirmation with the new ID returned by this tool."""
         return run(commerce.place, confirmation_id)
 
