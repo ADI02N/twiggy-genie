@@ -171,7 +171,22 @@
   }
 }
 
-/* Polished assistant message bubbles */
+/* Polished assistant message bubbles & GPU-composited performance */
+.assistant-dialog {
+  border-radius: 20px;
+  border: 1px solid #e6ddd4;
+  box-shadow: 0 24px 60px rgba(53, 35, 31, 0.24);
+  overflow: hidden;
+}
+.assistant-dialog .chat-header {
+  background: #fffcf9;
+  border-bottom: 1px solid #f0e8e0;
+}
+.assistant-dialog .messages {
+  contain: layout style;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
 .assistant-dialog .bubble.user {
   border-radius: 16px 16px 4px 16px;
 }
@@ -179,7 +194,65 @@
   border-radius: 16px 16px 16px 4px;
   box-shadow: 0 2px 8px rgba(53, 35, 31, 0.04);
 }
+
+/* Crisp floating Ask Genie pill (desktop & mobile) */
+.floating-assistant {
+  background: linear-gradient(135deg, #c6402b, #9e2b1a);
+  box-shadow: 0 10px 26px rgba(185, 56, 37, 0.32), 0 2px 6px rgba(53, 35, 31, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.floating-assistant:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(185, 56, 37, 0.4), 0 3px 8px rgba(53, 35, 31, 0.16);
+}
+.floating-assistant:active {
+  transform: scale(0.97);
+}
+.floating-assistant:focus-visible,
+.assistant-cta:focus-visible,
+.genie-chip:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.assistant-cta {
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.assistant-cta:hover {
+  background: #edf5e4;
+  border-color: #9ebc98;
+}
+.assistant-cta:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-dialog[open] {
+    animation: genieDialogIn 180ms cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+  .assistant-dialog .bubble {
+    animation: genieBubbleIn 140ms ease-out;
+  }
+  @keyframes genieDialogIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes genieBubbleIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 @media (max-width: 600px) {
+  .assistant-dialog[open] {
+    max-width: 100vw;
+    width: 100vw;
+    max-height: 92dvh;
+    height: 92dvh;
+    margin-top: auto;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+  }
   .mic-button,
   .composer-wrap .send {
     width: 44px;
