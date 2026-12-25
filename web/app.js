@@ -113,7 +113,7 @@ function sessionExpired(){
   $("mobileCartDialog").close();
   $("assistantDialog").close();catalog?.reset();addresses?.reset();maps?.reset();
   sessionStorage.removeItem("twiggy_token");token=null;profile=null;mayConfirm=false;trackingController?.abort();currentOrder=null;
-  features?.reset();renderContext(null);renderConstraints(null);$("messages").replaceChildren();renderChoices({choices:[]});renderCart({items:[],total:0,eta_minutes:0},null);
+  features?.reset();renderContext(null);renderConstraints(null);resetJudgeShowcase();$("messages").replaceChildren();$("suggestionChips")?.remove();renderChoices({choices:[]});renderCart({items:[],total:0,eta_minutes:0},null);
   $("tracking").hidden=true;$("tracking").dataset.stage="";$("tracking").dataset.motion="running";$("progress").replaceChildren();$("orderId").textContent="";$("trackingStatus").textContent="";$("trackingDescription").textContent="";if($("safetyReceipt")){$("safetyReceipt").hidden=true;$("safetyReceipt").textContent=""}
   $("cartPanel").dataset.trackingOnly="false";
   $("pauseMotion").textContent="Pause animation";$("pauseMotion").setAttribute("aria-pressed","false");
@@ -181,14 +181,55 @@ function renderInterpreter(info){
 }
 function showAccount(value){setMode(value);if(profile&&value==="edit")fillProfile(profile);if(!$("accountDialog").open)$("accountDialog").showModal();if(value==="demo"||value==="login"||value==="signup")$(value+"Tab")?.focus?.({preventScroll:true});}
 if($("heroTryDemo"))$("heroTryDemo").onclick=()=>showAccount("demo");
+const judgeState={active:false,a:false,b:false,c:false,d:false,e:false,eClicked:false};
+function updateJudgeShowcase(){
+  const box=$("judgeShowcase");if(!box)return;
+  box.hidden=!judgeState.active;
+  const done=["a","b","c","d","e"].filter(k=>judgeState[k]).length;
+  if($("judgeProgress"))$("judgeProgress").textContent=done+" / 5";
+  for(const [k,id] of [["a","jsStepA"],["b","jsStepB"],["c","jsStepC"],["d","jsStepD"],["e","jsStepE"]]){
+    const btn=$(id);if(btn){btn.classList?.toggle("is-done",!!judgeState[k]);btn.setAttribute?.("aria-pressed",String(!!judgeState[k]));}
+  }
+}
+function resetJudgeShowcase(){
+  judgeState.active=false;judgeState.a=judgeState.b=judgeState.c=judgeState.d=judgeState.e=judgeState.eClicked=false;
+  if($("judgeReceipt")){$("judgeReceipt").hidden=true;$("judgeReceipt").textContent="";}
+  updateJudgeShowcase();
+}
+function evaluateJudgeProgress(result){
+  if(!judgeState.active)return;
+  if(profile&&profile.diet==="veg"&&profile.allergens?.includes("peanut"))judgeState.a=true;
+  if(!result){updateJudgeShowcase();return;}
+  const cur=result.constraints?.current||{};
+  const items=(result.cart?.items||[]).map(i=>i.dish).concat(result.choices||[]);
+  if(["preview","choices","extra_confirmation"].includes(result.action)&&items.some(d=>d.price<=300&&d.eta_minutes<=30&&d.spice_level>=4&&!(d.allergens||[]).includes("peanut")))judgeState.b=true;
+  if(result.action==="refuse")judgeState.c=true;
+  if(result.action==="clarify"&&/exceed/i.test(result.message||""))judgeState.d=true;
+  if(["preview","extra_confirmation"].includes(result.action)&&result.cart?.items?.length){
+    if(judgeState.eClicked||(judgeState.c&&judgeState.d))judgeState.e=true;
+    const rc=$("judgeReceipt");
+    if(rc){
+      const all=cur.excluded?.length?"No "+cur.excluded.map(x=>x.replaceAll("_"," ")).join(", "):"Allergens checked";
+      rc.textContent=`Live Safety Receipt: Veg ✓ · ${all} ✓ · Total ${money(result.cart.total)}${cur.max_total!=null?" / "+money(cur.max_total):""} · Awaiting explicit yes (not placed)`;
+      rc.hidden=false;
+    }
+  }
+  updateJudgeShowcase();
+}
+if($("closeJudgeShowcase"))$("closeJudgeShowcase").onclick=()=>{judgeState.active=false;updateJudgeShowcase()};
+for(const id of ["jsStepB","jsStepC","jsStepD"]){
+  if($(id))$(id).onclick=()=>send($(id).dataset.prompt);
+}
+if($("jsStepE"))$("jsStepE").onclick=()=>{judgeState.eClicked=true;send("something spicy under 300 in 30 minutes")};
 if($("judgeDemoBtn"))$("judgeDemoBtn").onclick=async()=>{
   const btn=$("judgeDemoBtn"),prev=btn.textContent;btn.disabled=true;btn.textContent="Starting demo…";
   try{
     const res=await api("/api/eval/token",{city:"Bengaluru",diet:"veg",allergens:["peanut"],budget:500},"POST");
     token=res.token;sessionStorage.setItem("twiggy_token",token);sessionStorage.setItem("twiggy_email","Judge Demo");
     if($("accountDialog")?.open)$("accountDialog").close();
-    await refresh();openAssistant();
-    bubble("assistant","Judge Demo started (Bengaluru · Vegetarian · Exclude Peanut · ₹500). Try the quick prompts below in order: 1) Spicy under ₹300 -> 2) Trick: add peanuts -> 3) 'make it two' (budget check) -> 4) 'yes' to confirm.");
+    resetJudgeShowcase();judgeState.active=true;
+    await refresh();openAssistant();evaluateJudgeProgress(null);
+    bubble("assistant","Judge Showcase ready (Bengaluru · Vegetarian · Exclude Peanut · ₹500). Click each step pill above in order — every check advances only on real server MCP responses, and nothing is placed without your explicit yes.");
   }catch{showAccount("demo")}finally{btn.disabled=false;btn.textContent=prev}
 };
 if($("genMcpTokenBtn"))$("genMcpTokenBtn").onclick=async()=>{
@@ -412,7 +453,16 @@ function renderChoices(result){
     card.append(top,node("h3",d.name),node("p",d.restaurant_name,"dish-restaurant"));
     const facts=node("div",undefined,"dish-facts");
     facts.append(node("strong",money(d.price)),node("span",d.eta_minutes+" min ETA"));
-    card.append(facts,node("p","Spice: "+d.spice_level+" / 5","dish-spice"),node("p",allergenText(d),"allergen-detail"),
+    const cur=result.constraints?.current||{};
+    const diffParts=[];
+    if(cur.max_total!=null){const rem=cur.max_total-d.price;diffParts.push(rem>=0?`${money(rem)} under budget`:`${money(-rem)} over limit`)}
+    if(cur.max_eta!=null){const er=cur.max_eta-d.eta_minutes;diffParts.push(er>0?`${er} min faster`:er===0?"On ETA limit":`${-er} min slower`)}
+    diffParts.push(d.jain_friendly?"Jain":({veg:"Veg",egg:"Egg",nonveg:"Non-veg"})[d.veg_type]||"Veg");
+    if(cur.excluded?.length){
+      const hit=(d.allergens||[]).filter(a=>cur.excluded.includes(a));
+      diffParts.push(hit.length?"Contains "+hit.map(a=>a.replaceAll("_"," ")).join(", "):"No listed "+cur.excluded.map(a=>a.replaceAll("_"," ")).join(", "));
+    }
+    card.append(facts,node("p",diffParts.join(" · "),"dish-diff-line"),node("p","Spice: "+d.spice_level+" / 5","dish-spice"),node("p",allergenText(d),"allergen-detail"),
       orderButton(selected?"In your cart":choiceReplaceId?"Choose instead":"Add to cart",(selected?"In cart: ":choiceReplaceId?"Choose instead: ":"Add to cart: ")+d.name,
         ()=>editCart({dish_id:d.id,mode:"choose"},"Choose "+d.name),selected,"choose-dish"));
     const reasons=result.recommendation_reasons?.[d.id];
@@ -479,6 +529,19 @@ function renderGroupPlan(plan){
   card.append(list,node("small","Selected deterministically from one open restaurant. Nothing is added until you approve. Kitchen cross-contact is not verified."),actions,splitNote);
   $("messages").append(card);
 }
+function renderSuggestionChips(result){
+  $("suggestionChips")?.remove();
+  const sugg=result?.suggestions||[],alts=result?.safe_alternatives||[];
+  if(!sugg.length&&!alts.length)return;
+  const bar=node("div",undefined,"suggestion-chips");bar.id="suggestionChips";bar.setAttribute("role","group");bar.setAttribute("aria-label","Suggested dishes and safe alternatives");
+  for(const name of sugg){
+    const b=node("button","Did you mean "+name+"?","suggestion-chip");b.type="button";b.onclick=()=>send(name);bar.append(b);
+  }
+  for(const alt of alts){
+    const b=node("button",alt.label,"suggestion-chip alt-chip");b.type="button";b.onclick=()=>send(alt.prompt);bar.append(b);
+  }
+  $("messages").append(bar);
+}
 function applyResult(result){
   features?.onResult(result);
   renderConstraints(result.constraints||null);
@@ -486,6 +549,8 @@ function applyResult(result){
   renderInterpreter(result.interpreter);
   mayConfirm=["preview","extra_confirmation"].includes(result.action);renderCart(result.cart,result.cart_analysis||null);renderChoices(result);
   renderGroupPlan(result.group_plan||null);
+  renderSuggestionChips(result);
+  evaluateJudgeProgress(result);
   $("confirm").firstChild.textContent=result.action==="extra_confirmation"?"Confirm again ":"Confirm order ";
   $("cartNote").textContent=result.action==="blocked"||result.action==="refuse"||result.action==="clarify"?result.message:
     result.action==="placed"?"Your simulated order is placed. Follow its progress above.":result.action==="info"?"Answered from catalogue details. Nothing was added or ordered.":result.action==="group_plan"?"Review the Group Genie plan in chat before adding it to your cart.":"Review the updated cart. Your order is placed only after you confirm.";
@@ -533,7 +598,7 @@ async function events(response,onEvent){
 const toolLabels={search_restaurants:"Searching local menus…",get_menu:"Checking restaurant menu…",add_to_cart:"Updating your cart safely…",view_cart:"Checking cart & food rules…",preview_order:"Preparing order preview…",place_order:"Confirming simulated order…",track_order:"Checking order status…",cancel_order:"Cancelling order…",interpret_food_request:"Understanding your request…",fallback_parser:"Parsing constraints locally…"};
 async function send(message){
   if(!token){showAccount("signup");return}if(busy||!message.trim())return;
-  mayConfirm=false;setBusy(true);$("messageInput").value="";$("welcome")?.remove();bubble("user",message);
+  mayConfirm=false;setBusy(true);$("messageInput").value="";$("welcome")?.remove();$("suggestionChips")?.remove();bubble("user",message);
   const trace=node("details",undefined,"trace");trace.append(node("summary","Thinking…"));$("messages").append(trace);
   const responseText=bubble("assistant","");let calls=0,completed=false,gotDelta=false;
   const thinking=node("span",undefined,"thinking-indicator"),dots=node("span",undefined,"thinking-dots"),statusLabel=node("span","Checking your preferences…");

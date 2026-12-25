@@ -282,6 +282,8 @@ class Genie:
                     cart = await tools.call("view_cart")
         if note:=state.pop("recommendation_note",""):
             response=note+response
+        did_you_mean = state.pop("did_you_mean", [])
+        safe_alternatives = state.pop("safe_alternatives", [])
         if json.dumps(state, sort_keys=True) != last_synced[0]:
             self.commerce.chat_state(uid, state)
         self.commerce.messages(uid,[("user",message if edit is None else {"reorder":"Reorder a previous order","clear":"Clear cart","group":"Prepare group order","replace":"Replace cart item"}.get(edit.mode,"Update cart")),("assistant",response)])
@@ -295,12 +297,13 @@ class Genie:
         latency=round((time.perf_counter()-start)*1000, 1)
         insights.record_turn(self.commerce,uid,action,latency,events)
         final_ctx = browse.context_view(self.commerce, uid, state.get("selected_context"))
-        analysis = insights.cart_analysis(self.commerce, uid, cart)
+        analysis = insights.cart_analysis(self.commerce, uid, cart, profile=profile, state=state)
         return {"message": response, "action": action, "cart": cart, "cart_analysis": analysis, "context": final_ctx, "group_plan": state.get("group_plan") if action == "group_plan" else None, "events": events,
                 "latency_ms": latency, "order_id": state.get("order_id"),
                 "constraints":insights.constraints(profile,state),
                 "recommendation_reasons":insights.recommendation_reasons(profile,state,cart,state.get("choices",[])),
                 "interpreter": interpreter, "choices": state.get("choices", []),
+                "suggestions": did_you_mean, "safe_alternatives": safe_alternatives,
                 "preview": state.get("preview") if action in ("preview","extra_confirmation") else None,
                 "choice_replace_id": state.get("choice_replace_id") if any(
                     i["dish"]["id"] == state.get("choice_replace_id") for i in cart["items"]) else None}
@@ -878,8 +881,40 @@ class Genie:
                 if suggestions:
                     if len(suggestions) == 1:
                         state["suggested_query"] = suggestions[0]
+                    state["did_you_mean"] = [s.title() for s in suggestions]
                     hint = ", ".join(s.title() for s in suggestions)
                     return f"I couldn't find '{intent.query}' under those constraints. Did you mean {hint}? Nothing was added, and I won't relax your diet or allergen exclusions.", "clarify"
+            # Compute honest safe alternatives that NEVER relax diet or allergen exclusions.
+            alts = []
+            eligible = [
+                d for d in self.commerce.dishes.values()
+                if self.commerce.restaurants[d["restaurant_id"]]["city"] == profile.city
+                and self.commerce.restaurants[d["restaurant_id"]]["is_open"]
+                and not self.commerce.unsafe(d, profile, sorted(excluded), intent.diet)
+            ]
+            if budget is not None and eligible:
+                matching = eligible
+                if intent.query:
+                    q_terms = normalized(intent.query).split()
+                    by_q = [d for d in matching if all(w in normalized(d["name"]) for w in q_terms)]
+                    if by_q:
+                        matching = by_q
+                if intent.category:
+                    cat_terms = DESSERT if intent.category == "dessert" else LIGHT
+                    by_c = [d for d in matching if any(w in normalized(d["name"]) for w in cat_terms)]
+                    if by_c:
+                        matching = by_c
+                cheapest = min(d["price"] for d in matching)
+                if cheapest > budget:
+                    label_target = intent.category or intent.query or "matching dish"
+                    alts.append({"label": f"Raise budget to ₹{cheapest} ({label_target})", "prompt": f"{label_target} under {cheapest}"})
+                under_budget = [d for d in eligible if d["price"] <= budget]
+                if under_budget and (intent.query or intent.category):
+                    alts.append({"label": f"Other safe dishes under ₹{budget}", "prompt": f"show choices under {budget}"})
+            if not alts and eligible:
+                alts.append({"label": "Browse all safe choices", "prompt": "show options"})
+            if alts:
+                state["safe_alternatives"] = alts[:2]
             return "I couldn't find a dish matching those constraints. Would you like to change the dish or budget? I won't relax your diet or allergen exclusions.", "clarify"
         candidates.sort(key=lambda d: (-d["rating"], d["eta_minutes"], d["price"], d["id"]))
         state["choices"] = list({d["id"]: d for d in candidates}.values())[:4]

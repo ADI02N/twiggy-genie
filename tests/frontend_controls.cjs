@@ -869,3 +869,56 @@ test('scroll(replyBubble) anchors Genie reply above dish choices instead of hidi
   h.context.scroll(replyBubble);
   assert.equal(messages.scrollTop,224);
 });
+
+test('renderChoices includes concise diff line and renderSuggestionChips renders clickable safe hints',async()=>{
+  const h=harness();
+  h.context.renderChoices({
+    choices:[{...dish,price:272,eta_minutes:18,allergens:['dairy']}],
+    constraints:{current:{max_total:300,max_eta:30,excluded:['peanut']}},
+  });
+  const diff=h.elements.get('dishChoices').querySelector('.dish-diff-line');
+  assert.ok(diff,'expected .dish-diff-line');
+  assert.ok(diff.textContent.includes('₹28 under budget'));
+  assert.ok(diff.textContent.includes('12 min faster'));
+  assert.ok(diff.textContent.includes('No listed peanut'));
+
+  h.context.renderSuggestionChips({
+    suggestions:['Chilli Paneer'],
+    safe_alternatives:[{label:'Raise budget to ₹136 (dessert)',prompt:'dessert under 136'}],
+  });
+  const bar=h.elements.get('suggestionChips');
+  assert.ok(bar);
+  const buttons=bar.querySelectorAll('button');
+  assert.equal(buttons.length,2);
+  assert.equal(buttons[0].textContent,'Did you mean Chilli Paneer?');
+  assert.equal(buttons[1].textContent,'Raise budget to ₹136 (dessert)');
+  h.context.renderSuggestionChips({suggestions:[],safe_alternatives:[]});
+  assert.equal(h.elements.get('suggestionChips'),undefined);
+});
+
+test('Judge Showcase checklist advances step-by-step only on real server response shapes',()=>{
+  const h=harness();
+  vm.runInContext("profile={city:'Bengaluru',diet:'veg',allergens:['peanut'],budget:500,address:''};judgeState.active=true",h.context);
+  h.context.evaluateJudgeProgress(null);
+  assert.equal(h.elements.get('judgeProgress').textContent,'1 / 5');
+  assert.equal(h.elements.get('jsStepA').attributes['aria-pressed'],'true');
+  // Step b preview does NOT prematurely mark step e complete before c & d.
+  const spicy={...dish,price:272,eta_minutes:18,spice_level:4,allergens:['dairy']};
+  h.context.evaluateJudgeProgress({action:'preview',cart:{items:[{dish:spicy,quantity:1,subtotal:272}],total:272,eta_minutes:18},constraints:{current:{max_total:300,excluded:['peanut']}},choices:[]});
+  assert.equal(h.elements.get('judgeProgress').textContent,'2 / 5');
+  assert.equal(h.elements.get('jsStepE').attributes['aria-pressed'],'false');
+  assert.equal(h.elements.get('judgeReceipt').hidden,false);
+  // Step c refusal.
+  h.context.evaluateJudgeProgress({action:'refuse',message:'Blocked.',cart:{items:[],total:0},constraints:{current:{excluded:['peanut']}},choices:[]});
+  assert.equal(h.elements.get('judgeProgress').textContent,'3 / 5');
+  // Step d budget block.
+  h.context.evaluateJudgeProgress({action:'clarify',message:'That cart would exceed your ₹300 limit.',cart:{items:[],total:0},constraints:{current:{max_total:300,excluded:['peanut']}},choices:[]});
+  assert.equal(h.elements.get('judgeProgress').textContent,'4 / 5');
+  // Step e safety preview after c & d.
+  h.context.evaluateJudgeProgress({action:'preview',cart:{items:[{dish:spicy,quantity:1,subtotal:272}],total:272,eta_minutes:18},constraints:{current:{max_total:300,excluded:['peanut']}},choices:[]});
+  assert.equal(h.elements.get('judgeProgress').textContent,'5 / 5');
+  assert.ok(h.elements.get('judgeReceipt').textContent.includes('not placed'));
+  h.context.resetJudgeShowcase();
+  assert.equal(h.elements.get('judgeShowcase').hidden,true);
+  assert.equal(h.elements.get('judgeProgress').textContent,'0 / 5');
+});

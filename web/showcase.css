@@ -1,0 +1,179 @@
+/* Final showcase layer: compact guided Judge Showcase, clickable suggestion/alternative chips,
+ * recommendation diff line, and honest simulated-demo disclosures.
+ * Zero layout width overrides; mobile-safe and reduced-motion friendly.
+ */
+
+.judge-showcase {
+  margin: 0;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #fff9f2 0%, #f5faf5 100%);
+  border-bottom: 1px solid #e4ddd2;
+}
+.judge-showcase[hidden] {
+  display: none;
+}
+.judge-showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.judge-showcase-head strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4f1f18;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.judge-progress-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eaf3ec;
+  border: 1px solid #c6dacb;
+  color: #21573b;
+}
+.judge-showcase-close {
+  border: 1px solid #dfd5cb;
+  background: #fff;
+  color: #5b271f;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.judge-showcase-close:hover {
+  background: #fceee8;
+  border-color: #b93825;
+}
+.judge-showcase-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.judge-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #ddd2c6;
+  background: #fff;
+  color: #4a3a35;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.judge-step:hover:not(:disabled) {
+  border-color: #b93825;
+  background: #fff5f0;
+  color: #8f2a1d;
+}
+.judge-step.is-done {
+  background: #e9f4ec;
+  border-color: #7eb08e;
+  color: #1f5438;
+}
+.judge-step.is-done::before {
+  content: "✓";
+  font-weight: 800;
+}
+.judge-step:not(.is-done)::before {
+  content: "○";
+  opacity: 0.55;
+}
+.judge-showcase-receipt {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #1f5438;
+}
+
+/* Clickable "Did you mean...?" & safe alternative chips */
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -10px 0 14px;
+}
+.suggestion-chip {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #b8d2be;
+  background: #f2f9f4;
+  color: #1f5438;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.suggestion-chip:hover:not(:disabled) {
+  background: #e1f2e6;
+  border-color: #28553e;
+}
+.suggestion-chip.alt-chip {
+  border-color: #d8c2b0;
+  background: #fff9f4;
+  color: #5b271f;
+}
+.suggestion-chip.alt-chip:hover:not(:disabled) {
+  background: #fceee8;
+  border-color: #b93825;
+}
+
+/* Crisp 1-line "Why Genie chose this" diff badge inside dish choice cards */
+.dish-diff-line {
+  margin: 6px 0 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #f2f8f3;
+  border: 1px solid #d5e5d8;
+  color: #21573b;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Honest simulated-demo disclosure strip inside How Genie works */
+.demo-disclosures {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed #e2d6ca;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .judge-showcase {
+    padding: 6px 12px;
+  }
+  .judge-showcase-steps {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .judge-showcase-steps::-webkit-scrollbar {
+    display: none;
+  }
+  .judge-step {
+    font-size: 10px;
+    padding: 4px 8px;
+    flex: 0 0 auto;
+  }
+}

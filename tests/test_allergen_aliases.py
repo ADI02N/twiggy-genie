@@ -226,9 +226,13 @@ class TestAllergenAliases(unittest.TestCase):
                 self.assertEqual(res["action"], "clarify")
                 self.assertEqual(res["cart"]["items"], [])
                 self.assertIn("Chilli Paneer", res["message"])
+                self.assertEqual(res.get("suggestions"), ["Chilli Paneer"])
+                uid = client.app.state.commerce.auth(tok)
+                persisted = client.app.state.commerce.chat_state(uid)
+                self.assertNotIn("did_you_mean", persisted)
+                self.assertNotIn("safe_alternatives", persisted)
 
                 # Replying "yes" searches & previews the suggested dish — never places an order!
-                orig = client.app.state.genie._interpret
                 async def noop_interpret(message, profile, intent, events, context=None):
                     return intent
                 client.app.state.genie._interpret = noop_interpret
@@ -236,6 +240,37 @@ class TestAllergenAliases(unittest.TestCase):
                 self.assertEqual(yes_res["action"], "preview", yes_res)
                 self.assertIn("Chilli Paneer", yes_res["cart"]["items"][0]["dish"]["name"])
                 self.assertNotIn("peanut", yes_res["cart"]["items"][0]["dish"]["allergens"])
+
+    def test_safe_alternatives_and_cart_analysis_reuse(self):
+        from app import insights
+        with tempfile.TemporaryDirectory() as tmp:
+            with TestClient(create_app(Path(tmp) / "alts.db", use_llm=False)) as client:
+                tok = client.post(
+                    "/api/eval/token",
+                    json={"city": "Mumbai", "diet": "veg", "allergens": ["peanut"], "budget": 500},
+                ).json()["token"]
+                res = client.post(
+                    "/api/chat",
+                    headers={"Authorization": "Bearer " + tok},
+                    json={"message": "dessert under 50"},
+                ).json()
+                self.assertEqual(res["action"], "clarify")
+                self.assertEqual(res["cart"]["items"], [])
+                alts = res.get("safe_alternatives") or []
+                self.assertTrue(alts, res)
+                self.assertLessEqual(len(alts), 2)
+                self.assertTrue(any("Raise budget" in a["label"] for a in alts), alts)
+                # Ensure ephemeral hints never pollute persisted chat_state
+                uid = client.app.state.commerce.auth(tok)
+                state = client.app.state.commerce.chat_state(uid)
+                self.assertNotIn("safe_alternatives", state)
+                self.assertNotIn("did_you_mean", state)
+                # Verify cart_analysis reuse produces identical output to DB-backed call
+                profile = client.app.state.commerce.profile(uid)
+                cart = res["cart"]
+                a_db = insights.cart_analysis(client.app.state.commerce, uid, cart)
+                a_mem = insights.cart_analysis(client.app.state.commerce, uid, cart, profile=profile, state=state)
+                self.assertEqual(a_db, a_mem)
 
 
 if __name__ == "__main__":

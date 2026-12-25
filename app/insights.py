@@ -58,10 +58,12 @@ def recommendation_reasons(profile,state,cart,choices):
     return reasons
 
 
-def cart_analysis(commerce,uid,cart=None):
+def cart_analysis(commerce,uid,cart=None,profile=None,state=None):
     """Single server-side grouping, budget, conflict and safe-replacement calculation."""
-    profile=commerce.profile(uid)
-    state=commerce.chat_state(uid)
+    if profile is None:
+        profile=commerce.profile(uid)
+    if state is None:
+        state=commerce.chat_state(uid)
     policy=constraints(profile,state)["current"]
     if cart is None:
         cart=commerce.cart(uid).model_dump()
