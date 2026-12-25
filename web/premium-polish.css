@@ -23,6 +23,17 @@
   border-bottom-color: var(--linen-line);
   box-shadow: 0 1px 12px rgba(84, 34, 20, 0.04);
 }
+.topbar:has(.header-menu[open]) {
+  z-index: 60;
+}
+@media (max-width: 900px) {
+  body:has(.header-menu[open]) .floating-assistant,
+  body:has(.header-menu[open]) .mobile-cart,
+  body:has(.header-menu[open])::after {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 .topbar::before {
   content: "";
   position: absolute;
@@ -128,6 +139,15 @@
 }
 
 /* Primary hero CTA hierarchy */
+.market-assistant {
+  align-items: center;
+}
+.market-assistant > #judgeDemoBtn,
+.market-assistant > #heroTryDemo {
+  margin-top: 0;
+  margin-bottom: 0;
+  align-self: center;
+}
 #judgeDemoBtn {
   background: var(--brand-grad);
   border: 1px solid rgba(255, 232, 200, 0.28);
@@ -303,6 +323,15 @@
 .genie-chip:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 3px 8px rgba(185, 56, 37, 0.1);
+}
+@media (min-width: 601px) {
+  .assistant-dialog .genie-quick-chips {
+    gap: 5px;
+  }
+  .assistant-dialog .genie-chip {
+    padding: 4px 9px;
+    font-size: 10.5px;
+  }
 }
 
 /* 6. Elevated "How Genie works", "Connect your AI" & "Live system status" */
