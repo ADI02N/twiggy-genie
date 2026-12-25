@@ -5,11 +5,16 @@ from datetime import datetime, timedelta, timezone
 
 def translate(text):
     t=text.lower()
-    for old,new in (("कम तीखा","mild"),("शाकाहारी","vegetarian"),("मूंगफली","peanut"),("बिना","without"),
-                    ("दूध","milk"),("तीखा","spicy"),("जैन","jain"),("डोसा","dosa"),("पनीर","paneer"),
-                    ("चावल","rice"),("मिनट","minutes"),("रुपये","rupees"),("दो","two"),("हाँ","yes"),
-                    ("kam teekha","mild"),("zyada teekha","spicy"),("shakahari","vegetarian"),
-                    ("moongfali","peanut"),("doodh","milk"),("bina","without"),("make that","make it")):
+    for old,new in (("कम तीखा","mild"),("शाकाहारी","vegetarian"),("मूंगफली","peanut"),("मूँगफली","peanut"),
+                    ("से एलर्जी","se allergy"),("की एलर्जी","ki allergy"),("का एलर्जी","ka allergy"),
+                    ("एलर्जी","allergy"),("नहीं","no"),("हटाओ","remove"),
+                    ("काजू","tree nut"),("बादाम","tree nut"),("अखरोट","tree nut"),("पिस्ता","tree nut"),
+                    ("बिना","without"),("दूध","milk"),("तीखा","spicy"),("जैन","jain"),("डोसा","dosa"),
+                    ("पनीर","paneer"),("चावल","rice"),("मिनट","minutes"),("रुपये","rupees"),("दो","two"),
+                    ("हाँ","yes"),("kam teekha","mild"),("zyada teekha","spicy"),("shakahari","vegetarian"),
+                    ("moongfali","peanut"),("moongphali","peanut"),("mungfali","peanut"),("mungphali","peanut"),
+                    ("shengdana","peanut"),("singdana","peanut"),
+                    ("doodh","milk"),("bina","without"),("make that","make it")):
         t=re.sub(r"(?<![a-z])"+re.escape(old)+r"(?![a-z])",new,t)
     t=t.translate(str.maketrans("०१२३४५६७८९","0123456789"))
     t=re.sub(r"\b(\d+)\s*(?:minutes?|mins?)\s*(?:ke andar|mein|me)\b",r"within \1 minutes",t)

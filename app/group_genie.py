@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from .commerce import ALLERGENS, ALIASES, Problem, normalized, strictest_diet
+from .commerce import ALLERGENS, ALIASES, Problem, expand_allergen, normalized, strictest_diet
 from . import groups
 
 WORDS_TO_NUM = {
@@ -71,13 +71,14 @@ def parse_group_request(text: str) -> dict | None:
         consumed_spans.append(m.span())
 
     # Per-person allergen exclusions
-    aliases = {normalized(k): ALIASES.get(k, k) for k in ALLERGENS | set(ALIASES)}
+    aliases = {normalized(k): expand_allergen(k) for k in ALLERGENS | set(ALIASES)}
     allergen_pat = "|".join(re.escape(k) for k in sorted(aliases, key=len, reverse=True))
     for m in re.finditer(rf"\b{num_pat}\s+({allergen_pat})\s+(?:allergy|free|intolerant|avoid)\b", t):
         cnt = _to_int(m[1])
-        canon = aliases[m[2]]
+        canons = list(aliases[m[2]])
+        label = "No " + " & ".join(c.replace("_", " ") for c in canons)
         for _ in range(cnt):
-            add_seat(f"No {canon.replace('_', ' ')}", allergens=[canon])
+            add_seat(label, allergens=canons)
         consumed_spans.append(m.span())
 
     # Per-person spice preferences
@@ -96,7 +97,7 @@ def parse_group_request(text: str) -> dict | None:
     global_excluded = []
     exclusions = lower.replace("_", " ").replace("-", " ")
     for m in re.finditer(rf"\b(?:no|without|avoid|allergic to)\s+({allergen_pat})\b", exclusions):
-        global_excluded.append(aliases[m[1]])
+        global_excluded.extend(aliases[m[1]])
 
     return {
         "headcount": headcount,

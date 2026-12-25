@@ -457,12 +457,12 @@ function renderGroupPlan(plan){
   }
   const actions=node("div",undefined,"group-plan-actions");
   const apply=orderButton("Add group plan to cart","Add Group Genie plan to cart",async()=>{
-    if(busy)return;mayConfirm=false;setBusy(true);
+    if(busy)return;mayConfirm=false;setBusy(true);let replyBubble=null;
     try{
       const result=await api("/api/groups/plan/apply",{},"POST");
-      $("groupPlanCard")?.remove();bubble("assistant",result.message);applyResult(result);
-    }catch(e){bubble("assistant",e.message)}
-    finally{setBusy(false);scroll(true)}
+      $("groupPlanCard")?.remove();replyBubble=bubble("assistant",result.message).parentElement;applyResult(result);
+    }catch(e){replyBubble=bubble("assistant",e.message).parentElement}
+    finally{setBusy(false);scroll(replyBubble||false)}
   },false,"primary");
   const dismiss=node("button","Dismiss plan","quiet");dismiss.type="button";dismiss.onclick=()=>card.remove();
   const splitText="Twiggy Genie Group Split — "+plan.restaurant_name+"\n"+plan.assignments.map(s=>"Person "+s.seat+" ("+s.label+"): "+s.name+" — "+money(s.price)).join("\n")+"\nTotal: "+money(plan.total)+" (simulated demo, no real payment)";
@@ -512,12 +512,15 @@ async function editCart(edit,label){
     mayConfirm=false;responseText.textContent=e.message;$("cartNote").textContent="Check your cart before requesting a fresh preview.";
     // Re-read after a dropped response rather than retrying a mutation.
     try{renderCart(await api("/api/cart"))}catch{}
-  }finally{setBusy(false);scroll(true)}
+  }finally{setBusy(false);scroll($("dishChoices")||$("groupPlanCard")?responseText.parentElement:false)}
 }
 function bubble(role,text){const el=node("div",undefined,"bubble "+role);el.append(node("span",role==="user"?"You":"Genie","label"),node("div",text));$("messages").append(el);return el.lastChild}
-function scroll(choicesFirst=false){
-  const messages=$("messages"),choices=choicesFirst&&$("dishChoices");
-  if(choices)messages.scrollTop+=choices.getBoundingClientRect().top-messages.getBoundingClientRect().top-16;
+function scroll(target=false){
+  const messages=$("messages");
+  const replyBubble=target&&typeof target==="object"&&typeof target.getBoundingClientRect==="function"?target:null;
+  const choices=target===true&&$("dishChoices");
+  if(replyBubble)messages.scrollTop+=replyBubble.getBoundingClientRect().top-messages.getBoundingClientRect().top-16;
+  else if(choices)messages.scrollTop+=choices.getBoundingClientRect().top-messages.getBoundingClientRect().top-16;
   else messages.scrollTop=messages.scrollHeight;
 }
 async function events(response,onEvent){
@@ -546,11 +549,11 @@ async function send(message){
       else if(event.type==="done"){
         completed=true;
         const r=event.result;responseText.textContent=r.message;applyResult(r);
-      }scroll(event.type==="done");
+      }scroll(event.type==="done"&&($("dishChoices")||$("groupPlanCard"))?responseText.parentElement:false);
     });
     if(!completed)throw Error("Connection interrupted. Check your cart and request a fresh preview before confirming.");
   }catch(e){responseText.textContent=e.message;mayConfirm=false}
-  finally{setBusy(false);if(!mobileLayout?.matches)$("messageInput").focus({preventScroll:true});scroll(completed);}
+  finally{setBusy(false);if(!mobileLayout?.matches)$("messageInput").focus({preventScroll:true});scroll(completed&&($("dishChoices")||$("groupPlanCard"))?responseText.parentElement:false);}
 }
 const stages=["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];
 const trackingLabels={PLACED:["Order placed","Your order is in. Waiting for the restaurant to accept."],ACCEPTED:["Order accepted","The restaurant has accepted your order."],PREPARING:["Preparing your meal","Your food is being prepared."],OUT_FOR_DELIVERY:["Out for delivery","Your rider is on the way."],DELIVERED:["Delivered","Your order has arrived. Enjoy your meal."],CANCELLED:["Order cancelled","This order will not be delivered."]};

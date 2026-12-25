@@ -859,3 +859,13 @@ test('GPS Use my location runs only on click, asks before switching, and handles
   mode='deny';h.elements.get('useLocationBtn').onclick();
   assert.ok(h.elements.get('gpsStatus').textContent.includes('denied'));
 });
+
+test('scroll(replyBubble) anchors Genie reply above dish choices instead of hiding it',()=>{
+  const h=harness(),messages=h.elements.get('messages');
+  h.context.bubble('assistant','Updated to 2× Masala Dosa — ₹300.');
+  const replyBubble=messages.children[0];
+  h.context.renderChoices({choices:[dish]});
+  messages.top=100;messages.scrollTop=200;replyBubble.top=140;h.elements.get('dishChoices').top=260;
+  h.context.scroll(replyBubble);
+  assert.equal(messages.scrollTop,224);
+});

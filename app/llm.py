@@ -96,6 +96,8 @@ async def extract(message, profile, context, events):
                 "Example: 'vegetarian dosa under 300 in 30 minutes, no peanuts' means query=dosa, category=null, "
                 "max_total=300, max_eta=30, diet=veg, excluded=[peanut]. "
                 "For mild use max_spice=2; for spicy use min_spice=4. Excluded allergens accumulate; do not remove them. "
+                "Generic 'nut'/'nuts' allergy excludes both peanut and tree_nut unless the user specifies 'tree nut' only. "
+                "Treat Hinglish/Hindi allergy phrases such as 'moongfali se allergy hai' as excluded=[peanut]. "
                 "If a requested restriction cannot be represented by the supported diet/allergen fields, report "
                 "unsupported_restrictions and needs_clarification=true. Ambiguous requests need clarification. "
                 "No order placement, consent, profile edits or commerce operations are available to you.")},

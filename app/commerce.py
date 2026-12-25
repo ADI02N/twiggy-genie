@@ -21,10 +21,25 @@ CENTERS = {"Bengaluru": (12.9716, 77.5946), "Mumbai": (19.076, 72.8777),
            "Chennai": (13.0827, 80.2707), "Pune": (18.5204, 73.8567)}
 ALLERGENS = {"peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"}
 ALIASES = {"peanuts": "peanut", "groundnut": "peanut", "groundnuts": "peanut",
-           "moongfali": "peanut", "mungfali": "peanut", "singdana": "peanut",
-           "nuts": "tree_nut", "tree nuts": "tree_nut",
-           "tree nut": "tree_nut", "milk": "dairy", "eggs": "egg", "wheat": "gluten",
+           "moongfali": "peanut", "moongphali": "peanut", "mungfali": "peanut", "mungphali": "peanut",
+           "singdana": "peanut", "shengdana": "peanut",
+           "nut": "tree_nut", "nuts": "tree_nut", "tree nuts": "tree_nut", "tree nut": "tree_nut",
+           "cashew": "tree_nut", "cashews": "tree_nut", "almond": "tree_nut", "almonds": "tree_nut",
+           "walnut": "tree_nut", "walnuts": "tree_nut", "pistachio": "tree_nut", "pistachios": "tree_nut",
+           "kaju": "tree_nut", "badam": "tree_nut", "akhrot": "tree_nut", "pista": "tree_nut",
+           "milk": "dairy", "eggs": "egg", "wheat": "gluten",
            "prawns": "shellfish", "shrimp": "shellfish"}
+# Unqualified "nut"/"nuts" excludes both peanuts and tree nuts for food safety;
+# explicit "tree nut"/"tree nuts" maps strictly to tree_nut.
+EXPANDED_ALIASES = {"nut": ("peanut", "tree_nut"), "nuts": ("peanut", "tree_nut")}
+
+
+def expand_allergen(raw: str) -> tuple[str, ...]:
+    key = raw.lower().strip().replace("_", " ").replace("-", " ")
+    key = " ".join(key.split())
+    if key in EXPANDED_ALIASES:
+        return EXPANDED_ALIASES[key]
+    return (ALIASES.get(key, ALIASES.get(key.replace(" ", "_"), key.replace(" ", "_"))),)
 Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
 POLICY_FIELDS = ("max_total", "max_eta", "min_spice", "max_spice", "diet", "excluded")
 
@@ -85,7 +100,7 @@ class Profile(BaseModel):
     @field_validator("allergens")
     @classmethod
     def allergen_names(cls, values):
-        result = sorted({ALIASES.get(v.lower().strip(), v.lower().strip()) for v in values})
+        result = sorted({item for v in values for item in expand_allergen(v)})
         if any(v not in ALLERGENS for v in result):
             raise ValueError("Unsupported allergen")
         return result

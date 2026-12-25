@@ -12,7 +12,7 @@ import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from .commerce import ALLERGENS, ALIASES, Commerce, Profile, normalized, cart_conflict, strictest_diet
+from .commerce import ALLERGENS, ALIASES, Commerce, Profile, expand_allergen, normalized, cart_conflict, strictest_diet
 from . import browse, group_genie, llm
 from .language import translate, time_recommendation
 
@@ -76,17 +76,31 @@ def parse(text: str, dish_names: list[str]) -> Intent:
         i.diet = "eggetarian"
     elif re.search(r"\b(?:vegetarian|veg)\b", t) and "non veg" not in t:
         i.diet = "veg"
-    aliases = {normalized(a): ALIASES.get(a, a) for a in ALLERGENS | set(ALIASES)}
+    aliases = {normalized(a): expand_allergen(a) for a in ALLERGENS | set(ALIASES)}
     allergen = r"(?:" + "|".join(re.escape(a) for a in sorted(aliases, key=len, reverse=True)) + r")\b"
     # Keep separators until exclusion lists have been parsed. Consume only named
     # allergens after conjunctions, so 'no peanuts and add dairy' stays distinct.
     exclusions = lower.replace("_", " ").replace("-", " ")
-    connector = r"(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*[&+]\s*)"
-    for match in re.finditer(r"\b(?:no|without|avoid|allergic to|free of|allergy to)\s+(" + allergen + r"(?:" + connector + allergen + r")*)", exclusions):
-        i.excluded.extend(aliases[a.group()] for a in re.finditer(allergen, match[1]))
-    for a, canonical in aliases.items():
-        if re.search(r"\b" + re.escape(a) + r"\s+free\b", exclusions):
-            i.excluded.append(canonical)
+    connector = r"(?:\s*,\s*(?:(?:and|or|aur)\s+)?|\s+(?:and|or|aur)\s+|\s*[&+]\s*)"
+    allergen_group = r"(" + allergen + r"(?:" + connector + allergen + r")*)"
+    # English prefix exclusions ("no peanuts", "allergic to nuts", "can't have dairy")
+    for match in re.finditer(
+        r"\b(?:no|without|avoid|allergic to|free of|allergy (?:to|for|from|of|against)|"
+        r"intolerant to|sensitive to|can'?t have|cannot have|don'?t want|exclude|skip|minus|except)\s+"
+        + allergen_group,
+        exclusions,
+    ):
+        for a in re.finditer(allergen, match[1]):
+            i.excluded.extend(aliases[a.group()])
+    # English & Hinglish suffix exclusions ("nut allergy", "peanut-free", "moongfali se allergy hai", "peanut nahi")
+    for match in re.finditer(
+        r"\b" + allergen_group + r"\s+(?:allerg(?:y|ic|ies)|intoleran(?:t|ce)|sensitiv(?:e|ity)|free|"
+        r"(?:se|ki|ka|ke)\s+(?:allerg(?:y|ic|ies)|dikkat|problem|mana)|"
+        r"nahi|nahin|mat|hata(?:o|na)?|chhod(?:o|na)?|chod(?:o|na)?|nikal(?:o|na)?)\b",
+        exclusions,
+    ):
+        for a in re.finditer(allergen, match[1]):
+            i.excluded.extend(aliases[a.group()])
     i.excluded = sorted(set(i.excluded))
     qty = re.search(r"\b(?:for|make it|quantity)\s+(\d+|"+ "|".join(NUMBERS)+r")\b", t)
     if not qty:
@@ -545,7 +559,7 @@ class Genie:
                 r"\b(?:price|cost|how much|rupee|rupees|eta|long|time|minutes|mins|arrive|arrival|hours|open|closed|rating|veg|vegetarian|nonveg|non veg|jain|egg|eggetarian|diet|spice|spicy|mild|hot|allergen|allergens|allergy|allergic|peanut|peanuts|dairy|milk|gluten|wheat|soy|shellfish|nut|nuts|contain|contains|safe|ingredient|ingredients|calorie|calories|nutrition|nutritional|cross contact|kitchen|detail|details|about this|tell me about|info|why cant|why can t|unavailable)\b",
                 t,
             )) or (selected_context["name"] and normalized(selected_context["name"]) in t and ("?" in message or t.startswith(("is ", "does ", "how ", "what ", "tell ", "about "))))
-            if is_info_question and not wants_alternatives and not re.search(r"\b(?:under|below|within|budget|without|no\s+(?:peanut|dairy|gluten|soy|egg|shellfish|nut)|add|order|buy|make it|remove|clear|track|cancel)\b", t):
+            if is_info_question and not wants_alternatives and not re.search(r"\b(?:under|below|within|budget|without|avoid|no\s+(?:peanut|dairy|gluten|soy|egg|shellfish|nut)|(?:have\s+(?:a\s+)?|allergic\s+to\s+|se\s+|ki\s+|ka\s+)allerg|add|order|buy|make it|remove|clear|track|cancel)\b", t):
                 state.pop("confirmation_id", None)
                 cart = await tools.call("view_cart")
                 return self._context_answer(selected_context, profile, state, cart, message), "info"
@@ -619,7 +633,7 @@ class Genie:
         segments=re.split(r"\band\b|,",message)
         requests=[]
         for segment in segments:
-            food_segment=re.split(r"\b(?:no|without|allergic|avoid)\b",segment,maxsplit=1)[0]
+            food_segment=re.split(r"\b(?:no|without|allergic|avoid|allergy)\b",segment,maxsplit=1)[0]
             part=parse(food_segment,self.names)
             if part.query:
                 requests.append({"query":part.query,"quantity":part.quantity,"cuisine":part.cuisine})
@@ -652,14 +666,26 @@ class Genie:
 
         # Interpret the current utterance separately from inherited values, so a
         # model-recognized correction can update old context without losing it.
+        raw_intent = parse(message, self.names)
         llm_context = {**state, **({"selected_context_view": selected_context} if selected_context else {})}
         intent = await self._interpret(message, profile, parse(message, self.names), tools.events, context=llm_context)
+        current_requested_food = any((raw_intent.query, raw_intent.cuisine, raw_intent.category, raw_intent.restaurant_name))
+        current_has_limits = any((raw_intent.max_total is not None, raw_intent.max_eta is not None,
+                                  raw_intent.min_spice is not None, raw_intent.max_spice is not None))
         requested_food = requested_food or any((intent.query, intent.cuisine, intent.category, intent.restaurant_name))
         supplied_preferences = supplied_preferences or any((intent.diet, intent.excluded, intent.max_total is not None,
             intent.max_eta is not None, intent.min_spice is not None, intent.max_spice is not None))
         intent = self._remember(profile, state, intent)
         if supplied_preferences:
             state.pop("choices", None)
+        if raw_intent.excluded and not current_requested_food and not current_has_limits and not ("swap" in t or "replace" in t) and not re.search(r"\b(?:find|show|browse|options|choices)\b", t):
+            state.pop("confirmation_id", None)
+            state.pop("choices", None)
+            cart = await tools.call("view_cart")
+            if conflict := self._cart_conflict(cart, state):
+                return conflict
+            names_txt = ", ".join(a.replace("_", " ") for a in state["excluded"])
+            return f"Got it — I've noted your allergy restriction ({names_txt}). All recommendations and cart checks will exclude {names_txt}. What would you like to order?", "clarify"
         if intent.needs_clarification or intent.unsupported_restrictions:
             state.pop("choices", None)
             state["clarifying"] = True
@@ -675,7 +701,9 @@ class Genie:
         excluded = set(profile.allergens) | set(intent.excluded) | set(state.get("excluded", []))
         # Requests naming an unsafe ingredient cannot be fulfilled as written.
         for allergen, names in {"shellfish": ["prawn", "crab", "shrimp"], "egg": ["egg"],
-                               "peanut": ["peanut"], "dairy": ["paneer", "butter", "rasmalai"]}.items():
+                               "peanut": ["peanut", "groundnut", "moongfali", "mungfali", "singdana"],
+                               "tree_nut": ["cashew", "almond", "walnut", "pistachio", "kaju", "badam", "nut", "nuts"],
+                               "dairy": ["paneer", "butter", "rasmalai"]}.items():
             if allergen in excluded and any(re.search(r"\b"+name+r"\b", intent.query) for name in names):
                 return f"I can't add {intent.query}: it conflicts with your {allergen} restriction. Would you like a safe alternative?", "refuse"
         if (profile.diet in ("veg", "jain") and any(x in intent.query for x in ("chicken", "mutton", "egg", "prawn", "crab", "fish"))):
