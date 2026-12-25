@@ -49,7 +49,7 @@ function setBusy(value){
 async function api(path, data, method="GET") {
   const requestToken=token;
   const r=await fetch(path,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
-  const result=await r.json();if(requestToken!==token)throw Error("Your session changed. Please retry in the current account."); if(!r.ok){if(r.status===401&&token)sessionExpired();const error=Error(result.message||"Request failed");error.status=r.status;throw error}return result;
+  let result;try{result=await r.json()}catch{throw Error("The server is waking up or restarting. Please try again in a few seconds.")}if(requestToken!==token)throw Error("Your session changed. Please retry in the current account."); if(!r.ok){if(r.status===401&&token)sessionExpired();const error=Error(result.message||"Request failed");error.status=r.status;throw error}return result;
 }
 function renderContext(ctx){
   selectedContext=ctx||null;
