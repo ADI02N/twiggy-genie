@@ -174,7 +174,8 @@
   padding: 10px 16px 6px;
 }
 .assistant-dialog .meal-banner {
-  padding: 12px 16px;
+  min-height: 0;
+  padding: 10px 14px;
   gap: 10px;
   margin-bottom: 8px;
 }
