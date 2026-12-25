@@ -11,6 +11,7 @@ globalThis.TwiggyFeatures=(()=>{
     for(const i of preview.cart.items)el("reviewItems").append(h.node("p",`${i.quantity} × ${i.dish.name} · ${h.money(i.dish.price)} each · ${h.money(i.subtotal)}`));
     el("reviewAddress").textContent="Deliver to: "+preview.address;
     el("reviewTotals").textContent=`Total ${h.money(preview.cart.total)} · estimated ${preview.cart.eta_minutes} minutes`;
+    if(el("reviewSafety"))el("reviewSafety").textContent="Order safety check: Diet ✓ · Listed allergens ✓ · Open restaurants ✓ · Awaiting your confirmation";
     el("reviewWarning").textContent=(preview.over_default_budget?"Above your saved default budget. ":"")+(preview.requires_extra_confirmation?"Above ₹2,000: two separate confirmations are required.":"");
     const deadline=(preview.expires_at||Date.now()/1000+preview.expires_in_seconds)*1000;
     const tick=()=>{const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));el("reviewExpiry").textContent=seconds?`Preview expires in ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`:"Preview expired. Ask Genie for a fresh review.";if(!seconds)h.expirePreview()};

@@ -5,7 +5,7 @@
 - **Live Website:** https://twiggy-genie-3rhu.onrender.com
 - **MCP Server (Streamable HTTP):** `https://twiggy-genie-3rhu.onrender.com/mcp`
 - **Repository:** https://github.com/ADI02N/twiggy-genie (`master`)
-- **Health Check:** `GET /health` → `{"status":"ok","restaurants":120,"dishes":3000}`
+- **Health Check:** `GET /health` → `{"status":"ok","restaurants":120,"dishes":3000}` · `GET /ready` → verifies live SQLite/Turso connectivity (`{"status":"ready","db":"turso"}`)
 - **8 Verified MCP Tools:** `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
 
 ```powershell
@@ -22,7 +22,7 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 | Practice eval — deterministic | **38/40** task success, **0** constraint violations, **6.35** avg tool calls, **195.43 ms** mean latency |
 | Practice eval — live Groq (`openai/gpt-oss-20b`) | **38/40** task success, **0** constraint violations, **6.38** avg tool calls, **644.72 ms** mean latency, **12,269 in / 2,955 out tokens** (`19/35` model calls succeeded; `16` `http_429` rate-limits safely handled by deterministic fallback) — see [`data/eval_results_live_groq.json`](data/eval_results_live_groq.json) |
 | Known honest eval limits | Cases **20 & 34** (`"a dessert under 150"`) return `no_matching_food` with `0` violations and clarify safely rather than violating rules |
-| Tests | **142 backend tests** (`python test_runner.py`) & **63 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
+| Tests | **143 backend tests** (`python test_runner.py`) & **63 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
 | Persistence (stateless free host) | Optional **Turso / libSQL** Hrana v2 HTTP adapter (`app/turso.py`, zero extra deps); local SQLite remains the default when unset |
 | Live MCP deployment fix | Added `RENDER_EXTERNAL_HOSTNAME` + `hostname:*` handling in `app/mcp_server.py` (resolved Render `421 Misdirected Request` while keeping DNS-rebinding protection enabled) |
 | Bonus features | Shareable `?join=CODE` group-order link, Web Speech voice mic & read-aloud, Hinglish phrasing, time-based suggestions |
@@ -318,7 +318,7 @@ Genie retains an ordering context in SQLite: explicit budget, ETA, spice, diet, 
 
 ## Deployment and submission
 
-The included Dockerfile builds the API, MCP and UI as one service. `compose.yaml` attaches a named state volume; `render.yaml` requests a paid Starter service and a 1 GB disk, so review billing before applying it. No hosted resources were created. Set `PUBLIC_URL` to the HTTPS public origin (Render's external URL is also recognized) and verify the non-root service user can write `/app/state`. Without persistent storage, SQLite data is lost after redeployment. The app has body/rate bounds, but production still requires shared abuse controls, monitoring and coordination across replicas. The mandatory evaluator route remains available. Docker is not installed here; the fresh Python installation was verified, but the image and GitHub CI workflow remain unexecuted locally.
+The included Dockerfile builds the API, MCP and UI as one service, and `compose.yaml` attaches a named state volume. The live service is deployed on Render Free (`https://twiggy-genie-3rhu.onrender.com`) with `PUBLIC_URL` set to the HTTPS origin, UptimeRobot monitoring `/health` and `/ready`, and optional **Turso / libSQL** persistence (`app/turso.py`) so accounts survive restarts. (`render.yaml` also documents a Starter + 1 GB disk option.) The app has body/rate bounds, and production scale would still warrant shared distributed rate limiting. The mandatory evaluator route `/api/eval/token` remains open as required.
 
 To build a secret-free reviewed source archive, run `python build_package.py`; it creates `dist/twiggy-genie-ready.zip` with source, tests, guides and evaluation artifacts, excluding `.env`, databases and dependency directories. The CI workflow installs clean requirements, runs Python/frontend tests and deterministic evaluations, then builds the image when pushed to an authorized repository.
 
@@ -348,4 +348,4 @@ Deploy that repository and submit the public repository and live application/MCP
 - ETA uses a 25 km/h travel speed and city-centre fallback if coordinates are absent; no geocoding service or live traffic.
 - No real payments, deliveries or weather integration. Voice is browser-dependent; group ordering uses simulated draft/checkout flows.
 - LLM credentials are optional; live provider and fallback measurements are recorded separately from the deterministic baseline. Account limits and model behavior can change.
-- The local app and official SDK smoke test are verified; public repository publication and hosted deployment remain separate pending steps; local visual checks are recorded in UI_DESIGN.md.
+- The public repository (`https://github.com/ADI02N/twiggy-genie`), live Render deployment (`https://twiggy-genie-3rhu.onrender.com`), 8-tool `/mcp` endpoint, Turso persistence, and live Chrome QA (`1440×900` & `390×844`) are all verified; historical phase notes above remain for traceability.

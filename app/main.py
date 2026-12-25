@@ -196,13 +196,23 @@ def create_app(db_path=None, use_llm=True):
     async def health(request):
         return output({"status":"ok", "restaurants":len(commerce.restaurants), "dishes":len(commerce.dishes)})
 
+    async def ready(request):
+        from . import turso
+        try:
+            with commerce.db() as db:
+                row = db.execute("SELECT 1").fetchone()
+            ok = bool(row and row[0] == 1)
+            return output({"status": "ready" if ok else "unavailable", "db": "turso" if turso.is_configured() else "sqlite"}, 200 if ok else 503)
+        except Exception:
+            return output({"status": "unavailable", "db": "turso" if turso.is_configured() else "sqlite"}, 503)
+
     async def agent_status(request):
         uid(request)
         return output(llm_status(use_llm))
 
     routes = [
         Route("/", index), Mount("/static", StaticFiles(directory=WEB), name="static"),
-        Route("/health", health), Route("/api/eval/token", eval_token, methods=["POST"]),
+        Route("/health", health), Route("/ready", ready), Route("/api/eval/token", eval_token, methods=["POST"]),
         Route("/api/auth/signup", signup, methods=["POST"]), Route("/api/auth/login", login, methods=["POST"]),
         Route("/api/profile", profile, methods=["GET","PUT"]), Route("/api/restaurants", restaurants),
         Route("/api/restaurants/{restaurant_id}/menu", menu), Route("/api/cart", cart, methods=["GET","POST"]),
