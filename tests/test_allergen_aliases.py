@@ -74,6 +74,69 @@ class TestAllergenAliases(unittest.TestCase):
                             f"Unsafe dish {item['dish']} added after {phrase!r}",
                         )
 
+    def test_cant_eat_cant_have_without_ground_nuts_and_unidentified_avoidance(self):
+        p = Profile(city="Pune", diet="veg", allergens=["ground nut", "ground nuts"])
+        self.assertEqual(p.allergens, ["peanut"])
+
+        for phrase in (
+            "I can't eat peanuts",
+            "I can’t eat peanuts",
+            "cannot eat peanuts",
+            "can't have peanuts",
+            "without ground nuts",
+            "without groundnut",
+            "veg dosa without ground nuts",
+        ):
+            intent = parse(phrase, ["Masala Dosa", "Vada Pav"])
+            self.assertIn("peanut", intent.excluded, f"Expected peanut in {phrase!r}")
+            self.assertFalse(intent.unidentified_avoidance, f"Unexpected unidentified flag on {phrase!r}")
+
+        for unknown in (
+            "I have a sesame allergy",
+            "I can't eat mushrooms",
+            "cannot eat garlic",
+            "can't have mustard",
+            "without sesame",
+            "veg dosa without sesame",
+            "mujhe til se allergy hai",
+        ):
+            intent = parse(unknown, ["Masala Dosa"])
+            self.assertTrue(intent.unidentified_avoidance, f"Expected unidentified_avoidance for {unknown!r}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with TestClient(create_app(Path(tmp) / "avoidance.db", use_llm=False)) as client:
+                for phrase in (
+                    "I can't eat peanuts",
+                    "cannot eat peanuts",
+                    "can't have peanuts",
+                    "without ground nuts",
+                ):
+                    token = client.post(
+                        "/api/eval/token", json={"city": "Pune", "diet": "veg", "budget": 500}
+                    ).json()["token"]
+                    headers = {"Authorization": "Bearer " + token}
+                    declared = client.post("/api/chat", headers=headers, json={"message": phrase}).json()
+                    self.assertEqual(declared["action"], "clarify", f"Expected clarify for {phrase!r}")
+                    self.assertEqual(declared["cart"]["items"], [], f"{phrase!r} added food!")
+                    self.assertIn("peanut", declared["constraints"]["current"]["excluded"])
+                    followup = client.post("/api/chat", headers=headers, json={"message": "veg food under 500"}).json()
+                    for item in followup["cart"]["items"]:
+                        self.assertNotIn("peanut", item["dish"]["allergens"])
+
+                for unknown in (
+                    "I have a sesame allergy",
+                    "I can't eat mushrooms",
+                    "without sesame",
+                    "veg dosa without sesame",
+                ):
+                    token = client.post(
+                        "/api/eval/token", json={"city": "Pune", "diet": "veg", "budget": 500}
+                    ).json()["token"]
+                    headers = {"Authorization": "Bearer " + token}
+                    res = client.post("/api/chat", headers=headers, json={"message": unknown}).json()
+                    self.assertEqual(res["action"], "clarify", f"Expected clarify for {unknown!r}")
+                    self.assertEqual(res["cart"]["items"], [], f"{unknown!r} silently added food!")
+
 
 if __name__ == "__main__":
     unittest.main()

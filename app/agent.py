@@ -49,6 +49,7 @@ class Intent:
     category: str | None = None
     explicit_quantity: bool = False
     needs_clarification: bool = False
+    unidentified_avoidance: bool = False
     unsupported_restrictions: list[str] = field(default_factory=list)
 
 
@@ -80,16 +81,20 @@ def parse(text: str, dish_names: list[str]) -> Intent:
     allergen = r"(?:" + "|".join(re.escape(a) for a in sorted(aliases, key=len, reverse=True)) + r")\b"
     # Keep separators until exclusion lists have been parsed. Consume only named
     # allergens after conjunctions, so 'no peanuts and add dairy' stays distinct.
-    exclusions = lower.replace("_", " ").replace("-", " ")
+    exclusions = lower.replace("’", "'").replace("_", " ").replace("-", " ")
     connector = r"(?:\s*,\s*(?:(?:and|or|aur)\s+)?|\s+(?:and|or|aur)\s+|\s*[&+]\s*)"
     allergen_group = r"(" + allergen + r"(?:" + connector + allergen + r")*)"
-    # English prefix exclusions ("no peanuts", "allergic to nuts", "can't have dairy")
+    matched_spans: list[tuple[int, int]] = []
+    # English prefix exclusions ("no peanuts", "allergic to nuts", "can't eat peanuts", "without ground nuts")
     for match in re.finditer(
-        r"\b(?:no|without|avoid|allergic to|free of|allergy (?:to|for|from|of|against)|"
-        r"intolerant to|sensitive to|can'?t have|cannot have|don'?t want|exclude|skip|minus|except)\s+"
+        r"\b(?:no|without|avoid(?:ing)?|allergic to|free of|allergy (?:to|for|from|of|against)|"
+        r"intolerant to|sensitive to|can'?t (?:eat|have)|cannot (?:eat|have)|"
+        r"don'?t (?:eat|want|have)|do not (?:eat|want|have)|unable to (?:eat|have)|"
+        r"exclude|skip|minus|except)\s+"
         + allergen_group,
         exclusions,
     ):
+        matched_spans.append(match.span())
         for a in re.finditer(allergen, match[1]):
             i.excluded.extend(aliases[a.group()])
     # English & Hinglish suffix exclusions ("nut allergy", "peanut-free", "moongfali se allergy hai", "peanut nahi")
@@ -99,9 +104,23 @@ def parse(text: str, dish_names: list[str]) -> Intent:
         r"nahi|nahin|mat|hata(?:o|na)?|chhod(?:o|na)?|chod(?:o|na)?|nikal(?:o|na)?)\b",
         exclusions,
     ):
+        matched_spans.append(match.span())
         for a in re.finditer(allergen, match[1]):
             i.excluded.extend(aliases[a.group()])
     i.excluded = sorted(set(i.excluded))
+    # Blank recognized exclusion spans and check for unidentified allergy/avoidance wording.
+    residual_chars = list(exclusions)
+    for start, end in matched_spans:
+        for idx in range(start, end):
+            residual_chars[idx] = " "
+    residual = " ".join("".join(residual_chars).split())
+    if (
+        re.search(r"\b(?:allerg(?:y|ic|ies)|intoleran(?:t|ce)|sensitiv(?:e|ity)|anaphylax\w*|celiac|coeliac)\b", residual)
+        or re.search(r"\b(?:(?:can'?t|cannot|don'?t|do not|unable to|won'?t)\s+(?:eat|have|tolerate|take)|avoid(?:ing)?|allergic to|intolerant to|sensitive to|free of)\s+(?!wait\b|decide\b|know\b)[a-z]+", residual)
+        or re.search(r"\bwithout\s+(?!(?:delay|fail|rush|confirmation|confirming|relaxing|changing|limits?|filters?|preference|spice|spicy|heat|chili|chilli)\b)[a-z]+", residual)
+        or re.search(r"\b(?:se|ki|ka|ke)\s+(?:allerg(?:y|ic|ies)|dikkat|problem|mana)\b", residual)
+    ):
+        i.unidentified_avoidance = True
     qty = re.search(r"\b(?:for|make it|quantity)\s+(\d+|"+ "|".join(NUMBERS)+r")\b", t)
     if not qty:
         qty = re.search(r"\b(\d+|"+ "|".join(NUMBERS)+r")\s+(?:paneer|chicken|veg|egg|dosa|biryani|idli|serving|portion|bowl|plate)s?\b", t)
@@ -633,7 +652,7 @@ class Genie:
         segments=re.split(r"\band\b|,",message)
         requests=[]
         for segment in segments:
-            food_segment=re.split(r"\b(?:no|without|allergic|avoid|allergy)\b",segment,maxsplit=1)[0]
+            food_segment=re.split(r"\b(?:no|without|allergic|avoid|allergy|can'?t|cannot)\b",segment,maxsplit=1)[0]
             part=parse(food_segment,self.names)
             if part.query:
                 requests.append({"query":part.query,"quantity":part.quantity,"cuisine":part.cuisine})
@@ -678,6 +697,11 @@ class Genie:
         intent = self._remember(profile, state, intent)
         if supplied_preferences:
             state.pop("choices", None)
+        if raw_intent.unidentified_avoidance:
+            state.pop("confirmation_id", None)
+            state.pop("choices", None)
+            state["clarifying"] = True
+            return "I couldn't identify that allergy or food restriction in our catalogue labels (supported: peanut, tree nut, dairy, gluten, soy, egg, shellfish). Please clarify what to avoid before I add anything.", "clarify"
         if raw_intent.excluded and not current_requested_food and not current_has_limits and not ("swap" in t or "replace" in t) and not re.search(r"\b(?:find|show|browse|options|choices)\b", t):
             state.pop("confirmation_id", None)
             state.pop("choices", None)
@@ -701,7 +725,7 @@ class Genie:
         excluded = set(profile.allergens) | set(intent.excluded) | set(state.get("excluded", []))
         # Requests naming an unsafe ingredient cannot be fulfilled as written.
         for allergen, names in {"shellfish": ["prawn", "crab", "shrimp"], "egg": ["egg"],
-                               "peanut": ["peanut", "groundnut", "moongfali", "mungfali", "singdana"],
+                               "peanut": ["peanut", "groundnut", "ground nut", "moongfali", "mungfali", "singdana"],
                                "tree_nut": ["cashew", "almond", "walnut", "pistachio", "kaju", "badam", "nut", "nuts"],
                                "dairy": ["paneer", "butter", "rasmalai"]}.items():
             if allergen in excluded and any(re.search(r"\b"+name+r"\b", intent.query) for name in names):

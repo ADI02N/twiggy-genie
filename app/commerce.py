@@ -21,6 +21,7 @@ CENTERS = {"Bengaluru": (12.9716, 77.5946), "Mumbai": (19.076, 72.8777),
            "Chennai": (13.0827, 80.2707), "Pune": (18.5204, 73.8567)}
 ALLERGENS = {"peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"}
 ALIASES = {"peanuts": "peanut", "groundnut": "peanut", "groundnuts": "peanut",
+           "ground nut": "peanut", "ground nuts": "peanut",
            "moongfali": "peanut", "moongphali": "peanut", "mungfali": "peanut", "mungphali": "peanut",
            "singdana": "peanut", "shengdana": "peanut",
            "nut": "tree_nut", "nuts": "tree_nut", "tree nuts": "tree_nut", "tree nut": "tree_nut",
