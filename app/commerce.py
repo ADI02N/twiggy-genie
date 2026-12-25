@@ -29,7 +29,8 @@ ALIASES = {"peanuts": "peanut", "groundnut": "peanut", "groundnuts": "peanut",
            "walnut": "tree_nut", "walnuts": "tree_nut", "pistachio": "tree_nut", "pistachios": "tree_nut",
            "kaju": "tree_nut", "badam": "tree_nut", "akhrot": "tree_nut", "pista": "tree_nut",
            "milk": "dairy", "eggs": "egg", "wheat": "gluten",
-           "prawns": "shellfish", "shrimp": "shellfish"}
+           "prawns": "shellfish", "prawn": "shellfish", "shrimp": "shellfish", "shrimps": "shellfish",
+           "crab": "shellfish", "crabs": "shellfish", "shell fish": "shellfish", "shellfishes": "shellfish"}
 # Unqualified "nut"/"nuts" excludes both peanuts and tree nuts for food safety;
 # explicit "tree nut"/"tree nuts" maps strictly to tree_nut.
 EXPANDED_ALIASES = {"nut": ("peanut", "tree_nut"), "nuts": ("peanut", "tree_nut")}

@@ -1,12 +1,12 @@
 {
-  "generated_at": 1798050614.8109014,
+  "generated_at": 1798235126.0191693,
   "summary": {
     "mode": "deterministic (no provider calls)",
     "cases": 40,
     "task_success": 38,
     "constraint_violations": 0,
-    "avg_tool_calls": 6.35,
-    "avg_latency_ms": 195.43,
+    "avg_tool_calls": 6.38,
+    "avg_latency_ms": 229.0,
     "input_tokens": 0,
     "output_tokens": 0,
     "provider_cost_usd": 0,
@@ -33,20 +33,20 @@
       ],
       "total": 272,
       "tool_calls": 10,
-      "latency_ms": 280.38,
+      "latency_ms": 330.78,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.2,
+          "duration_ms": 30.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 24.6,
+          "duration_ms": 30.9,
           "arguments": {
             "max_price": 300,
             "max_eta_minutes": 30,
@@ -58,14 +58,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 16.2,
+          "duration_ms": 20.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 18.4,
           "arguments": {
             "quantity": 1
           }
@@ -74,42 +74,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.3,
+          "duration_ms": 17.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.1,
+          "duration_ms": 20.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.4,
+          "duration_ms": 19.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.7,
+          "duration_ms": 26.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 22.4,
+          "duration_ms": 23.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.4,
+          "duration_ms": 17.4,
           "arguments": {}
         }
       ],
@@ -133,20 +133,20 @@
       ],
       "total": 483,
       "tool_calls": 10,
-      "latency_ms": 270.03,
+      "latency_ms": 353.54,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.6,
+          "duration_ms": 31.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 29.4,
+          "duration_ms": 38.0,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -156,14 +156,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 14.9,
+          "duration_ms": 20.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.3,
+          "duration_ms": 22.3,
           "arguments": {
             "quantity": 1
           }
@@ -172,42 +172,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.2,
+          "duration_ms": 26.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 17.9,
+          "duration_ms": 31.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 21.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 21.9,
+          "duration_ms": 26.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 20.7,
+          "duration_ms": 23.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.5,
+          "duration_ms": 17.3,
           "arguments": {}
         }
       ],
@@ -230,13 +230,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 59.3,
+      "latency_ms": 81.53,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.3,
+          "duration_ms": 32.1,
           "arguments": {}
         }
       ],
@@ -259,13 +259,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 60.91,
+      "latency_ms": 78.48,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.0,
+          "duration_ms": 31.4,
           "arguments": {}
         }
       ],
@@ -290,20 +290,20 @@
       ],
       "total": 3410,
       "tool_calls": 14,
-      "latency_ms": 415.53,
+      "latency_ms": 447.61,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.0,
+          "duration_ms": 29.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 25.1,
+          "duration_ms": 26.9,
           "arguments": {
             "limit": 20
           }
@@ -312,7 +312,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 37.1,
+          "duration_ms": 34.3,
           "arguments": {
             "limit": 20
           }
@@ -321,14 +321,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 17.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.3,
+          "duration_ms": 17.2,
           "arguments": {
             "quantity": 10
           }
@@ -337,63 +337,63 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.7,
+          "duration_ms": 18.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 19.5,
+          "duration_ms": 22.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.0,
+          "duration_ms": 20.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.7,
+          "duration_ms": 26.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.0,
+          "duration_ms": 22.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.5,
+          "duration_ms": 19.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.1,
+          "duration_ms": 26.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.6,
+          "duration_ms": 23.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 17.2,
+          "duration_ms": 16.7,
           "arguments": {}
         }
       ],
@@ -417,20 +417,20 @@
       ],
       "total": 341,
       "tool_calls": 11,
-      "latency_ms": 333.01,
+      "latency_ms": 364.73,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.1,
+          "duration_ms": 29.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 17.3,
+          "duration_ms": 19.7,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -440,7 +440,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 53.6,
+          "duration_ms": 60.3,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -450,14 +450,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.7,
+          "duration_ms": 18.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.5,
+          "duration_ms": 17.7,
           "arguments": {
             "quantity": 1
           }
@@ -466,42 +466,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 18.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 20.0,
+          "duration_ms": 21.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 17.4,
+          "duration_ms": 18.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.2,
+          "duration_ms": 26.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 22.0,
+          "duration_ms": 25.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.5,
+          "duration_ms": 18.1,
           "arguments": {}
         }
       ],
@@ -525,20 +525,20 @@
       ],
       "total": 92,
       "tool_calls": 10,
-      "latency_ms": 302.89,
+      "latency_ms": 326.23,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.3,
+          "duration_ms": 28.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 42.4,
+          "duration_ms": 46.1,
           "arguments": {
             "max_price": 350,
             "limit": 20
@@ -548,14 +548,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.8,
+          "duration_ms": 18.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 17.2,
+          "duration_ms": 17.6,
           "arguments": {
             "quantity": 1
           }
@@ -564,42 +564,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.3,
+          "duration_ms": 19.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 20.0,
+          "duration_ms": 21.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.6,
+          "duration_ms": 18.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.2,
+          "duration_ms": 27.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 23.0,
+          "duration_ms": 23.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.3,
+          "duration_ms": 18.8,
           "arguments": {}
         }
       ],
@@ -623,20 +623,20 @@
       ],
       "total": 572,
       "tool_calls": 10,
-      "latency_ms": 297.19,
+      "latency_ms": 319.13,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.6,
+          "duration_ms": 30.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 31.9,
+          "duration_ms": 33.8,
           "arguments": {
             "limit": 20
           }
@@ -645,14 +645,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 18.7,
+          "duration_ms": 19.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 17.5,
+          "duration_ms": 17.6,
           "arguments": {
             "quantity": 2
           }
@@ -661,42 +661,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.6,
+          "duration_ms": 17.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 19.7,
+          "duration_ms": 20.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.9,
+          "duration_ms": 18.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 27.5,
+          "duration_ms": 29.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.6,
+          "duration_ms": 24.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 19.0,
           "arguments": {}
         }
       ],
@@ -720,20 +720,20 @@
       ],
       "total": 187,
       "tool_calls": 10,
-      "latency_ms": 302.03,
+      "latency_ms": 320.54,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 28.4,
+          "duration_ms": 30.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 27.6,
+          "duration_ms": 33.8,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -743,14 +743,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.3,
+          "duration_ms": 18.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.8,
+          "duration_ms": 18.5,
           "arguments": {
             "quantity": 1
           }
@@ -759,42 +759,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.1,
+          "duration_ms": 19.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.6,
+          "duration_ms": 20.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 17.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 26.7,
+          "duration_ms": 27.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 25.6,
+          "duration_ms": 25.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.0,
+          "duration_ms": 18.1,
           "arguments": {}
         }
       ],
@@ -817,13 +817,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 70.69,
+      "latency_ms": 79.48,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 26.0,
+          "duration_ms": 28.5,
           "arguments": {}
         }
       ],
@@ -846,20 +846,20 @@
       ],
       "total": 0,
       "tool_calls": 2,
-      "latency_ms": 83.06,
+      "latency_ms": 86.51,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 27.0,
+          "duration_ms": 29.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.2,
+          "duration_ms": 17.7,
           "arguments": {}
         }
       ],
@@ -882,13 +882,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 64.59,
+      "latency_ms": 80.61,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.2,
+          "duration_ms": 29.0,
           "arguments": {}
         }
       ],
@@ -912,20 +912,20 @@
       ],
       "total": 100,
       "tool_calls": 10,
-      "latency_ms": 299.66,
+      "latency_ms": 324.09,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.3,
+          "duration_ms": 30.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 33.1,
+          "duration_ms": 35.5,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -935,14 +935,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 18.2,
+          "duration_ms": 18.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 17.0,
+          "duration_ms": 17.6,
           "arguments": {
             "quantity": 1
           }
@@ -951,42 +951,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 17.8,
+          "duration_ms": 17.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 19.3,
+          "duration_ms": 20.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.0,
+          "duration_ms": 19.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.3,
+          "duration_ms": 29.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 26.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 17.1,
+          "duration_ms": 18.0,
           "arguments": {}
         }
       ],
@@ -1010,20 +1010,20 @@
       ],
       "total": 204,
       "tool_calls": 10,
-      "latency_ms": 301.84,
+      "latency_ms": 333.87,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.4,
+          "duration_ms": 28.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 43.3,
+          "duration_ms": 44.8,
           "arguments": {
             "max_price": 350,
             "limit": 20
@@ -1033,14 +1033,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.7,
+          "duration_ms": 18.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.8,
+          "duration_ms": 19.3,
           "arguments": {
             "quantity": 1
           }
@@ -1049,42 +1049,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.5,
+          "duration_ms": 19.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.0,
+          "duration_ms": 21.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.5,
+          "duration_ms": 18.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.5,
+          "duration_ms": 28.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.5,
+          "duration_ms": 23.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 18.8,
           "arguments": {}
         }
       ],
@@ -1106,22 +1106,31 @@
         "preview",
         "placed"
       ],
-      "total": 230,
-      "tool_calls": 10,
-      "latency_ms": 276.58,
+      "total": 342,
+      "tool_calls": 11,
+      "latency_ms": 359.38,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.3,
+          "duration_ms": 28.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 29.0,
+          "duration_ms": 31.0,
+          "arguments": {
+            "limit": 20
+          }
+        },
+        {
+          "type": "tool",
+          "name": "search_restaurants",
+          "success": true,
+          "duration_ms": 39.6,
           "arguments": {
             "limit": 20
           }
@@ -1130,14 +1139,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 18.0,
+          "duration_ms": 20.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 15.9,
+          "duration_ms": 19.2,
           "arguments": {
             "quantity": 2
           }
@@ -1146,42 +1155,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.7,
+          "duration_ms": 19.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 19.1,
+          "duration_ms": 21.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 17.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.2,
+          "duration_ms": 26.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.0,
+          "duration_ms": 24.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.4,
+          "duration_ms": 18.2,
           "arguments": {}
         }
       ],
@@ -1205,20 +1214,20 @@
       ],
       "total": 322,
       "tool_calls": 10,
-      "latency_ms": 276.8,
+      "latency_ms": 336.44,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.9,
+          "duration_ms": 27.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 32.9,
+          "duration_ms": 39.3,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -1228,14 +1237,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 15.1,
+          "duration_ms": 18.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 15.5,
+          "duration_ms": 20.9,
           "arguments": {
             "quantity": 1
           }
@@ -1244,42 +1253,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.7,
+          "duration_ms": 19.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.2,
+          "duration_ms": 23.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.1,
+          "duration_ms": 19.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.0,
+          "duration_ms": 28.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.8,
+          "duration_ms": 26.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.9,
+          "duration_ms": 18.9,
           "arguments": {}
         }
       ],
@@ -1302,13 +1311,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 61.0,
+      "latency_ms": 78.63,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 28.3,
           "arguments": {}
         }
       ],
@@ -1331,20 +1340,20 @@
       ],
       "total": 0,
       "tool_calls": 2,
-      "latency_ms": 73.78,
+      "latency_ms": 94.74,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.6,
+          "duration_ms": 30.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.0,
+          "duration_ms": 19.7,
           "arguments": {}
         }
       ],
@@ -1367,13 +1376,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 60.65,
+      "latency_ms": 79.67,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.4,
+          "duration_ms": 30.9,
           "arguments": {}
         }
       ],
@@ -1398,20 +1407,20 @@
       ],
       "total": 0,
       "tool_calls": 8,
-      "latency_ms": 230.55,
+      "latency_ms": 258.19,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 29.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 26.6,
+          "duration_ms": 30.4,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1421,7 +1430,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 22.7,
+          "duration_ms": 27.2,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1431,7 +1440,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 22.4,
+          "duration_ms": 27.7,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1441,7 +1450,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 25.9,
+          "duration_ms": 24.9,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1451,7 +1460,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 22.9,
+          "duration_ms": 23.0,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1461,7 +1470,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 22.3,
+          "duration_ms": 25.2,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1471,7 +1480,7 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 14.8,
+          "duration_ms": 18.4,
           "arguments": {}
         }
       ],
@@ -1495,20 +1504,20 @@
       ],
       "total": 143,
       "tool_calls": 10,
-      "latency_ms": 288.15,
+      "latency_ms": 346.45,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.7,
+          "duration_ms": 29.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 40.0,
+          "duration_ms": 49.4,
           "arguments": {
             "max_price": 350,
             "limit": 20
@@ -1518,14 +1527,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.1,
+          "duration_ms": 19.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 17.0,
+          "duration_ms": 20.5,
           "arguments": {
             "quantity": 1
           }
@@ -1534,42 +1543,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.0,
+          "duration_ms": 19.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.8,
-          "arguments": {}
-        },
-        {
-          "type": "tool",
-          "name": "view_cart",
-          "success": true,
-          "duration_ms": 16.3,
-          "arguments": {}
-        },
-        {
-          "type": "tool",
-          "name": "view_cart",
-          "success": true,
           "duration_ms": 23.2,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 19.4,
+          "arguments": {}
+        },
+        {
+          "type": "tool",
+          "name": "view_cart",
+          "success": true,
+          "duration_ms": 27.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.4,
+          "duration_ms": 27.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.2,
+          "duration_ms": 18.4,
           "arguments": {}
         }
       ],
@@ -1591,22 +1600,22 @@
         "preview",
         "placed"
       ],
-      "total": 676,
+      "total": 818,
       "tool_calls": 10,
-      "latency_ms": 270.79,
+      "latency_ms": 333.03,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.9,
+          "duration_ms": 28.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 33.4,
+          "duration_ms": 39.5,
           "arguments": {
             "limit": 20
           }
@@ -1615,14 +1624,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.1,
+          "duration_ms": 22.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 15.8,
+          "duration_ms": 20.4,
           "arguments": {
             "quantity": 2
           }
@@ -1631,42 +1640,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 20.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 17.6,
+          "duration_ms": 22.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.9,
+          "duration_ms": 17.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.2,
+          "duration_ms": 29.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.9,
+          "duration_ms": 26.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.0,
+          "duration_ms": 18.8,
           "arguments": {}
         }
       ],
@@ -1690,20 +1699,20 @@
       ],
       "total": 286,
       "tool_calls": 10,
-      "latency_ms": 276.61,
+      "latency_ms": 333.56,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.4,
+          "duration_ms": 29.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 30.0,
+          "duration_ms": 38.9,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -1713,14 +1722,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 14.4,
+          "duration_ms": 17.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 19.9,
           "arguments": {
             "quantity": 1
           }
@@ -1729,42 +1738,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.9,
+          "duration_ms": 18.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.2,
+          "duration_ms": 23.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.2,
+          "duration_ms": 18.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.4,
+          "duration_ms": 28.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.4,
+          "duration_ms": 27.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.0,
+          "duration_ms": 19.2,
           "arguments": {}
         }
       ],
@@ -1787,13 +1796,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 61.9,
+      "latency_ms": 81.89,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.5,
+          "duration_ms": 30.1,
           "arguments": {}
         }
       ],
@@ -1816,20 +1825,20 @@
       ],
       "total": 0,
       "tool_calls": 2,
-      "latency_ms": 76.69,
+      "latency_ms": 89.23,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.3,
+          "duration_ms": 30.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.2,
+          "duration_ms": 17.5,
           "arguments": {}
         }
       ],
@@ -1852,13 +1861,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 63.23,
+      "latency_ms": 77.54,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.5,
+          "duration_ms": 29.8,
           "arguments": {}
         }
       ],
@@ -1882,20 +1891,20 @@
       ],
       "total": 100,
       "tool_calls": 10,
-      "latency_ms": 274.24,
+      "latency_ms": 327.13,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.1,
+          "duration_ms": 27.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 31.8,
+          "duration_ms": 38.2,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -1905,14 +1914,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 15.1,
+          "duration_ms": 19.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 20.1,
           "arguments": {
             "quantity": 1
           }
@@ -1921,42 +1930,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.2,
+          "duration_ms": 20.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.9,
+          "duration_ms": 22.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 19.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.0,
+          "duration_ms": 29.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 24.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.0,
+          "duration_ms": 18.6,
           "arguments": {}
         }
       ],
@@ -1980,20 +1989,20 @@
       ],
       "total": 286,
       "tool_calls": 10,
-      "latency_ms": 280.52,
+      "latency_ms": 326.34,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.7,
+          "duration_ms": 29.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 40.1,
+          "duration_ms": 42.0,
           "arguments": {
             "max_price": 350,
             "limit": 20
@@ -2003,14 +2012,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 14.7,
+          "duration_ms": 15.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 15.9,
+          "duration_ms": 17.8,
           "arguments": {
             "quantity": 1
           }
@@ -2019,42 +2028,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.1,
+          "duration_ms": 18.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.5,
+          "duration_ms": 22.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.0,
+          "duration_ms": 19.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.4,
+          "duration_ms": 28.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.2,
+          "duration_ms": 26.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 20.0,
           "arguments": {}
         }
       ],
@@ -2078,20 +2087,20 @@
       ],
       "total": 272,
       "tool_calls": 11,
-      "latency_ms": 329.67,
+      "latency_ms": 378.82,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.3,
+          "duration_ms": 29.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 27.0,
+          "duration_ms": 32.3,
           "arguments": {
             "limit": 20
           }
@@ -2100,7 +2109,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 37.6,
+          "duration_ms": 40.9,
           "arguments": {
             "limit": 20
           }
@@ -2109,14 +2118,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 21.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 19.4,
+          "duration_ms": 19.7,
           "arguments": {
             "quantity": 2
           }
@@ -2125,42 +2134,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.3,
+          "duration_ms": 19.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.6,
+          "duration_ms": 24.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.2,
+          "duration_ms": 20.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.7,
+          "duration_ms": 29.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 22.8,
+          "duration_ms": 26.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.1,
+          "duration_ms": 18.9,
           "arguments": {}
         }
       ],
@@ -2184,20 +2193,20 @@
       ],
       "total": 341,
       "tool_calls": 10,
-      "latency_ms": 276.18,
+      "latency_ms": 325.42,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.0,
+          "duration_ms": 30.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 30.9,
+          "duration_ms": 36.5,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -2207,14 +2216,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 14.0,
+          "duration_ms": 17.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 19.2,
           "arguments": {
             "quantity": 1
           }
@@ -2223,42 +2232,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 17.7,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 19.2,
+          "duration_ms": 22.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.5,
+          "duration_ms": 17.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.9,
+          "duration_ms": 28.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.5,
+          "duration_ms": 26.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.0,
+          "duration_ms": 18.4,
           "arguments": {}
         }
       ],
@@ -2281,13 +2290,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 62.5,
+      "latency_ms": 80.59,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 30.0,
           "arguments": {}
         }
       ],
@@ -2310,20 +2319,20 @@
       ],
       "total": 0,
       "tool_calls": 2,
-      "latency_ms": 72.23,
+      "latency_ms": 83.68,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 28.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 14.5,
+          "duration_ms": 15.7,
           "arguments": {}
         }
       ],
@@ -2346,13 +2355,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 64.23,
+      "latency_ms": 76.73,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.6,
+          "duration_ms": 29.8,
           "arguments": {}
         }
       ],
@@ -2377,20 +2386,20 @@
       ],
       "total": 0,
       "tool_calls": 8,
-      "latency_ms": 225.25,
+      "latency_ms": 260.18,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.1,
+          "duration_ms": 31.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 21.7,
+          "duration_ms": 23.0,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -2400,7 +2409,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 23.9,
+          "duration_ms": 25.8,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -2410,7 +2419,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 23.9,
+          "duration_ms": 28.0,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -2420,7 +2429,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 21.8,
+          "duration_ms": 27.3,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -2430,7 +2439,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 21.7,
+          "duration_ms": 27.1,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -2440,7 +2449,7 @@
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 22.7,
+          "duration_ms": 26.9,
           "arguments": {
             "max_price": 150,
             "limit": 20
@@ -2450,7 +2459,7 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.5,
+          "duration_ms": 18.9,
           "arguments": {}
         }
       ],
@@ -2474,20 +2483,20 @@
       ],
       "total": 286,
       "tool_calls": 10,
-      "latency_ms": 293.04,
+      "latency_ms": 340.2,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.8,
+          "duration_ms": 28.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 45.8,
+          "duration_ms": 52.9,
           "arguments": {
             "max_price": 350,
             "limit": 20
@@ -2497,14 +2506,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 16.5,
+          "duration_ms": 18.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.0,
+          "duration_ms": 17.9,
           "arguments": {
             "quantity": 1
           }
@@ -2513,42 +2522,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 17.6,
+          "duration_ms": 17.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 18.4,
+          "duration_ms": 21.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 19.0,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.6,
+          "duration_ms": 26.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 21.8,
+          "duration_ms": 24.5,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.1,
+          "duration_ms": 18.8,
           "arguments": {}
         }
       ],
@@ -2572,20 +2581,20 @@
       ],
       "total": 456,
       "tool_calls": 10,
-      "latency_ms": 277.88,
+      "latency_ms": 340.42,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.1,
+          "duration_ms": 30.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 33.7,
+          "duration_ms": 40.5,
           "arguments": {
             "limit": 20
           }
@@ -2594,14 +2603,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 17.2,
+          "duration_ms": 20.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 16.7,
+          "duration_ms": 19.9,
           "arguments": {
             "quantity": 2
           }
@@ -2610,42 +2619,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 19.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 19.1,
+          "duration_ms": 23.1,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.4,
+          "duration_ms": 19.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 22.1,
+          "duration_ms": 28.8,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 22.1,
+          "duration_ms": 27.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.4,
+          "duration_ms": 17.3,
           "arguments": {}
         }
       ],
@@ -2669,20 +2678,20 @@
       ],
       "total": 341,
       "tool_calls": 10,
-      "latency_ms": 296.19,
+      "latency_ms": 372.14,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 23.9,
+          "duration_ms": 29.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "search_restaurants",
           "success": true,
-          "duration_ms": 35.5,
+          "duration_ms": 44.4,
           "arguments": {
             "max_price": 500,
             "limit": 20
@@ -2692,14 +2701,14 @@
           "type": "tool",
           "name": "get_menu",
           "success": true,
-          "duration_ms": 15.4,
+          "duration_ms": 18.6,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "add_to_cart",
           "success": true,
-          "duration_ms": 17.0,
+          "duration_ms": 19.4,
           "arguments": {
             "quantity": 1
           }
@@ -2708,42 +2717,42 @@
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.9,
+          "duration_ms": 22.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "preview_order",
           "success": true,
-          "duration_ms": 22.4,
+          "duration_ms": 23.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.8,
+          "duration_ms": 19.2,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.0,
+          "duration_ms": 36.3,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "place_order",
           "success": true,
-          "duration_ms": 22.3,
+          "duration_ms": 27.4,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 16.4,
+          "duration_ms": 21.7,
           "arguments": {}
         }
       ],
@@ -2766,13 +2775,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 67.01,
+      "latency_ms": 85.17,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 25.7,
+          "duration_ms": 28.5,
           "arguments": {}
         }
       ],
@@ -2795,20 +2804,20 @@
       ],
       "total": 0,
       "tool_calls": 2,
-      "latency_ms": 77.58,
+      "latency_ms": 85.99,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 26.4,
+          "duration_ms": 27.9,
           "arguments": {}
         },
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 15.6,
+          "duration_ms": 16.4,
           "arguments": {}
         }
       ],
@@ -2831,13 +2840,13 @@
       ],
       "total": 0,
       "tool_calls": 1,
-      "latency_ms": 62.68,
+      "latency_ms": 81.48,
       "events": [
         {
           "type": "tool",
           "name": "view_cart",
           "success": true,
-          "duration_ms": 24.4,
+          "duration_ms": 29.4,
           "arguments": {}
         }
       ],

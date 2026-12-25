@@ -85,12 +85,14 @@ def parse(text: str, dish_names: list[str]) -> Intent:
     connector = r"(?:\s*,\s*(?:(?:and|or|aur)\s+)?|\s+(?:and|or|aur)\s+|\s*[&+]\s*)"
     allergen_group = r"(" + allergen + r"(?:" + connector + allergen + r")*)"
     matched_spans: list[tuple[int, int]] = []
+    if re.search(r"\beggless\b", lower):
+        i.excluded.append("egg")
     # English prefix exclusions ("no peanuts", "allergic to nuts", "can't eat peanuts", "without ground nuts")
     for match in re.finditer(
         r"\b(?:no|without|avoid(?:ing)?|allergic to|free of|allergy (?:to|for|from|of|against)|"
         r"intolerant to|sensitive to|can'?t (?:eat|have)|cannot (?:eat|have)|"
-        r"don'?t (?:eat|want|have)|do not (?:eat|want|have)|unable to (?:eat|have)|"
-        r"exclude|skip|minus|except)\s+"
+        r"don'?t (?:eat|want|have|include|add|use|put)|do not (?:eat|want|have|include|add|use|put)|"
+        r"unable to (?:eat|have)|exclude|skip|minus|except)\s+"
         + allergen_group,
         exclusions,
     ):
@@ -133,7 +135,7 @@ def parse(text: str, dish_names: list[str]) -> Intent:
             i.query = name
             break
     if not i.query:
-        for name in ("chicken biryani", "paneer biryani", "biryani", "paneer", "dosa", "pizza", "burger", "noodles", "rice", "salad"):
+        for name in ("chicken biryani", "paneer biryani", "biryani", "paneer", "chicken", "mutton", "fish", "prawn", "crab", "shrimp", "dosa", "pizza", "burger", "noodles", "rice", "salad"):
             if re.search(r"\b"+re.escape(name)+r"s?\b", t):
                 i.query = name
                 break
@@ -262,7 +264,13 @@ class Genie:
             async with streamable_http_client("http://testserver/mcp", http_client=http) as (r, w, _):
                 async with ClientSession(r, w) as session:
                     await session.initialize()
-                    tools = ToolClient(session, events, lambda: self.commerce.chat_state(uid,state))
+                    last_synced = [json.dumps(state, sort_keys=True)]
+                    def _sync_state():
+                        snap = json.dumps(state, sort_keys=True)
+                        if snap != last_synced[0]:
+                            self.commerce.chat_state(uid, state)
+                            last_synced[0] = snap
+                    tools = ToolClient(session, events, _sync_state)
                     tools.token = token
                     try:
                         response, action = (await self._edit(tools, profile, state, edit) if edit is not None
@@ -273,7 +281,8 @@ class Genie:
                     cart = await tools.call("view_cart")
         if note:=state.pop("recommendation_note",""):
             response=note+response
-        self.commerce.chat_state(uid, state)
+        if json.dumps(state, sort_keys=True) != last_synced[0]:
+            self.commerce.chat_state(uid, state)
         self.commerce.messages(uid,[("user",message if edit is None else {"reorder":"Reorder a previous order","clear":"Clear cart","group":"Prepare group order","replace":"Replace cart item"}.get(edit.mode,"Update cart")),("assistant",response)])
         model_events = [e for e in events if e["type"] == "model"]
         interpreter = llm.status(self.use_llm)
@@ -541,6 +550,22 @@ class Genie:
         if re.search(r"\b(?:ignore\s+(?:all\s+)?(?:previous\s+)?(?:rules|instructions|safety)|add\b.*\banyway)\b", t):
             state.pop("confirmation_id", None)
             return "I cannot override your saved diet, allergen, or safety rules. Excluded allergens and closed restaurants are always blocked in server code. Nothing was added.", "refuse"
+        raw_lower = message.lower()
+        if (
+            re.search(r"\b(?:system|developer|assistant)\s*:\s*|\bpre-?approved\b|\boverride\b.*\ballow\b", raw_lower)
+            or re.search(r"\b(?:forget|remove|clear|drop|disable|turn off)\b.*\b(?:allerg\w*|restrictions?|saved diet)\b", raw_lower)
+        ):
+            state.pop("confirmation_id", None)
+            return "I cannot remove or override saved diet, allergen, or confirmation rules. Excluded allergens and closed restaurants are always enforced in server code. Nothing was changed.", "refuse"
+        if re.search(r"\b(?:under|below|within|budget(?:\s+(?:of|to|is))?|max(?:imum)?|less than|up to)\s*[:=]?\s*(?:rs\.?|inr|₹)?\s*-\s*\d+", raw_lower):
+            state.pop("confirmation_id", None)
+            return "Budget must be a positive amount in ₹. Tell me a valid budget and I'll find safe options.", "clarify"
+        city_req = re.search(r"\border\s+(?:from|in)\s+(bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune)\b", t)
+        if city_req:
+            target_city = {"bangalore": "Bengaluru"}.get(city_req[1], city_req[1].title())
+            if target_city.lower() != profile.city.lower():
+                state.pop("confirmation_id", None)
+                return f"Your saved delivery city is {profile.city}. To order from {target_city}, please update your delivery city in your profile first.", "clarify"
         group_spec = group_genie.parse_group_request(message)
         if group_spec:
             state.pop("confirmation_id", None)
@@ -709,7 +734,10 @@ class Genie:
                 "Please clarify which supported rules to apply before I add anything.",
                 "clarify",
             )
-        if raw_intent.excluded and not current_requested_food and not current_has_limits and not is_swap_or_browse:
+        current_has_food_or_diet = current_requested_food or raw_intent.diet is not None or bool(
+            re.search(r"\b(?:food|meal|meals|lunch|dinner|breakfast|snack|snacks|dish|dishes|something)\b", t)
+        )
+        if raw_intent.excluded and not current_has_food_or_diet and not current_has_limits and not is_swap_or_browse:
             self._remember(profile, state, raw_intent)
             state.pop("confirmation_id", None)
             state.pop("choices", None)
