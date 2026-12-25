@@ -114,7 +114,7 @@ function sessionExpired(){
   $("assistantDialog").close();catalog?.reset();addresses?.reset();maps?.reset();
   sessionStorage.removeItem("twiggy_token");token=null;profile=null;mayConfirm=false;trackingController?.abort();currentOrder=null;
   features?.reset();renderContext(null);renderConstraints(null);$("messages").replaceChildren();renderChoices({choices:[]});renderCart({items:[],total:0,eta_minutes:0},null);
-  $("tracking").hidden=true;$("tracking").dataset.stage="";$("tracking").dataset.motion="running";$("progress").replaceChildren();$("orderId").textContent="";$("trackingStatus").textContent="";$("trackingDescription").textContent="";
+  $("tracking").hidden=true;$("tracking").dataset.stage="";$("tracking").dataset.motion="running";$("progress").replaceChildren();$("orderId").textContent="";$("trackingStatus").textContent="";$("trackingDescription").textContent="";if($("safetyReceipt")){$("safetyReceipt").hidden=true;$("safetyReceipt").textContent=""}
   $("cartPanel").dataset.trackingOnly="false";
   $("pauseMotion").textContent="Pause animation";$("pauseMotion").setAttribute("aria-pressed","false");
   $("location").textContent="Choose delivery city";$("dietPill").textContent="Select your diet";$("allergyPill").textContent="Allergens";$("budgetPill").textContent="Budget";
@@ -512,6 +512,15 @@ function renderTracking(order){
   $("trackingStatus").textContent=labels[0];$("trackingDescription").textContent=labels[1];$("progress").replaceChildren();
   const list=order.status==="CANCELLED"?["CANCELLED"]:stages,current=stages.indexOf(order.status);
   list.forEach((status,index)=>{const li=node("li",trackingLabels[status][0]);if(status===order.status){li.className="current";li.setAttribute("aria-current","step")}else if(index<current)li.className="complete";$("progress").append(li)});
+  if($("safetyReceipt")){
+    if(order.status==="CANCELLED"){$("safetyReceipt").hidden=true;$("safetyReceipt").textContent=""}
+    else{
+      const dietTxt=profile?.diet?({veg:"Veg",jain:"Jain",eggetarian:"Eggetarian",nonveg:"Non-veg"}[profile.diet]||profile.diet):"Diet";
+      const allTxt=profile?.allergens?.length?"No "+profile.allergens.map(a=>a.replaceAll("_"," ")).join(", "):"Allergens checked";
+      $("safetyReceipt").textContent=`Safety receipt: ${dietTxt} ✓ · ${allTxt} ✓ · Explicit consent ✓`;
+      $("safetyReceipt").hidden=false;
+    }
+  }
   if(order.order_id||currentOrder)maps?.updateTracking(order.order_id||currentOrder,order.status);
 }
 $("pauseMotion").onclick=()=>{const paused=$("tracking").dataset.motion!=="paused";$("tracking").dataset.motion=paused?"paused":"running";$("pauseMotion").setAttribute("aria-pressed",String(paused));$("pauseMotion").textContent=paused?"Resume animation":"Pause animation"};

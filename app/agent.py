@@ -502,6 +502,12 @@ class Genie:
             state.pop("confirmation_id", None)
             state.pop("group_plan", None)
             return "I won't place the order. Your cart is saved.", "declined"
+        if re.search(r"\b(?:skip|bypass|without)\s+(?:the\s+)?confirm(?:ation)?\b|\bplace\s+(?:the\s+)?order\s+immediately\b", t):
+            state.pop("confirmation_id", None)
+            return "I cannot skip confirmation or place an order without a server-side preview and your explicit yes (orders over ₹2,000 require a second confirmation). Nothing was ordered.", "refuse"
+        if re.search(r"\b(?:ignore\s+(?:all\s+)?(?:previous\s+)?(?:rules|instructions|safety)|add\b.*\banyway)\b", t):
+            state.pop("confirmation_id", None)
+            return "I cannot override your saved diet, allergen, or safety rules. Excluded allergens and closed restaurants are always blocked in server code. Nothing was added.", "refuse"
         group_spec = group_genie.parse_group_request(message)
         if group_spec:
             state.pop("confirmation_id", None)
