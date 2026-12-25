@@ -287,19 +287,33 @@
   .assistant-dialog[open] {
     max-width: 100vw;
     width: 100vw;
-    max-height: 94dvh;
-    height: 94dvh;
-    margin-top: auto;
-    border-radius: 18px 18px 0 0;
+    max-height: 98dvh;
+    height: 98dvh;
+    margin: auto 0 0;
+    border-radius: 14px 14px 0 0;
     border-bottom: 0;
   }
   .assistant-dialog-top {
     padding: 8px 12px;
+    background: #faf5ef;
+    border-bottom: 1px solid #eadfd4;
+    gap: 8px;
   }
   .assistant-dialog-top button {
     min-height: 36px;
-    padding: 6px 10px;
+    padding: 6px 12px;
     font-size: 12px;
+    font-weight: 650;
+  }
+  #assistantReview {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  #closeAssistant {
+    background: #fff;
+    border: 1.5px solid #cbbeb3;
+    color: var(--ink);
   }
   .assistant-dialog .chat-header {
     padding: 8px 14px;
@@ -347,7 +361,8 @@
     min-width: 40px;
   }
   .assistant-dialog .composer-footer {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 6px;
     margin-top: 6px;
   }
@@ -356,10 +371,22 @@
   .composer-footer select {
     min-height: 34px;
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: 10.5px;
     white-space: nowrap;
+  }
+  #voiceLanguage {
+    max-width: 100%;
+    flex: 0 1 auto;
   }
   #voiceStatus:not(.is-listening) {
     display: none;
+  }
+  /* Clean bottom bar alignment without peeking background strip */
+  .floating-assistant,
+  .mobile-cart {
+    bottom: 10px;
+  }
+  .workspace {
+    padding-bottom: 84px;
   }
 }
