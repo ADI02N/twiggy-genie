@@ -22,7 +22,8 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 | Practice eval — deterministic | **38/40** task success, **0** constraint violations, **6.35** avg tool calls, **195.43 ms** mean latency |
 | Practice eval — live Groq (`openai/gpt-oss-20b`) | **38/40** task success, **0** constraint violations, **6.38** avg tool calls, **644.72 ms** mean latency, **12,269 in / 2,955 out tokens** (`19/35` model calls succeeded; `16` `http_429` rate-limits safely handled by deterministic fallback) — see [`data/eval_results_live_groq.json`](data/eval_results_live_groq.json) |
 | Known honest eval limits | Cases **20 & 34** (`"a dessert under 150"`) return `no_matching_food` with `0` violations and clarify safely rather than violating rules |
-| Tests | **143 backend tests** (`python test_runner.py`) & **63 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
+| Tests | **146 backend tests** (`python test_runner.py`) & **64 frontend tests** (`node --test tests/frontend_controls.cjs`) passing |
+| Live MCP clients tested | **`smoke_mcp.py`** (Python MCP SDK — full `preview` → `place` → `track`, `TG-65229A9A1C69 PLACED`), **MCP Inspector CLI v2.20.0** (listed 8 tools + `search_restaurants`), **Cursor** (listed 8 tools + `search_restaurants` → `add_to_cart` → `preview_order`; did not call `place_order`) |
 | Persistence (stateless free host) | Optional **Turso / libSQL** Hrana v2 HTTP adapter (`app/turso.py`, zero extra deps); local SQLite remains the default when unset |
 | Live MCP deployment fix | Added `RENDER_EXTERNAL_HOSTNAME` + `hostname:*` handling in `app/mcp_server.py` (resolved Render `421 Misdirected Request` while keeping DNS-rebinding protection enabled) |
 | Bonus features | Shareable `?join=CODE` group-order link, Web Speech voice mic & read-aloud, Hinglish phrasing, time-based suggestions |
@@ -38,17 +39,17 @@ python smoke_mcp.py --base https://twiggy-genie-3rhu.onrender.com
 | Feature | Status | Notes |
 |---|---|---|
 | Marketplace, search, filters, Veg/Non-veg & menus | **Working Live** | 120 restaurants, 3,000 dishes across 6 Indian cities |
-| Diet, allergen (incl. `groundnut`/`moongfali` → `peanut`), ETA, spice & budget guardrails | **Working Live** | Enforced server-side in `app/commerce.py` on search, cart, preview & placement |
-| 8-tool MCP Server (`/mcp`) & `POST /api/eval/token` | **Working Live** | Verified with `smoke_mcp.py` + adversarial checks |
+| Diet, allergen (incl. `groundnut`/`ground nuts`/`moongfali` → `peanut`, unqualified `nut` → `peanut + tree_nut`, `can't eat`/`can't have`, and unidentified allergy clarification), ETA, spice & budget guardrails | **Working Live** | Enforced server-side in `app/commerce.py` on search, cart, preview & placement. Note: saved profile `budget` warns over MCP (`over_default_budget`), while a chat-stated `max_total` is hard-enforced |
+| 8-tool MCP Server (`/mcp`) & `POST /api/eval/token` | **Working Live** | Verified with `smoke_mcp.py` (`TG-65229A9A1C69 PLACED`), MCP Inspector CLI v2.20.0, Cursor (read/preview), and adversarial checks |
 | Revision-bound consent & ₹2,000 double confirmation | **Working Live** | Single-use 5-min `confirmation_id`, invalidated on cart/profile/city edits |
 | Order placement, tracking & delivery | **Simulated** | Elapsed-time state machine & Haversine straight-line ETA (no real payment/GPS) |
 | Persistence across restarts | **Working Live** | Optional Turso/libSQL HTTP adapter (`app/turso.py`) when `TURSO_DATABASE_URL` is set |
 | Bonus: `?join=CODE` group links, Group Genie, Hinglish, time suggestions, voice | **Working Live** | Voice mic uses browser Web Speech API over HTTPS |
 
 ### AI Usage Log
-- **Development assistance:** Built iteratively across 23–25 Dec 2026 with **Google Antigravity (Gemini)** for UI polish, WebP asset compression, Turso HTTP adapter (`app/turso.py`), mobile responsiveness, and documentation.
+- **Development assistance:** Built iteratively across 23–26 Dec 2026 with **Google Antigravity (Gemini)** (UI polish, WebP asset compression, Turso HTTP adapter `app/turso.py`, allergy/scroll fixes, live verification, and docs), **ChatGPT** (independent audit & review checklist), and **Cursor** (live MCP client interoperability check).
 - **Runtime model:** Optional **Groq (`openai/gpt-oss-20b`)** via `app/llm.py` for structured `interpret_food_request` preference extraction, paired with a deterministic fallback parser (`app/agent.py`, `app/language.py`).
-- **Human & automated verification:** All code was reviewed and verified via **142+ backend tests** (`python test_runner.py`), **63 frontend tests** (`node --test tests/frontend_controls.cjs`), **40-case deterministic & live Groq evals** (`38/40`, `0` violations), live `smoke_mcp.py`, adversarial MCP checks, and live Chrome mobile (`390×844`) inspection.
+- **Human & automated verification:** Verified with **146 backend tests** (`python test_runner.py`), **64 frontend tests** (`node --test tests/frontend_controls.cjs`), **40-case deterministic & live Groq evals** (`38/40`, `0` violations), live `smoke_mcp.py` (`TG-65229A9A1C69 PLACED`), MCP Inspector CLI v2.20.0, Cursor MCP (8 tools + search/add/preview), adversarial MCP checks, live phone mic/read-aloud check, and live Chrome desktop (`1440×900`) & mobile (`393×852`) inspection.
 
 ---
 
