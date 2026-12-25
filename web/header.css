@@ -362,6 +362,26 @@
     width: 100%;
     max-width: 100%;
   }
+  /* Clean docked gradient behind floating bottom bar so scrolled images/text never peek underneath */
+  body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 78px;
+    background: linear-gradient(to top, #ffffff 82%, rgba(255, 255, 255, 0));
+    pointer-events: none;
+    z-index: 28;
+  }
+  body:has(dialog[open])::after {
+    display: none;
+  }
+  .floating-assistant,
+  .mobile-cart {
+    z-index: 30;
+    bottom: 12px;
+  }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
   .header-menu[open] > .menu-panel {
